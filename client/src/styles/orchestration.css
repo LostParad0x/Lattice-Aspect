@@ -1,0 +1,435 @@
+/* Handoffs, the outbox and attention (2026-10-04). Built from the existing Meridian tokens; Command's own styles are untouched. */
+
+/* ---------------- handoff dialog */
+.modal.wide .ho-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: 16px;
+}
+@media (max-width: 860px) {
+  .modal.wide .ho-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.ho-side,
+.ho-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ho-target {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-2);
+  background: rgb(var(--th-veil-rgb) / 0.04);
+  box-shadow: 0 0 0 1px var(--line-1);
+}
+.ho-perm {
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--fg-1);
+}
+.ho-perm.warn {
+  color: var(--warn);
+}
+.ho-perm svg {
+  vertical-align: -2px;
+}
+.ho-cross {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--warn);
+}
+.ho-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: var(--radius-2);
+  box-shadow: 0 0 0 1px var(--line-0);
+}
+.ho-facts-h {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  font: 500 var(--fs-0) / 1.4 var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.ho-warn {
+  color: var(--warn);
+}
+.ho-header {
+  padding: 7px 10px;
+  border-left: 2px solid var(--accent-dim);
+  border-radius: var(--radius-1);
+  background: var(--accent-wash);
+  font: 400 var(--fs-1) / 1.5 var(--font-mono);
+  color: var(--fg-1);
+}
+.ho-text {
+  min-height: 300px;
+  font-size: var(--fs-1);
+  line-height: 1.5;
+  resize: vertical;
+}
+.ho-err {
+  padding: 7px 10px;
+  border-radius: var(--radius-1);
+  background: var(--danger-wash);
+  color: var(--danger);
+  font-size: var(--fs-1);
+}
+
+/* ---------------- outbox list */
+.ob-list {
+  display: flex;
+  flex-direction: column;
+}
+.ob-item {
+  padding: 9px 0;
+  border-top: 1px solid var(--line-0);
+}
+.ob-item:first-child {
+  border-top: 0;
+}
+.ob-top {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  font-size: var(--fs-2);
+  color: var(--fg-0);
+}
+.ob-what {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+.ob-chip {
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  font: 500 var(--fs-0) / 1.5 var(--font-ui);
+  letter-spacing: 0.04em;
+  color: var(--fg-1);
+  background: var(--info-wash);
+  white-space: nowrap;
+}
+.ob-chip.o-response-ready {
+  color: var(--accent-strong);
+  background: var(--accent-wash-strong);
+}
+.ob-chip.o-dispatched,
+.ob-chip.o-awaiting-response {
+  color: var(--signal);
+  background: rgb(var(--id-hi-rgb) / 0.08);
+}
+.ob-chip.o-resolved {
+  color: var(--ok);
+  background: var(--ok-wash);
+}
+.ob-chip.o-blocked {
+  color: var(--danger);
+  background: var(--danger-wash);
+}
+.ob-chip.o-offered {
+  color: var(--warn);
+  background: var(--warn-wash);
+}
+.ob-detail {
+  margin-top: 3px;
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+.ob-state.s-failed,
+.ob-state.s-delivery-unknown {
+  color: var(--danger);
+}
+.ob-state.s-held,
+.ob-state.s-pending-approval {
+  color: var(--warn);
+}
+.ob-reason {
+  color: var(--fg-1);
+}
+.ob-reply {
+  margin-top: 2px;
+  color: var(--fg-1);
+  font-style: italic;
+}
+.ob-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.ag-details .ob-actions .btn.sm {
+  padding-inline: 7px;
+}
+
+/* ---------------- attention list */
+.at-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.at-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.at-item {
+  display: flex;
+  gap: 9px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line-0);
+}
+.at-item:first-child {
+  border-top: 0;
+}
+.at-item.handled {
+  opacity: 0.62;
+}
+.at-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--warn);
+}
+.at-item.t-danger .at-icon {
+  color: var(--danger);
+}
+.at-item.t-accent .at-icon {
+  color: var(--accent-strong);
+}
+.at-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.at-title {
+  font-size: var(--fs-3);
+  line-height: 1.45;
+  color: var(--fg-0);
+}
+.at-why {
+  font-size: var(--fs-1);
+  line-height: 1.5;
+  color: var(--fg-1);
+}
+.at-ev {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font: 400 var(--fs-0) / 1.5 var(--font-ui);
+  color: var(--fg-3);
+}
+.at-ev span {
+  overflow-wrap: anywhere;
+}
+.at-conf {
+  font-style: normal;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--ok-wash);
+  color: var(--ok);
+}
+.at-conf.c-inferred {
+  background: color-mix(in srgb, var(--cls-inferred) 12%, transparent);
+  color: var(--cls-inferred);
+}
+.at-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.at-unread {
+  padding: 4px 8px;
+  border-radius: var(--radius-1);
+  background: var(--warn-wash);
+  color: var(--warn);
+}
+.pj-sub {
+  margin-top: 8px;
+  font: 500 var(--fs-0) / 1.4 var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.pj-handoffs {
+  margin-bottom: 14px;
+}
+
+/* ---------------- usage (Integrations) */
+.usage-panel {
+  margin-top: 14px;
+}
+.usage-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-top: 6px;
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+}
+.usage-row b {
+  font-weight: 500;
+  color: var(--fg-0);
+}
+.ob-what .pj-link {
+  display: inline;
+  text-align: left;
+}
+.pj-sec-head .pj-link {
+  white-space: nowrap;
+}
+.ho-role {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-2);
+}
+
+/* ---------------- carry on when a limit is hit (upgrade plan addition A, 2026-11-11): the conversation's notice and the dialog */
+.co-note {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.co-note p {
+  margin: 0;
+}
+.co-note-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.co-reset {
+  color: var(--fg-0);
+}
+.co-words {
+  margin: 4px 0 0;
+  padding: 6px 10px;
+  border-left: 2px solid var(--line-1);
+  border-radius: var(--radius-1);
+  font: 400 var(--fs-1) / 1.5 var(--font-mono);
+  color: var(--fg-1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.co-handed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-1);
+  color: var(--fg-1);
+}
+.co-limit {
+  padding: 8px 10px;
+  border-radius: var(--radius-2);
+  box-shadow: 0 0 0 1px var(--line-1);
+  font-size: var(--fs-1);
+  line-height: 1.5;
+  color: var(--fg-1);
+}
+.co-limit strong {
+  color: var(--fg-0);
+}
+.co-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.co-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-2);
+  background: rgb(var(--th-veil-rgb) / 0.03);
+  box-shadow: 0 0 0 1px var(--line-0);
+  color: var(--fg-1);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.co-choice:hover:not(:disabled) {
+  box-shadow: 0 0 0 1px var(--line-1);
+}
+.co-choice.on {
+  background: var(--accent-wash);
+  box-shadow: 0 0 0 1px var(--accent-dim);
+}
+.co-choice-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-0);
+}
+.co-choice-s {
+  font-size: var(--fs-1);
+  line-height: 1.45;
+}
+.co-from p {
+  margin: 4px 0 0;
+  font-size: var(--fs-1);
+}
+.co-from summary,
+.co-unavailable summary,
+.co-perm summary {
+  cursor: pointer;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+
+/* the dialog's columns: the choices and the new agent's setup beside the draft, which stays in view while they scroll */
+.modal.wide .co-grid {
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  align-items: start;
+}
+.co-grid .ho-main {
+  position: sticky;
+  top: 0;
+}
+.co-grid .ho-text {
+  min-height: 420px;
+}
+/* a choice not chosen shows its first two lines; the chosen one says all of it */
+.co-choice:not(.on) .co-choice-s {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.co-grid .new-agent-tuning {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.co-grid .new-agent-tuning label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.co-grid .new-agent-tuning select,
+.co-grid .new-agent-tuning input {
+  width: 100%;
+  min-width: 0;
+}
+.co-same {
+  align-self: flex-start;
+  text-align: left;
+}

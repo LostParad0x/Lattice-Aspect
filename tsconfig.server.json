@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "outDir": "dist/server",
+    "rootDir": ".",
+    "noEmit": false,
+    "allowJs": true,
+    "declaration": false,
+    "sourceMap": true
+  },
+  "include": ["server/**/*.ts", "server/db/agents-rollback.mjs", "shared/**/*.ts"],
+  "exclude": ["**/*.test.ts", "node_modules", "dist"]
+}

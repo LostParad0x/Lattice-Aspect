@@ -1,0 +1,69 @@
+/* A newer version of an agent program (updates.tsx, 2026-12-23): Home's card, the line in an agent's chat, AI tools. */
+.hm-updates {
+  flex: none;
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 0;
+  padding: 16px 22px;
+}
+.hm-updates-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+}
+.hm-updates-head b {
+  font: 600 var(--fs-3) var(--hm-display);
+  color: var(--fg-0);
+}
+.hm-updates-later {
+  all: unset;
+  padding: 4px 10px;
+  border-radius: var(--dp-r-ctl);
+  font: var(--fs-1) var(--font-ui);
+  color: var(--fg-2);
+  cursor: pointer;
+}
+.hm-updates-later:hover { color: var(--fg-0); background: var(--dp-raised); }
+.hm-updates-later:focus-visible { box-shadow: var(--sw-focus); }
+.hm-updates ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hm-updates li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+  padding: 10px 10px 10px 16px;
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-raised);
+}
+.hm-updates-name { display: grid; gap: 2px; min-width: 0; }
+.hm-updates-name b { font: 600 var(--fs-2) var(--font-ui); color: var(--fg-0); }
+.hm-updates-name span { font: var(--fs-1) var(--hm-data); color: var(--fg-2); }
+.hm-updates li p { flex-basis: 100%; margin: 0; font-size: var(--fs-1); color: var(--warn); }
+.hm-updates li code { font-size: var(--fs-1); color: var(--fg-1); }
+.hm-updates .hm-ghost:disabled { cursor: default; opacity: 0.6; }
+
+.tp-update {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-raised);
+  font-size: var(--fs-1);
+  color: var(--fg-1);
+}
+.tp-update > svg { flex: none; color: var(--accent); }
+.tp-update > span { flex: 1 1 200px; min-width: 0; }
+.tp-update-do { display: flex; flex: none; gap: 4px; margin-left: auto; }
+.sy-update .btn { margin-left: 6px; }

@@ -1,0 +1,1858 @@
+/*
+  The Build workspace look (2026-10-11): the owner selected docs/design/build-ide-reference-2026-10-11.webp as the primary
+  direction ("a premium sci-fi development IDE"). Values measured from the reference: obsidian and graphite surfaces
+  (top bar #090b0c, navigation #0b0d0f, conversation #121418, editor #0d1114, terminal #0a0c10, inspector #0f1319,
+  gaps #040608), champagne gold for navigation, selection and primary actions (#cfa962 / #e8cd8f, fills #1e1b13),
+  green and red only as signals. The reference's faint cool cast is left out (the owner: no blue-gray drift): surfaces are
+  neutral graphite. Fine borders, quiet depth, no glass. Loaded last, scoped to the spatial shell; the previous
+  interface keeps its own look. qa/theme-audit.mjs lists anything visible outside this palette.
+*/
+html[data-shell='spatial'] {
+  --ide-bg: #060707;
+  --ide-top: #0e0f12;
+  --ide-nav: #0c0d0f;
+  --ide-panel: #111214;
+  --ide-panel-2: #141518;
+  --ide-editor: #0d0e10;
+  --ide-term: #0b0c0d;
+  --ide-raised: #18191c;
+  --ide-raised-2: #1e1f23;
+  --ide-line: rgba(255, 255, 255, 0.065);
+  --ide-line-2: rgba(255, 255, 255, 0.1);
+  --ide-line-3: rgba(255, 255, 255, 0.16);
+  --ide-text: #eceae5;
+  --ide-text-2: #cfccc6;
+  --ide-muted: #a6a39d;
+  --ide-faint: #8b8882;
+  --ide-gold: #cfa962;
+  --ide-gold-hi: #e9cf92;
+  --ide-gold-lo: #9a7638;
+  --ide-gold-wash: rgba(207, 169, 98, 0.09);
+  --ide-gold-wash-2: rgba(207, 169, 98, 0.15);
+  --ide-gold-line: rgba(207, 169, 98, 0.5);
+  --ide-gold-fill: linear-gradient(180deg, #dcbb78 0%, #c19e5a 100%);
+  --ide-green: #55c283;
+  --ide-green-wash: rgba(85, 194, 131, 0.11);
+  --ide-red: #e46b63;
+  --ide-red-wash: rgba(228, 107, 99, 0.12);
+  --ide-amber: #e0a54c;
+  --ide-radius: 9px;
+
+  /* the shell's own tokens, re-pointed: one gold, graphite surfaces, warm greys */
+  --accent: #cfa962;
+  --accent-strong: #e9cf92;
+  --accent-text: #d8bc80;
+  --accent-dim: #9a7638;
+  --accent-deep: #2b2212;
+  --accent-ink: #191307;
+  --accent-wash: rgba(207, 169, 98, 0.09);
+  --accent-wash-strong: rgba(207, 169, 98, 0.17);
+  --accent-glow: 0 0 0 1px rgba(207, 169, 98, 0.42);
+  --accent-grad: linear-gradient(180deg, #dcbb78 0%, #b8954f 100%);
+  --signal: #e9cf92;
+  --bg-selected: rgba(207, 169, 98, 0.11);
+  --sel-bg: rgba(207, 169, 98, 0.1);
+  --sel-border: rgba(207, 169, 98, 0.62);
+  --sel-glow: inset 0 0 0 1px rgba(207, 169, 98, 0.2);
+  --line-accent: rgba(207, 169, 98, 0.6);
+  --lit-edge: rgba(207, 169, 98, 0.4);
+  --panel-bg: var(--ide-panel);
+  --panel-border: var(--ide-line);
+  --panel-border-strong: rgba(207, 169, 98, 0.5);
+  --panel-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  --card-bg: var(--ide-raised);
+  --card-border: var(--ide-line);
+  --fg-0: #f1efea;
+  --fg-1: #cdcac4;
+  --fg-2: #9d9a94;
+  --fg-3: #85827c;
+  --sw-header: var(--ide-panel);
+  --sw-raised: var(--ide-raised);
+  --sw-field: rgba(0, 0, 0, 0.28);
+  --sw-gap: 6px;
+  --sw-radius: 9px;
+  --sw-tab-h: 40px;
+  --sw-focus: 0 0 0 1px rgba(207, 169, 98, 0.75), 0 0 0 3px rgba(207, 169, 98, 0.16);
+  --font-ui: 'Inter Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Inter Variable', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'Cascadia Mono', Consolas, monospace;
+  background: var(--ide-bg);
+}
+html[data-shell='spatial'] body {
+  background: var(--ide-bg);
+  font-size: var(--fs-3);
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ------------------------------------------------------------------ frame */
+.ide-shell .sw-body {
+  gap: 0;
+}
+.ide-shell .sw-dock {
+  padding: var(--sw-gap) var(--sw-gap) 0 0;
+}
+/* with panels the gaps are obsidian; an empty workspace still shows the chosen backdrop */
+.ide-shell .sw-dockview:has(.dv-groupview) {
+  background: var(--ide-bg);
+}
+
+/* ------------------------------------------------------------------ top bar */
+.ide-top.sw-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 16px;
+  padding: 0 0 0 12px;
+  background: var(--ide-top);
+  backdrop-filter: none;
+  border-bottom: 1px solid rgb(var(--th-veil-rgb) / 0.05);
+}
+.ide-top-start,
+.ide-top-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ide-top-end {
+  justify-content: flex-end;
+  gap: 6px;
+}
+.ide-brand.sw-brand {
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px 0 4px;
+  flex: none;
+}
+/* the mark (brand/LatticeMark.tsx) carries its own violet and is drawn flat: no glow round it, in any theme */
+.ide-logo {
+  flex: none;
+}
+.ide-brand-text {
+  display: grid;
+  line-height: 1.12;
+  text-align: left;
+}
+.ide-brand-text b {
+  font: 650 var(--fs-4) var(--font-display);
+  letter-spacing: 0.005em;
+  color: var(--ide-text);
+}
+.ide-brand-text small {
+  font: var(--fs-1) var(--font-ui);
+  color: var(--ide-muted);
+}
+.ide-context {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--ide-line);
+}
+.ide-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  min-width: 0;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ide-text);
+  font: 550 var(--fs-3) var(--font-ui);
+  white-space: nowrap;
+}
+button.ide-chip {
+  cursor: pointer;
+}
+button.ide-chip:hover {
+  background: var(--dp-raised);
+  border-color: var(--ide-line);
+}
+.ide-chip svg {
+  flex: none;
+  color: var(--ide-muted);
+}
+.ide-chip.quiet {
+  color: var(--ide-muted);
+}
+.ide-chip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ide-chip-sub {
+  font: var(--fs-1) var(--font-ui);
+  color: var(--ide-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ide-branch {
+  color: var(--ide-text-2);
+  font-weight: 500;
+}
+.ide-dirty {
+  min-width: 18px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--ide-gold-wash-2);
+  color: var(--ide-gold-hi);
+  font: 600 var(--fs-0) var(--font-ui);
+  display: grid;
+  place-items: center;
+}
+.ide-mismatch {
+  color: var(--ide-amber);
+  border-color: rgb(var(--th-status-warn-rgb) / 0.35);
+  cursor: pointer;
+}
+.ide-modes {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 3px;
+  border: 1px solid var(--ide-line);
+  border-radius: 10px;
+  background: var(--dp-well);
+}
+.ide-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ide-muted);
+  font: 550 var(--fs-3) var(--font-ui);
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+.ide-mode:hover {
+  color: var(--ide-text);
+  background: rgb(var(--th-veil-rgb) / 0.04);
+}
+.ide-mode.on {
+  color: var(--ide-gold-hi);
+  border-color: var(--ide-gold-line);
+  background: linear-gradient(180deg, rgb(var(--id-rgb) / 0.14), rgb(var(--id-rgb) / 0.06));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.08), 0 0 14px rgb(var(--id-rgb) / 0.1);
+}
+.ide-mode.on svg {
+  color: var(--ide-gold);
+}
+.ide-search.sw-search {
+  height: 34px;
+  width: min(420px, 24vw);
+  min-width: 180px;
+  gap: 10px;
+  padding: 0 7px 0 12px;
+  border-radius: 9px;
+  border-color: var(--ide-line);
+  background: rgb(var(--th-veil-rgb) / 0.035);
+  color: var(--ide-muted);
+  font: var(--fs-3) var(--font-ui);
+}
+.ide-search.sw-search:hover {
+  border-color: var(--ide-line-2);
+  color: var(--ide-text-2);
+}
+.ide-search kbd {
+  font: 500 var(--fs-0) var(--font-ui);
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgb(var(--th-veil-rgb) / 0.06);
+  border-color: rgb(var(--th-veil-rgb) / 0.08);
+  color: var(--ide-text-2);
+}
+.ide-top-icon.sw-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: var(--ide-muted);
+}
+.ide-top-icon.sw-icon-btn.on {
+  color: var(--ide-gold-hi);
+}
+.ide-top .tb-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+.ide-exec {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--ide-line);
+  border-radius: 15px;
+  color: var(--ide-text-2);
+  font: 500 var(--fs-2) var(--font-ui);
+  white-space: nowrap;
+}
+.ide-exec-marks {
+  display: inline-flex;
+  gap: 2px;
+}
+.ide-exec-marks:empty {
+  display: none;
+}
+.ide-exec-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ide-faint);
+}
+.ide-exec.busy .ide-exec-dot,
+.ide-exec.run .ide-exec-dot {
+  background: var(--ide-gold);
+  box-shadow: 0 0 0 3px rgb(var(--id-rgb) / 0.18);
+  animation: ide-pulse 1.6s var(--ease-in-out) infinite;
+}
+.ide-exec.busy {
+  border-color: rgb(var(--id-rgb) / 0.32);
+  color: var(--ide-gold-hi);
+}
+.ide-exec-wait {
+  padding-left: 7px;
+  border-left: 1px solid var(--ide-line-2);
+  color: var(--ide-amber);
+  font-weight: 600;
+}
+@keyframes ide-pulse {
+  50% {
+    box-shadow: 0 0 0 5px rgb(var(--id-rgb) / 0.05);
+  }
+}
+
+/* ------------------------------------------------------------------ navigation */
+.ide-nav.sw-rail {
+  margin: var(--sw-gap);
+  border-radius: var(--ide-radius);
+  background: var(--ide-nav);
+  border: 1px solid var(--ide-line);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.ide-nav-scroll.sw-rail-scroll {
+  padding: 10px 10px 12px;
+}
+.ide-nav-sec + .ide-nav-sec {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ide-line);
+}
+.ide-nav-sec.s-workspace + .ide-places {
+  margin-top: 10px;
+}
+.ide-nav-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  margin-bottom: 4px;
+}
+.ide-nav-head.plain {
+  padding: 0 2px 0 6px;
+}
+.ide-nav-label,
+.ide-nav-title {
+  font: 600 var(--fs-1) var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ide-muted);
+}
+.ide-nav-label {
+  flex: 1;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: var(--fs-2);
+  font-weight: 500;
+}
+.ide-nav-title {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.ide-nav-title:hover {
+  color: var(--ide-text-2);
+}
+.ide-nav-head .sw-icon-btn {
+  width: 26px;
+  height: 26px;
+}
+.ide-ws-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 8px 8px 8px 7px;
+  border: 1px solid var(--ide-line);
+  border-radius: 9px;
+  background: var(--ide-raised);
+  color: var(--ide-text);
+  text-align: left;
+  cursor: pointer;
+}
+.ide-ws-card:hover {
+  border-color: var(--ide-line-2);
+  background: var(--ide-raised-2);
+}
+.ide-ws-card.collapsed {
+  justify-content: center;
+  padding: 6px 0;
+}
+.ide-ws-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid rgb(var(--id-rgb) / 0.32);
+  background: radial-gradient(circle at 30% 25%, rgb(var(--id-2-rgb) / 0.2), rgb(var(--id-rgb) / 0.06) 70%), rgb(var(--th-solid-overlay-rgb));
+  color: var(--ide-gold);
+}
+.ide-ws-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.ide-ws-text b {
+  font: 600 var(--fs-3) var(--font-ui);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ide-ws-text small {
+  font: var(--fs-1) var(--font-ui);
+  color: var(--ide-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ide-ws-chev {
+  flex: none;
+  color: var(--ide-muted);
+}
+.ide-places {
+  display: grid;
+  gap: 1px;
+  margin-top: 10px;
+}
+.ide-place {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 29px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ide-text-2);
+  font: 500 var(--fs-3) var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.ide-place svg {
+  flex: none;
+  color: var(--ide-muted);
+}
+.ide-place:hover {
+  background: rgb(var(--th-veil-rgb) / 0.045);
+  color: var(--ide-text);
+}
+.ide-place.on {
+  border-color: var(--ide-gold-line);
+  background: linear-gradient(90deg, rgb(var(--id-rgb) / 0.15), rgb(var(--id-rgb) / 0.07));
+  color: var(--ide-gold-hi);
+}
+.ide-place.on svg {
+  color: var(--ide-gold);
+}
+.ide-nav.collapsed .ide-place {
+  justify-content: center;
+  padding: 0;
+}
+.ide-tree {
+  max-height: clamp(140px, 23vh, 420px);
+  overflow: auto;
+  margin: 0 -4px;
+  padding: 0 4px;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.ide-tree:hover {
+  scrollbar-color: var(--ide-line-3) transparent;
+}
+.ide-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: 23px;
+  padding-right: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ide-text-2);
+  font: var(--fs-2) var(--font-ui);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ide-tree-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ide-tree-row:hover {
+  background: rgb(var(--th-veil-rgb) / 0.045);
+  color: var(--ide-text);
+}
+.ide-tree-chev {
+  flex: none;
+  color: var(--ide-faint);
+}
+.ide-tree-icon {
+  flex: none;
+  color: var(--ide-muted);
+}
+.ide-tree-row.root {
+  padding-left: 6px;
+  color: var(--ide-text);
+  font-weight: 550;
+}
+.ide-tree-row.root .ide-tree-icon,
+.ide-tree-row.dir.open .ide-tree-icon {
+  color: var(--ide-gold);
+}
+.ide-tree-row.dir.open {
+  color: var(--ide-text);
+}
+.ide-tree-row.file.k-code .ide-tree-icon {
+  color: var(--fg-2);
+}
+.ide-tree-row.file.k-data .ide-tree-icon {
+  color: #d6b56f; /* identity: the data file type's colour, as its badge */
+}
+.ide-tree-note {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  font: var(--fs-1) var(--font-ui);
+  color: var(--ide-faint);
+}
+.ide-tree-note.err {
+  color: var(--ide-red);
+}
+.ide-roster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.ide-agent {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.ide-agent-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 38px;
+  padding: 2px 30px 2px 5px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ide-text);
+  text-align: left;
+  cursor: pointer;
+}
+.ide-agent-main:hover {
+  background: rgb(var(--th-veil-rgb) / 0.04);
+}
+.ide-agent.on .ide-agent-main {
+  border-color: rgb(var(--id-rgb) / 0.36);
+  background: rgb(var(--id-rgb) / 0.07);
+}
+.ide-agent-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  /* identity: the agent's own tile, its slot colour lightened and darkened, and the white ink on it */
+  border: 1px solid color-mix(in srgb, var(--ident, #9a9792) 70%, #ffffff 10%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ident, #9a9792) 82%, #ffffff 6%), color-mix(in srgb, var(--ident, #9a9792) 62%, #0b0c0e));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.18), 0 2px 8px rgb(var(--th-shade-rgb) / calc(0.35 * var(--th-shade-k)));
+  color: #fff; /* identity */
+}
+.ide-agent-tile .agent-mark,
+.ide-agent-tile .agent-mark * {
+  fill: rgba(255, 255, 255, 0.94); /* identity: ink on the agent's tile */
+  stroke: rgba(255, 255, 255, 0.94); /* identity */
+}
+.ide-agent-tile .agent-mark {
+  width: 14px;
+  height: 14px;
+}
+.ide-agent-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.ide-agent-text b {
+  font: 600 var(--fs-3) var(--font-ui);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ide-agent-text small {
+  font: var(--fs-1) var(--font-ui);
+  color: var(--ide-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ide-agent-dot {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--ide-green);
+  box-shadow: 0 0 0 3px rgb(var(--th-status-ok-rgb) / 0.12);
+  pointer-events: none;
+}
+.ide-agent-dot.t-busy {
+  background: var(--ide-gold);
+  box-shadow: 0 0 0 3px rgb(var(--id-rgb) / 0.18);
+  animation: ide-pulse 1.6s var(--ease-in-out) infinite;
+}
+.ide-agent-dot.t-waits {
+  background: var(--ide-amber);
+  box-shadow: 0 0 0 3px rgb(var(--th-status-warn-rgb) / 0.2);
+}
+.ide-agent-dot.t-off {
+  background: var(--ide-faint);
+  box-shadow: none;
+}
+.ide-agent-dot.t-bad {
+  background: var(--ide-red);
+  box-shadow: 0 0 0 3px rgb(var(--th-status-danger-rgb) / 0.16);
+}
+.ide-agent-open.sw-icon-btn {
+  position: absolute;
+  right: 4px;
+  width: 26px;
+  height: 26px;
+  opacity: 0;
+  background: var(--ide-nav);
+}
+.ide-agent:hover .ide-agent-open,
+.ide-agent-open:focus-visible {
+  opacity: 1;
+}
+.ide-agent:hover .ide-agent-dot {
+  opacity: 0;
+}
+.ide-nav.collapsed .ide-agent-main {
+  justify-content: center;
+  padding: 4px 0;
+}
+.ide-nav.collapsed .ide-agent-dot {
+  right: 4px;
+  top: 8px;
+  margin-top: 0;
+  width: 7px;
+  height: 7px;
+}
+.ide-nav-note {
+  margin: 4px 6px;
+  font: var(--fs-2)/1.5 var(--font-ui);
+  color: var(--ide-muted);
+}
+.ide-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ide-gold-hi);
+  font: inherit;
+  cursor: pointer;
+}
+.ide-link:hover {
+  text-decoration: underline;
+}
+.ide-nav .sw-lib-item,
+.ide-nav .sw-ws {
+  height: 32px;
+  font-size: var(--fs-3);
+}
+.ide-nav .sw-ws.active {
+  background: linear-gradient(90deg, rgb(var(--id-rgb) / 0.15), rgb(var(--id-rgb) / 0.06));
+  border-color: var(--ide-gold-line);
+}
+.ide-nav .sw-ws.active svg,
+.ide-nav .sw-lib-item.open svg {
+  color: var(--ide-gold);
+}
+.ide-nav .sw-lib-count {
+  background: var(--ide-gold-wash-2);
+  color: var(--ide-gold-hi);
+}
+.ide-nav .sw-rail-foot {
+  border-top-color: var(--ide-line);
+}
+
+/* ------------------------------------------------------------------ status bar */
+.ide-status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 30px;
+  padding: 0 14px;
+  background: var(--ide-top);
+  border-top: 1px solid rgb(var(--th-veil-rgb) / 0.05);
+  color: var(--ide-muted);
+  font: var(--fs-2) var(--font-ui);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ide-status-start,
+.ide-status-mid,
+.ide-status-end {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+.ide-status-mid {
+  flex: 1;
+}
+.ide-st-grow {
+  flex: 1;
+}
+/* The status bar and separate workspace header already reserve this space. A hint must never move their controls. */
+[data-panel-notice] {
+  min-width: 0;
+  overflow: hidden;
+}
+[data-panel-notice] > button {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ide-text);
+  font: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.ide-st-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ide-st-item b {
+  color: var(--ide-gold-hi);
+  font-weight: 500;
+}
+.ide-st-faint {
+  color: var(--ide-faint);
+}
+.ide-st-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ide-green);
+  box-shadow: 0 0 0 3px rgb(var(--th-status-ok-rgb) / 0.12);
+}
+.ide-st-agents.busy .ide-st-dot {
+  background: var(--ide-gold);
+  box-shadow: 0 0 0 3px rgb(var(--id-rgb) / 0.16);
+}
+.ide-st-health.bad {
+  color: var(--ide-red);
+}
+
+/* ------------------------------------------------------------------ the dock: groups and tabs */
+html[data-shell='spatial'] .dockview-theme-aos {
+  --dv-tabs-and-actions-container-height: var(--sw-tab-h);
+  --dv-tabs-and-actions-container-font-size: 13.5px;
+  --dv-tab-font-size: 13.5px;
+  --dv-group-view-background-color: var(--ide-panel);
+  --dv-tabs-and-actions-container-background-color: var(--ide-panel);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--ide-raised-2);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--ide-raised);
+  --dv-activegroup-visiblepanel-tab-color: var(--ide-text);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--ide-text-2);
+  --dv-activegroup-hiddenpanel-tab-color: var(--ide-muted);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--ide-muted);
+  --dv-drag-over-background-color: rgb(var(--id-rgb) / 0.1);
+  --dv-drag-over-border-color: rgb(var(--id-rgb) / 0.7);
+  --dv-drag-over-border: 1px solid rgb(var(--id-rgb) / 0.7);
+  --dv-edge-dock-indicator-color: rgb(var(--id-rgb) / 0.85);
+  --dv-active-sash-color: rgb(var(--id-rgb) / 0.55);
+  --dv-border-radius: var(--ide-radius);
+  --dv-tab-border-radius: 7px;
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview {
+  border-radius: var(--ide-radius);
+  border: 1px solid var(--ide-line);
+  box-shadow: none;
+  background: var(--ide-panel);
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview.dv-active-group {
+  border-color: rgb(var(--id-rgb) / 0.3);
+  box-shadow: inset 0 1px 0 rgb(var(--id-rgb) / 0.35);
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-tabs-and-actions-container {
+  backdrop-filter: none;
+  background: var(--ide-panel);
+  border-bottom: 1px solid var(--ide-line);
+  padding: 0 6px;
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-tab {
+  margin: 5px 2px;
+  padding: 0 6px 0 12px;
+  border-radius: 7px;
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-tab.dv-active-tab,
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview:not(.dv-active-group) .dv-tab.dv-active-tab {
+  box-shadow: inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.06), inset 0 -2px 0 rgb(var(--id-rgb) / 0.55);
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview:not(.dv-active-group) .dv-tab.dv-active-tab {
+  box-shadow: inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.05), inset 0 -2px 0 rgb(var(--th-veil-rgb) / 0.12);
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-content-container {
+  background: var(--ide-panel);
+}
+.ide-shell .sw-tab {
+  gap: 8px;
+  max-width: 260px;
+  font: 500 var(--fs-3) var(--font-ui);
+}
+html[data-shell='spatial'] .dv-active-tab .sw-tab-icon {
+  color: var(--ide-gold);
+}
+/* the editor group: boxed file tabs with a gold top line on the open file (the reference's centre) */
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+  background: var(--ide-editor);
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) .dv-tabs-and-actions-container {
+  background: var(--ide-nav);
+  padding: 0 6px 0 4px;
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-tab:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+  margin: 6px 0 0 3px;
+  padding: 0 8px 0 13px;
+  border: 1px solid var(--ide-line);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: rgb(var(--th-veil-rgb) / 0.02);
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-tab.dv-active-tab:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+  background: var(--ide-editor);
+  border-color: var(--ide-line-2);
+  box-shadow: inset 0 2px 0 var(--ide-gold), 0 1px 0 var(--ide-editor);
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview:not(.dv-active-group) .dv-tab.dv-active-tab:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+  box-shadow: inset 0 2px 0 rgb(var(--id-rgb) / 0.45), 0 1px 0 var(--ide-editor);
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) .dv-content-container {
+  background: var(--ide-editor);
+}
+/* the terminal group sits a shade deeper */
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview:has(.sw-tab[data-type='terminal']) .dv-content-container {
+  background: var(--ide-term);
+}
+.ide-ftype {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 16px;
+  padding: 0 2px;
+  border-radius: 4px;
+  font: 700 8.5px/1 var(--font-ui);
+  letter-spacing: 0.02em;
+  /* identity: a file type's own colour, the same in every theme, so its dark ink stays too */
+  color: #0d0e10;
+  background: #8f9aa6;
+}
+.ide-ftype.f-ts,
+.ide-ftype.f-tsx {
+  background: #6f8fb8; /* identity: a file type */
+}
+.ide-ftype.f-js,
+.ide-ftype.f-jsx,
+.ide-ftype.f-mjs {
+  background: #d6c069; /* identity: a file type */
+}
+.ide-ftype.f-json {
+  background: #c9a45d; /* identity: a file type */
+}
+.ide-ftype.f-md {
+  background: #b6b2aa; /* identity: a file type */
+}
+.ide-ftype.f-css {
+  background: #b38fc9; /* identity: a file type */
+}
+.ide-ftype.f-py {
+  background: #8fb07a; /* identity: a file type */
+}
+.ide-ftype.f-test {
+  background: #d7816f; /* identity: a file type */
+}
+html[data-shell='spatial'] .sw-head-actions .sw-icon-btn,
+html[data-shell='spatial'] .sw-head-add .sw-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+/* ------------------------------------------------------------------ shared controls */
+html[data-shell='spatial'] .btn {
+  font-family: var(--font-ui);
+  border-radius: 8px;
+}
+html[data-shell='spatial'] .btn.primary {
+  background: linear-gradient(180deg, rgb(var(--id-rgb) / 0.2), rgb(var(--id-rgb) / 0.11));
+  border-color: var(--ide-gold-line);
+  color: var(--ide-gold-hi);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.08);
+}
+html[data-shell='spatial'] .btn.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgb(var(--id-rgb) / 0.3), rgb(var(--id-rgb) / 0.17));
+  border-color: var(--ide-gold);
+  color: color-mix(in srgb, var(--fg-0) 75%, rgb(var(--id-hi-rgb)));
+}
+html[data-shell='spatial'] .btn.gold {
+  background: var(--ide-gold-fill);
+  border-color: rgb(var(--id-2-rgb));
+  color: var(--dp-accent-ink);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.35), 0 4px 14px rgb(var(--id-rgb) / 0.16);
+}
+html[data-shell='spatial'] .btn.gold:hover:not(:disabled) {
+  filter: brightness(1.06);
+  color: var(--dp-accent-ink);
+}
+html[data-shell='spatial'] .btn.gold:disabled {
+  filter: saturate(0.4) brightness(0.7);
+}
+html[data-shell='spatial'] .sw-ph {
+  background: var(--ide-panel);
+  border-bottom-color: var(--ide-line);
+}
+html[data-shell='spatial'] .seg button[aria-pressed='true'],
+html[data-shell='spatial'] .seg button[aria-selected='true'] {
+  color: var(--ide-gold-hi);
+  background: rgb(var(--id-rgb) / 0.13);
+  box-shadow: inset 0 0 0 1px rgb(var(--id-rgb) / 0.45);
+}
+
+/* a panel's context line: present, but quiet */
+html[data-shell='spatial'] .sw-context {
+  height: 26px;
+  padding: 0 10px;
+  background: transparent;
+  border-bottom-color: var(--ide-line);
+}
+html[data-shell='spatial'] .sw-context-btn {
+  font-size: var(--fs-1);
+  color: var(--ide-faint);
+}
+
+/* ------------------------------------------------------------------ narrower windows (CSS px at the current scale) */
+@media (max-width: 1560px) {
+  .ide-brand-text small {
+    display: none;
+  }
+  .ide-mode {
+    padding: 0 12px;
+  }
+  .ide-search.sw-search {
+    width: min(300px, 20vw);
+  }
+}
+@media (max-width: 1400px) {
+  .ide-mode span {
+    display: none;
+  }
+  .ide-mode {
+    padding: 0 11px;
+  }
+  .ide-nav.sw-rail:not(.collapsed) {
+    width: 208px !important;
+  }
+  .ide-exec-marks {
+    display: none;
+  }
+  .ide-search.sw-search span {
+    display: none;
+  }
+  .ide-search.sw-search {
+    width: auto;
+    min-width: 0;
+  }
+}
+
+/* the open tab keeps its name; the others give way first (then Dockview's overflow list takes them) */
+html[data-shell='spatial'] .dockview-theme-aos .dv-tabs-container .dv-tab {
+  flex-shrink: 1;
+  min-width: 112px;
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-tabs-container .dv-tab.dv-active-tab {
+  flex-shrink: 0;
+  min-width: max-content;
+}
+/* in a browser tab there are no caption buttons at the bar's right end */
+.sw-shell:not(.desktop) .ide-top.sw-top {
+  padding-right: 10px;
+}
+
+/* ------------------------------------------------------------------ review round 1 (2026-10-11) */
+/* the bar is a little taller than the window's caption buttons (44 px x zoom); they share its colour, so it reads as one */
+html[data-shell='spatial'] .ide-shell {
+  --sw-top-h: 50px;
+}
+.ide-logo {
+  width: 30px;
+  height: 30px;
+}
+.ide-modes {
+  height: 38px;
+}
+/* with panels open the scene stays behind them: the gaps are obsidian, as in the reference */
+.ide-shell .sw-body:has(.dv-groupview) {
+  background: var(--ide-bg);
+}
+.ide-top .tb-menu {
+  flex: none;
+}
+.ide-top .tb-icon.tb-bell {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+.ide-top .tb-bell svg {
+  width: 18px;
+  height: 18px;
+}
+.ide-top .tb-badge {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font: 700 var(--fs-0)/16px var(--font-ui);
+  background: var(--ide-gold);
+  color: var(--dp-accent-ink);
+}
+.ide-top-end > * {
+  flex-shrink: 0;
+}
+.ide-top-end > .ide-search {
+  flex-shrink: 1;
+}
+/* what the save says gives way before it can reach the search box; its buttons stay whole */
+.ide-top-end > .sw-save {
+  flex-shrink: 1;
+  min-width: 0;
+}
+.sw-save > .btn {
+  flex: none;
+}
+.sw-save-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+html[data-shell='spatial'] .ide-nav .sw-rail-foot {
+  padding: 4px 8px;
+}
+html[data-shell='spatial'] .ide-nav .sw-rail-foot .sw-rail-btn {
+  height: 30px;
+  font-size: var(--fs-2);
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-tab:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+  padding: 0 6px 0 11px;
+}
+/* a narrow window keeps the navigation as an icon rail: places and the team's marks */
+@media (max-width: 1400px) {
+  .ide-nav.sw-rail:not(.collapsed) {
+    width: 60px !important;
+  }
+  .ide-nav:not(.collapsed) .ide-nav-scroll.sw-rail-scroll {
+    padding: 8px 6px;
+  }
+  .ide-nav:not(.collapsed) .ide-nav-sec.s-workspace .ide-nav-head,
+  .ide-nav:not(.collapsed) .ide-ws-text,
+  .ide-nav:not(.collapsed) .ide-ws-chev,
+  .ide-nav:not(.collapsed) .ide-place span,
+  .ide-nav:not(.collapsed) .ide-nav-sec.s-project,
+  .ide-nav:not(.collapsed) .ide-nav-sec.s-workspaces,
+  .ide-nav:not(.collapsed) .ide-nav-sec.s-library,
+  .ide-nav:not(.collapsed) .ide-nav-sec.s-team .ide-nav-head,
+  .ide-nav:not(.collapsed) .ide-agent-text,
+  .ide-nav:not(.collapsed) .ide-agent-open,
+  .ide-nav:not(.collapsed) .sw-rail-btn span {
+    display: none;
+  }
+  .ide-nav:not(.collapsed) .ide-ws-card {
+    justify-content: center;
+    padding: 6px 0;
+  }
+  .ide-nav:not(.collapsed) .ide-place,
+  .ide-nav:not(.collapsed) .ide-agent-main {
+    justify-content: center;
+    padding: 0;
+  }
+  .ide-nav:not(.collapsed) .ide-agent-dot {
+    right: 3px;
+    top: 7px;
+    margin-top: 0;
+  }
+  .ide-nav:not(.collapsed) .sw-rail-foot {
+    flex-direction: column;
+  }
+}
+html[data-shell='spatial'] input[type='checkbox'],
+html[data-shell='spatial'] input[type='radio'],
+html[data-shell='spatial'] input[type='range'] {
+  accent-color: var(--ide-gold);
+}
+
+/* ------------------------------------------------------------------ review round 2 (2026-10-11) */
+/* an inactive tab gives back the room its hidden close mark held */
+html[data-shell='spatial'] .dv-tab:not(.dv-active-tab):not(:hover):not(:focus-within) .sw-tab-close {
+  width: 0;
+  margin: 0;
+  overflow: hidden;
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-tabs-container .dv-tab {
+  min-width: 96px;
+}
+html[data-shell='spatial'] .sw-context {
+  height: 22px;
+}
+.ide-nav-head.plain .sw-icon-btn {
+  width: 24px;
+  height: 24px;
+}
+/* the branch keeps its name; the project and team names give way first */
+.ide-branch {
+  flex: none;
+}
+@media (max-width: 1700px) {
+  .ide-chip-sub {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ interface scale and text size (2026-10-11) */
+.ide-st-scale {
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ide-st-scale:hover,
+.ide-st-scale.on {
+  border-color: var(--ide-gold-line);
+  color: var(--ide-text);
+}
+.ide-st-scale svg {
+  color: var(--ide-gold);
+}
+.sw-scale-pop {
+  position: fixed;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: max-content;
+  max-width: min(520px, calc(100vw - 16px));
+  padding: 12px 14px;
+  border: 1px solid var(--ide-line-2, rgb(var(--th-veil-rgb) / 0.1));
+  border-radius: 10px;
+  background: var(--ide-raised, rgb(var(--th-solid-raised-rgb)));
+  box-shadow: 0 18px 50px rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k)));
+  color: var(--ide-text-2);
+  font: var(--fs-2) var(--font-ui);
+}
+.sw-scale-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.sw-scale-head b {
+  color: var(--ide-text);
+  font-weight: 600;
+}
+.sw-scale-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sw-scale-seg button {
+  min-width: 46px;
+}
+.sw-scale-seg.compact button {
+  min-width: 40px;
+  padding-inline: 7px;
+}
+.sw-scale-more {
+  align-self: flex-start;
+}
+
+/* ------------------------------------------------------------------ the top bar's right end at any scale (2026-10-11) */
+/* Its column is a share of the bar, so it compacts by its own width rather than the window's: the search gives up its
+   words first, then the busy marks, and the run label truncates last. Nothing spills over the modes (it did at
+   1920 x 1080 with automatic 120 % while a run was open). */
+.ide-top-end {
+  container: ide-top-end / inline-size;
+}
+.ide-top-end > .ide-exec {
+  min-width: 0;
+  /* gives way only once the search is at its narrowest (a share this small is taken last) */
+  flex-shrink: 0.001;
+}
+.ide-exec-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@container ide-top-end (max-width: 640px) {
+  .ide-search.sw-search span,
+  .ide-search.sw-search kbd {
+    display: none;
+  }
+  .ide-search.sw-search {
+    width: auto;
+    min-width: 0;
+  }
+}
+@container ide-top-end (max-width: 520px) {
+  .ide-exec-marks {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ simplified shell (2026-10-28) */
+/* the owner: "simplify the UI and make it more user friendly", visual clutter first. One navigation (the modes and layout
+   actions live in the workspace card), search in the middle of the bar, panel controls that appear when wanted. */
+.ide-top.sw-top {
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+}
+.ide-top-mid {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+.ide-top-mid .ide-search.sw-search {
+  width: min(560px, 34vw);
+}
+.ide-top-end {
+  container: none;
+}
+/* Once the search text is hidden, fit the icon and shortcut so the session status clears the button. */
+@media (max-width: 1400px) {
+  .ide-top-mid .ide-search.sw-search {
+    width: auto;
+  }
+  .ide-top-end > .ide-exec {
+    flex-shrink: 1;
+  }
+}
+/* the navigation's foot: Add a tool, settings, collapse */
+html[data-shell='spatial'] .ide-nav .ide-nav-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+}
+html[data-shell='spatial'] .ide-nav .ide-nav-foot .ide-add-tool:not(.icon) {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 10px;
+  height: 32px;
+  border: 1px solid var(--ide-line-2);
+  border-radius: 8px;
+  color: var(--ide-text-2);
+  font: 550 var(--fs-2) var(--font-ui);
+}
+html[data-shell='spatial'] .ide-nav .ide-nav-foot .ide-add-tool:hover:not(:disabled),
+html[data-shell='spatial'] .ide-nav .ide-nav-foot .ide-add-tool.on {
+  border-color: var(--ide-gold-line);
+  color: var(--ide-gold-hi);
+  background: var(--ide-gold-wash);
+}
+html[data-shell='spatial'] .ide-nav .ide-nav-foot .ide-add-tool svg {
+  color: var(--ide-gold);
+}
+.ide-nav.collapsed .ide-nav-foot,
+.ide-nav .ide-nav-foot:has(.ide-add-tool.icon) {
+  flex-direction: column;
+}
+.ide-tool-pop {
+  position: fixed;
+  z-index: 900;
+  width: 300px;
+  max-height: min(70vh, 640px);
+  overflow: auto;
+  padding: 0 8px 10px;
+  background: var(--ide-raised);
+  border: 1px solid var(--ide-line-2);
+  border-radius: 12px;
+  box-shadow: 0 18px 48px rgb(var(--th-shade-rgb) / calc(0.6 * var(--th-shade-k)));
+}
+.ide-tool-pop.dragging {
+  opacity: 0;
+  pointer-events: none;
+}
+.ide-tool-pop-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 12px 4px 8px;
+  background: var(--ide-raised);
+}
+.ide-tool-pop-head b {
+  font: 600 var(--fs-3) var(--font-ui);
+  color: var(--ide-text);
+}
+.ide-tool-pop-head span {
+  grid-row: 2;
+  font-size: var(--fs-1);
+  color: var(--ide-muted);
+}
+.ide-tool-pop-head .sw-icon-btn {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+/* the sidebar's editor (2026-12-21, NavToolsEditor.tsx) and the pin beside each tool in "Add a tool" */
+.nte-head {
+  margin: 10px 4px 4px;
+  font: 600 var(--fs-1) var(--font-ui);
+  color: var(--ide-muted);
+}
+.nte-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nte-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 4px 0 2px;
+  border-radius: 6px;
+  color: var(--ide-text-2);
+}
+.nte-row:hover {
+  background: rgb(var(--th-veil-rgb) / 0.05);
+  color: var(--ide-text);
+}
+.nte-row.dragged {
+  opacity: 0.4;
+}
+.nte-row.before::before,
+.nte-row.after::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ide-gold);
+}
+.nte-row.before::before {
+  top: -1px;
+}
+.nte-row.after::before {
+  bottom: -1px;
+}
+.nte-row > svg {
+  flex: none;
+}
+.nte-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  font-size: var(--fs-2);
+}
+.nte-grip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ide-faint);
+  cursor: grab;
+}
+.nte-row .sw-icon-btn {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.nte-add {
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.nte-add > svg:last-child {
+  color: var(--ide-gold);
+}
+.nte-reset {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 4px 4px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ide-text-2);
+  font: var(--fs-1) var(--font-ui);
+  cursor: pointer;
+}
+.nte-reset:hover:not(:disabled) {
+  color: var(--ide-text);
+}
+.nte-reset:disabled {
+  color: var(--ide-faint);
+  cursor: default;
+}
+.nte-none {
+  margin: 4px 6px;
+  font-size: var(--fs-1);
+  color: var(--ide-muted);
+}
+.ide-tool-pop .sw-lib-row {
+  position: relative;
+}
+.ide-tool-pop .sw-lib-row .sw-lib-item {
+  padding-right: 38px;
+}
+.sw-lib-keep.sw-icon-btn {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 26px;
+  height: 26px;
+  color: var(--ide-muted);
+}
+.sw-lib-keep.sw-icon-btn.on {
+  color: var(--ide-gold);
+}
+/* with a mouse, a row's own buttons wait until it is pointed at or focused; by touch they always show */
+@media (hover: hover) {
+  html[data-shell='spatial'] .nte .nte-row:not(:hover):not(:focus-within) .nte-step,
+  .sw-lib-row:not(:hover) .sw-lib-keep:not(.on):not(:focus-visible) {
+    opacity: 0;
+  }
+}
+/* an agent's actions appear on its row when pointed at (or focused) */
+.ide-agent {
+  position: relative;
+}
+.ide-agent-more.sw-icon-btn {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--ide-muted);
+}
+.ide-agent:not(:hover):not(:focus-within) .ide-agent-more {
+  opacity: 0;
+}
+/* a panel's own buttons (its ⋯ and "+ Add a tool here") stay on the panel in use and show on one pointed at; the rest
+   of the time the tabs stand alone (2026-11-03: the + no longer hid on the panel in use) */
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview:not(.dv-active-group):not(:hover) .sw-head-actions,
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview:not(.dv-active-group):not(:hover) .sw-head-add {
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease);
+}
+html[data-shell='spatial'] .dockview-theme-aos .sw-head-actions:focus-within,
+html[data-shell='spatial'] .dockview-theme-aos .sw-head-add:focus-within {
+  opacity: 1;
+}
+html[data-shell='spatial'] .ide-nav .ide-nav-foot .ide-add-tool:not(.icon) {
+  flex: 1 1 auto;
+  width: auto;
+  max-width: none;
+}
+.ide-tool-pop .sw-lib-search input:focus,
+.ide-tool-pop .sw-lib-search input:focus-visible {
+  outline: none;
+}
+.ide-tool-pop .sw-lib-search:focus-within {
+  border-color: var(--ide-gold-line);
+}
+html[data-shell='spatial'] .ide-nav .ide-nav-foot .sw-rail-btn.icon {
+  flex: none;
+  width: 32px;
+  justify-content: center;
+  padding: 0;
+}
+html[data-shell='spatial'] .ide-tool-pop .sw-lib-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* readability (2026-10-28): secondary and faint text a step brighter, so labels and timestamps read on graphite */
+html[data-shell='spatial'] {
+  --ide-muted: #b4b1aa;
+  --ide-faint: #9c9993;
+  --fg-2: #b4b1aa;
+  --fg-3: #9c9993;
+}
+.sw-onboard-more {
+  margin-top: 14px;
+}
+html[data-shell='spatial'] .sw-agents-provider {
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--ide-line-2);
+  border-radius: 7px;
+  background: var(--ide-raised);
+  color: var(--ide-text-2);
+  font: var(--fs-2) var(--font-ui);
+}
+
+/* ================================================================== a workspace in its own window (2026-11-03)
+  WorkspaceWindows.tsx: the window's page has no top bar or navigation of its own, only a slim strip (the workspace's
+  name and menu, Add a tool, Show in the main window) above its dock. Same glass, corners and accent as the main window. */
+.sw-wswin-root {
+  position: fixed;
+  inset: 0;
+}
+.sw-wswin {
+  background: var(--ide-bg);
+}
+.sw-wswin-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 42px;
+  padding: 0 var(--sw-gap);
+  border-bottom: 1px solid var(--ide-line);
+  background: var(--ide-top);
+}
+.sw-wswin .ide-ws-card.sw-wswin-ws {
+  width: auto;
+  max-width: min(46vw, 420px);
+  padding: 4px 8px 4px 5px;
+  gap: 8px;
+}
+.sw-wswin-ws .ide-ws-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.sw-wswin-ws b {
+  overflow: hidden;
+  font: 600 var(--fs-3) var(--hz-display, var(--font-ui));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sw-wswin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid rgb(var(--hz-accent-rgb, var(--id-rgb)) / 0.32);
+  border-radius: 999px;
+  color: var(--ide-muted);
+  font-size: var(--fs-1);
+  white-space: nowrap;
+}
+.sw-wswin-chip.warn {
+  border-color: rgb(var(--th-status-warn-rgb) / 0.45);
+  color: var(--ide-amber);
+}
+.sw-wswin-chip .btn {
+  height: 20px;
+  padding: 0 6px;
+}
+.sw-wswin-fill {
+  flex: 1;
+}
+.sw-wswin-btn {
+  flex: none;
+}
+.sw-wswin .sw-dock {
+  flex: 1;
+  min-height: 0;
+}
+.sw-dock-own {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+.sw-dock-own > .sw-dockview {
+  position: absolute;
+  inset: 0;
+}
+html[data-form='narrow'] .sw-wswin-btn .btn-label,
+html[data-form='narrow'] .sw-wswin-chip:not(.warn) {
+  display: none;
+}
+/* the window's project, Needs you and the service's health (2026-11-03), as the main window's top bar shows them */
+.sw-wswin-context {
+  min-width: 0;
+}
+.sw-wswin-context .ide-chip {
+  height: 28px;
+}
+.sw-wswin-health {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+/* its Needs you bell in the top bar's own style (spatial.css scopes that to .sw-top) */
+.sw-wswin-top .tb-menu {
+  position: relative;
+  flex: none;
+}
+.sw-wswin-top .tb-icon.tb-bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: var(--fr-ctl-r, 8px);
+  background: transparent;
+  box-shadow: none;
+  color: var(--fg-2);
+  cursor: pointer;
+}
+.sw-wswin-top .tb-icon.tb-bell:hover {
+  background: rgb(var(--th-veil-rgb) / 0.06);
+  color: var(--fg-0);
+}
+.sw-wswin-top .tb-icon.tb-bell.has {
+  color: var(--accent-strong);
+}
+.sw-wswin-top .tb-bell svg {
+  width: 17px;
+  height: 17px;
+}
+.sw-wswin-top .tb-badge {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  background: var(--accent);
+  color: var(--dp-accent-ink);
+  box-shadow: none;
+}
+.sw-wswin-top .tb-pop {
+  right: 0;
+  left: auto;
+  top: calc(100% + 6px);
+  background: rgb(var(--th-solid-overlay-rgb) / 0.98);
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.1);
+  box-shadow: 0 16px 40px rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k)));
+  border-radius: 8px;
+}
+/* Ctrl+B in a workspace window: the strip steps aside and the dock takes the whole window */
+html[data-wswin-bare] .sw-wswin-top {
+  display: none;
+}
+@media (max-width: 760px) {
+  .sw-wswin-context .ide-branch {
+    display: none;
+  }
+}
+
+/* ================================================================== window presets (PresetsDialog.tsx, 2026-11-03) */
+.sw-preset-save {
+  display: flex;
+  gap: 8px;
+}
+.sw-preset-save .input {
+  flex: 1;
+  min-width: 0;
+}
+.sw-preset-list,
+.sw-preset-wins,
+.sw-preset-edit {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sw-preset-list {
+  display: grid;
+  gap: 10px;
+}
+.sw-preset {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--ide-line);
+  border-radius: var(--fr-card-r, 10px);
+  background: var(--fr-glass-2, rgb(var(--th-veil-rgb) / 0.035));
+}
+.sw-preset-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sw-preset-head b {
+  font: 600 var(--fs-3) var(--hz-display, var(--font-ui));
+}
+.sw-preset-wins {
+  display: grid;
+  gap: 3px;
+  color: var(--ide-muted);
+  font-size: var(--fs-1);
+}
+.sw-preset-wins li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.sw-preset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sw-preset-name {
+  display: grid;
+  gap: 4px;
+}
+.sw-preset-edit {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.sw-preset-edit li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1.3fr) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+.sw-preset-edit li b {
+  font-size: var(--fs-2);
+}
+.sw-preset-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ide-muted);
+  font-size: var(--fs-1);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ shell polish (2026-11-03) */
+/* the palette's selected row: the app's own accent (violet under Signal), not the old amber */
+html[data-shell='spatial'] .sw-palette-item.sel {
+  background: rgb(var(--hz-accent-rgb) / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(var(--hz-accent-rgb) / 0.3);
+}
+/* a panel following its workspace says so quietly; pinned and linked stand out a little more */
+html[data-shell='spatial'] .sw-context.m-follow .sw-context-btn {
+  color: var(--ide-faint);
+}
+/* the keyboard cheat sheet (Shell.tsx ShortcutSheet) */
+.sw-keys {
+  display: grid;
+  gap: 14px;
+}
+.sw-keys h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-1);
+  color: var(--ide-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sw-keys dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.sw-keys-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 34%) 1fr;
+  gap: 12px;
+  align-items: baseline;
+  font-size: var(--fs-2);
+}
+.sw-keys-row dt,
+.sw-keys-row dd {
+  margin: 0;
+}
+.sw-keys kbd {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--ide-line);
+  border-radius: 6px;
+  background: rgb(var(--th-veil-rgb) / 0.04);
+  color: var(--fg-0);
+  font: var(--fs-1) var(--font-mono, monospace);
+  white-space: nowrap;
+}

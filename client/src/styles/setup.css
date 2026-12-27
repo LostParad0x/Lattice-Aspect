@@ -1,0 +1,208 @@
+/* ------------------------------------------------------------------ the first-run setup (upgrade plan 5.3, 2026-11-10)
+   It sits in the tour's glass panel (the Modal, spatial.css "getting started") and adds only its own parts, from the
+   frame's tokens: no new colours, the one accent through --accent-text, signals only from sy-ok, sy-warn and sy-bad.
+   Motion only under html[data-fx]. */
+.su-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: start;
+  gap: 12px;
+}
+.su-home > :is(h2, h3, p, ul), .su-home .su-plan p, .su-git-card p { margin: 0; }
+.su-home > :is(.su-tools, .su-next, .su-plan, .su-git-card) { width: 100%; }
+.su-home .su-tool-head { align-items: center; flex-wrap: wrap; }
+.su-home .su-tool-head .faint { margin-inline-start: auto; }
+.su-home .su-confirm-guide { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.su-home .su-confirm-guide p { flex-basis: 100%; margin: 0; }
+.su-home .su-plan [role="alert"] { overflow-wrap: anywhere; }
+.su-home .su-next { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.su-home .su-pick, .su-home .su-plan, .su-git-card {
+  box-sizing: border-box;
+  background: var(--fr-glass-2);
+  border: 1px solid var(--line-2);
+  color: var(--fg-1);
+  border-radius: var(--fr-panel-r);
+  padding: 14px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: start;
+}
+.su-home .su-pick { align-items: center; flex-direction: row; cursor: pointer; font: inherit; }
+.su-home .su-pick:is(:hover, :focus-visible, [aria-pressed="true"]) { background: var(--accent-wash); border-color: var(--accent-text); }
+.su-home .su-pick:disabled { cursor: default; opacity: 0.6; }
+.su-git-card { margin-block: 8px; overflow-wrap: anywhere; }
+.su-git-card > b { color: var(--warn); }
+.su-setup .seg {
+  margin: 4px 0 10px;
+}
+.su-field {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 8px;
+  color: var(--fg-2);
+  font-size: var(--fs-0);
+}
+.su-field .input {
+  width: 100%;
+}
+.su-saved {
+  padding: 8px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--fr-ctl-r);
+  background: var(--fr-glass-2);
+  color: var(--fg-1);
+}
+.su-saved b {
+  color: var(--accent-text);
+}
+.su-error {
+  margin: 8px 0 0;
+}
+.su-line {
+  color: var(--fg-1);
+}
+.su-tools,
+.su-supported,
+.su-summary {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.su-tools > li {
+  padding: 8px 10px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--fr-ctl-r);
+  background: var(--fr-glass-2);
+}
+.su-tool-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.su-signin {
+  margin-top: 6px;
+}
+.su-signin code,
+.su-tools code {
+  user-select: all;
+}
+.su-supported a {
+  color: var(--accent-text);
+}
+.su-summary li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--fg-2);
+}
+.su-summary li svg {
+  flex: none;
+  color: var(--fg-3);
+}
+.su-summary li.ok {
+  color: var(--fg-1);
+}
+.su-summary li.ok svg {
+  color: var(--accent-text);
+}
+html[data-fx] .su-setup {
+  animation: su-arrive 220ms ease-out;
+}
+@keyframes su-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* ------------------------------------------------------------------ Vault settings (upgrade plan 2.6, 2026-11-10)
+   The dialog the Memory panel opens (client/src/vault/VaultSettings.tsx). It reuses the setup's parts above and adds only
+   its layout, from the frame's tokens: no new colours, the one accent through --accent-text, signals only from sy-*. */
+.vs-settings {
+  display: grid;
+  gap: 10px;
+}
+.vs-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.vs-applies {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--fs-0);
+}
+.vs-sec {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--fr-ctl-r);
+  background: var(--fr-glass-2);
+}
+.vs-sec h3,
+.vs-sec h4,
+.vs-sec p {
+  margin: 0;
+}
+.vs-sec h4 {
+  margin-top: 6px;
+  color: var(--fg-1);
+  font-size: var(--fs-0);
+}
+.vs-sec .seg {
+  margin: 2px 0 4px;
+}
+.vs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0 10px;
+}
+.vs-sec textarea.input {
+  width: 100%;
+  resize: vertical;
+}
+.vs-guess {
+  display: grid;
+  gap: 6px;
+}
+.vs-guess svg {
+  color: var(--accent-text);
+  vertical-align: -2px;
+}
+.vs-rows,
+.vs-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.vs-rows li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.vs-rows .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.vs-rows .vs-suffix {
+  flex: 0 1 150px;
+}
+.vs-rows .seg {
+  margin: 0;
+  flex: none;
+}
+.vs-notes li {
+  font-size: var(--fs-0);
+}
+.vs-preview li {
+  align-items: flex-start;
+}

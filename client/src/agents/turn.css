@@ -1,0 +1,1019 @@
+/*
+  An agent's turn in the managed conversation (2026-11-30, the owner’s concept image; reworked 2026-12-01 after Beautiful UI's
+  harness, his "Yes"; TurnParts.tsx): the agent's head, its work as a fold line over sentence rows with target chips that
+  open, file chips with a diff popover, the person's message as a bubble, the thread as a centred reading column, and the
+  composer as one card floating at the thread's foot.
+
+  The anatomy and the motion are adapted from Beautiful UI (https://github.com/slev12397/beautiful-ui, MIT, Copyright (c)
+  2026 Shane Levine; THIRD_PARTY_NOTICES.md): its ToolChips (a quiet header with a turning chevron, rows of an icon, a
+  medium-weight label and a chip in a recessed field, an icon that crossfades to a chevron on hover, a row opening to a few
+  lines behind a thin left rule, file chips under a hairline whose diff previews in a popover), its ThinkingState (the
+  shimmer while it works), its harness (a 720px reading column, the user's message as a soft bubble at the right, the
+  composer floating over the thread with a fade above it and the thread padded by its height) and its ChatComposer. The
+  fold and each row open by animating grid-template-rows 0fr to 1fr with opacity on cubic-bezier(0.23, 1, 0.32, 1) over
+  300ms; rows arrive with a short staggered rise. What changed: no rule, colour, class or icon of its own is used. Every
+  colour is a theme bridge name (docs/THEMES.md, "Colouring a stylesheet"), so the five shipped themes, Paper and Contrast
+  included, draw it; the corners are the theme's; the faces are the interface's; the motion stops with reduced motion. A
+  test fails when this sheet holds a colour literal.
+
+  The fold keeps .fr-steps and its rows .fr-step, .fr-step-st and .fr-step-arg (ide-frame.css, and what QA selects on) and
+  adds .tp-* beside them. The composer and bubble rules are written under `:is(html, [data-shell])`, which matches the
+  root whatever its attributes and weighs as one attribute, so they win over the older layers (agents.css,
+  spatial-theme.css, ide-panels.css, ide-depth.css, ide-horizon.css) for the managed conversation alone; the native
+  conversation (AgentsView) and team rooms have none of these classes and are unchanged.
+*/
+
+.tp-steps,
+.tp-agent,
+.tp-composer {
+  --tp-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ------------------------------------------------------------------ the agent's head, once per turn */
+.tp-agent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 14px 0 6px;
+}
+.tp-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-raised);
+  box-shadow: inset 0 0 0 1px var(--line-1), inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.07);
+}
+.tp-who {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.tp-name,
+.tp-sub {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-name {
+  color: var(--fg-0);
+  font: 600 var(--fs-3) / 1.3 var(--font-ui);
+}
+.tp-sub {
+  color: var(--fg-2);
+  font: 400 var(--fs-1) / 1.35 var(--font-ui);
+}
+/* the turn's time, once, quiet, at the head's right (before the state when there is one) */
+.tp-head-time {
+  flex: none;
+  color: var(--fg-3);
+  font: 400 var(--fs-1) var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* the agent's text under its head: no meta line in the flow; its time, file-issue and copy controls float at the row's top
+   right in room the row keeps for them (a float, so only the first line makes way, and nothing moves when they appear),
+   shown on hover and while focus is inside the row, and always on a touch screen */
+.managed-conversation .managed-message.text:has(> .tp-row-tools) {
+  display: flow-root;
+}
+.managed-conversation .managed-message.text > .managed-message-meta.tp-row-tools {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px 14px;
+  font-size: var(--fs-0);
+  line-height: 1.6;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.managed-conversation .managed-message.text:is(:hover, :focus-within) > .managed-message-meta.tp-row-tools {
+  opacity: 1;
+}
+@media (hover: none) {
+  .managed-conversation .managed-message.text > .managed-message-meta.tp-row-tools {
+    opacity: 1;
+  }
+}
+.tp-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  font: 500 var(--fs-1) var(--font-ui);
+  white-space: nowrap;
+}
+.tp-pill.t-ok {
+  background: rgb(var(--th-status-ok-rgb) / 0.12);
+  color: var(--ok);
+}
+.tp-pill.t-warn {
+  background: rgb(var(--th-status-warn-rgb) / 0.12);
+  color: var(--warn);
+}
+.tp-pill.t-quiet {
+  background: rgb(var(--th-veil-rgb) / 0.06);
+  color: var(--fg-2);
+}
+.tp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+.tp-pill.t-ok .tp-dot {
+  animation: tp-pulse 2.4s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------ the thread: a reading column, a floating composer */
+/* (2026-12-01, Beautiful UI's harness) the transcript and everything that sat between it and the composer share one box:
+   the transcript scrolls under a dock that floats at its foot, faded into the panel's surface above it, and keeps room under
+   its last row equal to the dock's measured height (--tp-dock-h, ManagedConversation.tsx), divided by the reading scale
+   because the transcript is zoomed by it (ide-panels.css) and the dock is not */
+/* (slice 2 review, 2026-12-01) the conversation is sized to its panel exactly and only the transcript scrolls: a script's
+   scrollIntoView (focus, find in page, the waiting request) had scrolled the conversation box itself, cutting off its
+   header and lifting the composer off the panel's foot. The thread and the transcript take their height from the room
+   left (a zero basis), never from the transcript's content, which at a reading scale other than 1 (the transcript's
+   zoom) could leave the thread taller than the conversation; the thread clips what is drawn past it (the floating dock,
+   absolutely placed, when its content outgrows it); and the conversation and the boxes it sits in up to the panel body
+   clip rather than hide, so they are no scroll containers and nothing can scroll them. `overflow: hidden` stays first for
+   a browser without `clip`. */
+.managed-conversation .tp-thread {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  overflow: clip;
+}
+.managed-conversation.sw-fill,
+.fr-ctab-body:has(> .managed-conversation),
+.fr-convo:has(> .fr-ctab-body > .managed-conversation),
+.sw-panel-body:has(> .managed-conversation, > .fr-convo > .fr-ctab-body > .managed-conversation) {
+  overflow: hidden;
+  overflow: clip;
+}
+/* (2026-12-01, slice 2 review) written through .tp-thread so it outweighs the Build workspace's padding for the managed
+   transcript (ide-panels.css, `html[data-shell='spatial'] .managed-conversation:not(.shared-room) .managed-transcript`,
+   specificity 0,4,1), which had replaced this bottom room with its own 16px since slice 1: the thread's last row then
+   rested under the floating composer. A test compares this rule with every other padding rule for the transcript. */
+:is(html, [data-shell]) .managed-conversation .tp-thread > .managed-transcript.tp-transcript {
+  flex: 1 1 0;
+  min-height: 0;
+  padding-bottom: calc((var(--tp-dock-h, 0px) + 16px) / var(--reading-scale, 1));
+  /* a row brought into view (keyboard focus, find in page, a script) stops clear of the dock, not under it */
+  scroll-padding-bottom: calc((var(--tp-dock-h, 0px) + 16px) / var(--reading-scale, 1));
+}
+.managed-conversation .tp-column {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.managed-conversation .tp-fade {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(var(--tp-dock-h, 0px) + 32px);
+  background: linear-gradient(to top, var(--ide-panel, var(--bg-1)) calc(100% - 32px), transparent);
+  pointer-events: none;
+}
+.managed-conversation .tp-dock {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: calc(720px + 36px);
+  max-height: calc(100% - 48px);
+  margin: 0 auto;
+  padding: 0 18px 14px;
+}
+/* what sits with the composer (a waiting request, components, records of sends, limit notices, the local server) keeps its
+   own look and scrolls by itself when there is a lot of it, so the composer is never pushed out */
+.managed-conversation .tp-dock-notes {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.managed-conversation .tp-dock-notes:empty {
+  display: none;
+}
+
+/* the person's message: a soft bubble at the right, its time and controls under it */
+:is(html, [data-shell]) .managed-conversation:not(.shared-room) .managed-message.user.tp-you {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  margin: 18px 0 6px;
+  padding: 0 0 0 min(15%, 96px);
+  border: 0;
+  border-radius: initial;
+  background: none;
+  box-shadow: none;
+}
+:is(html, [data-shell]) .managed-conversation .managed-message.user.tp-you > .managed-message-text {
+  order: 1;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: var(--dp-r-card);
+  background: var(--dp-well);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+  color: var(--fg-0);
+  font: 400 var(--fs-3) / 1.55 var(--font-ui);
+}
+:is(html, [data-shell]) .managed-conversation .managed-message.user.tp-you > :not(.managed-message-text, .managed-message-meta) {
+  order: 2;
+  max-width: 100%;
+}
+:is(html, [data-shell]) .managed-conversation .managed-message.user.tp-you > .managed-message-meta {
+  order: 3;
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-0);
+}
+
+/* ------------------------------------------------------------------ the agent's work: a fold line, sentence rows */
+.tp-steps {
+  min-width: 0;
+  margin: 6px 0 14px;
+}
+.fr-steps.tp-fold {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: initial;
+  background: none;
+}
+/* the fold line: quiet, a chevron that turns, its words, and while live the time */
+.tp-fold-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 -6px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: var(--dp-r-ctl);
+  background: transparent;
+  color: var(--fg-2);
+  font: 400 var(--fs-1) / 1.5 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+.tp-fold-head:hover {
+  background: rgb(var(--th-veil-rgb) / 0.05);
+  color: var(--fg-1);
+}
+.tp-fold-head:focus-visible,
+.tp-call-head:focus-visible,
+.tp-file:focus-visible,
+.tp-file-more:focus-visible {
+  outline: 2px solid rgb(var(--id-rgb) / 0.6);
+  outline-offset: 1px;
+}
+.tp-fold-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-failed,
+.tp-bad {
+  color: var(--danger);
+}
+/* (slice 4, first real turn) a settled run whose calls have no recorded result says so, muted */
+.tp-chev {
+  flex: none;
+  transform: rotate(-90deg);
+  transition: transform 200ms var(--tp-ease);
+}
+.tp-fold.is-open .tp-chev {
+  transform: none;
+}
+/* while it works: light passes across the words, never dim enough to read as disabled; settled, quiet words fade in once */
+.tp-fold-title.tp-shimmer {
+  font-weight: 500;
+}
+.tp-shimmer {
+  background: linear-gradient(90deg, var(--fg-1) 35%, var(--fg-0) 50%, var(--fg-1) 65%) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: tp-shimmer 2.4s ease-in-out infinite;
+}
+.tp-settled {
+  animation: tp-fade 360ms ease-out both;
+}
+.tp-time {
+  flex: none;
+  color: var(--fg-3);
+  font: 400 var(--fs-1) var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+/* the fold and each row open and close by their grid row's height */
+.tp-fold-body,
+.tp-call-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 300ms var(--tp-ease), opacity 300ms var(--tp-ease);
+}
+.tp-fold.is-open > .tp-fold-body,
+.tp-call.is-open > .tp-call-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.tp-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+.tp-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 420px;
+  margin: 0 -4px;
+  padding: 6px 4px 2px;
+}
+/* a row: an icon for its kind, its sentence label, and a chip in a recessed field with what it acted on */
+.fr-step.tp-call {
+  display: block;
+  padding: 0;
+  color: var(--fg-1);
+  font: 400 var(--fs-1) / 1.45 var(--font-ui);
+}
+.tp-call-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: calc(100% + 6px);
+  min-width: 0;
+  height: 28px;
+  margin: 0 -3px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: var(--dp-r-ctl);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.tp-call-head {
+  cursor: pointer;
+  transition: background-color 100ms ease;
+}
+button.tp-call-head:hover {
+  background: rgb(var(--th-veil-rgb) / 0.05);
+}
+.fr-step.tp-call .fr-step-st.tp-ico {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: initial;
+  background: transparent;
+  color: var(--fg-3);
+}
+.tp-ico > * {
+  grid-area: 1 / 1;
+}
+.tp-ico-kind {
+  display: grid;
+  place-items: center;
+  transition: opacity 120ms ease;
+}
+.tp-ico-chev {
+  opacity: 0;
+  transform: rotate(0deg);
+  transition: opacity 150ms ease, transform 150ms var(--tp-ease);
+}
+/* hovering an opening row, or opening it, turns its icon into a chevron (which turns down while open) */
+.tp-call.can-open:is(:hover, :focus-within) .tp-ico-kind,
+.tp-call.is-open .tp-ico-kind {
+  opacity: 0;
+}
+.tp-call.can-open:is(:hover, :focus-within) .tp-ico-chev,
+.tp-call.is-open .tp-ico-chev {
+  opacity: 1;
+}
+.tp-call.is-open .tp-ico-chev {
+  transform: rotate(90deg);
+}
+.fr-step.tp-call.st-err .fr-step-st.tp-ico,
+.fr-step.tp-call.st-err .tp-ico-kind {
+  color: var(--danger);
+}
+.fr-step.tp-call.st-run .fr-step-st.tp-ico {
+  color: var(--fg-1);
+}
+/* the label: a short sentence at medium weight in the main text colour, strong enough to win over the older `.fr-step b`
+   (ide-frame.css), which the native view keeps */
+.managed-conversation .tp-fold .fr-step.tp-call .tp-label {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-0);
+  font-weight: 500;
+  font-synthesis: none;
+}
+/* a block, not a flex box: text-overflow ellipsizes only a block's own line, so a long task's subject or path ends in "…"
+   (its whole text in its title); the 22px line height centres it */
+.fr-step.tp-call .fr-step-arg.tp-target {
+  display: block;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 22px;
+  padding: 0 7px;
+  overflow: hidden;
+  border-radius: var(--dp-r-tag);
+  background: var(--dp-well);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+  color: var(--fg-2);
+  font: 400 var(--fs-0) / 22px var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fr-step.tp-call .fr-step-arg.tp-target.is-mono {
+  font: 400 var(--fs-0) / 22px var(--font-mono);
+}
+/* a quiet figure after the chip, from the record only (a read's "3 lines", a search's "6 matches"), and "no result" on a
+   call that only ever started when its turn had ended (2026-12-01, one rule for every runtime) */
+.fr-step.tp-call .tp-meta {
+  flex: none;
+  color: var(--fg-3);
+  font: 400 var(--fs-0) / 22px var(--font-ui);
+  white-space: nowrap;
+}
+.fr-step.tp-call .tp-none {
+  color: var(--fg-3);
+}
+.managed-conversation .tp-fold .fr-step.tp-call.st-none .tp-label {
+  color: var(--fg-2);
+}
+/* what an open row shows: a few lines behind a thin rule */
+.tp-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 6px 8px;
+  padding: 2px 0 2px 14px;
+  border-left: 1px solid var(--line-2);
+  color: var(--fg-2);
+  font: 400 var(--fs-0) / 1.6 var(--font-ui);
+}
+.tp-detail.is-mono {
+  font: 400 var(--fs-0) / 1.6 var(--font-mono);
+}
+.tp-dl {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+.tp-dl-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+.tp-detail .tp-md {
+  color: var(--fg-2);
+  font: 400 var(--fs-1) / 1.6 var(--font-ui);
+}
+.tp-detail:not(.is-mono) .tp-dl-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tp-dl-sign {
+  flex: none;
+  width: 10px;
+  user-select: none;
+}
+.tp-dl.t-add,
+.tp-add {
+  color: var(--ok);
+}
+.tp-dl.t-del,
+.tp-del {
+  color: var(--danger);
+}
+.tp-dl.t-bad {
+  color: var(--danger);
+}
+.tp-dl.t-note,
+.tp-dl.t-more {
+  color: var(--fg-3);
+  font: 400 var(--fs-0) / 1.6 var(--font-ui);
+}
+.tp-dl.t-out {
+  color: var(--fg-2);
+}
+/* the agent's notes between its calls, inside the fold in their place */
+.tp-msg {
+  margin: 4px 0;
+  color: var(--fg-1);
+  font: 400 var(--fs-2) / 1.6 var(--font-ui);
+}
+.tp-msg .tp-msg-text {
+  white-space: normal;
+}
+/* rows arrive one after another as the fold opens; a row that comes while it is open arrives by itself */
+.tp-fold.is-open .tp-call,
+.tp-fold.is-open .tp-msg {
+  animation: tp-rise 300ms var(--tp-ease) calc(var(--tp-i, 0) * 45ms) both;
+}
+.tp-spin {
+  animation: tp-spin 1.4s linear infinite;
+}
+
+/* (slice 3, 2026-12-01) where the work went: when the conversation's side panel opened by itself for this run, one quiet
+   line under the fold line that opens it ("Plan in the side panel · 3 steps"), as Beautiful UI's harness agent says "I put
+   the checklist in the side panel" */
+/* (slice 4, first real turn) each line is its own block, as wide as its words: two of them ("Sources in the side panel" and
+   "2 files changed · Review") had sat side by side as inline boxes whose -6px margins overlapped by 12px */
+.tp-side-ptr {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% + 12px);
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 4px -6px 0;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: var(--dp-r-ctl);
+  background: transparent;
+  color: var(--fg-2);
+  font: 400 var(--fs-1) / 1.5 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+  animation: tp-fade 360ms ease-out both;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+.tp-side-ptr > svg {
+  flex: none;
+  color: var(--fg-3);
+}
+.tp-side-ptr > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-side-ptr:hover {
+  background: rgb(var(--th-veil-rgb) / 0.05);
+  color: var(--fg-1);
+}
+.tp-side-ptr:focus-visible {
+  outline: 2px solid rgb(var(--id-rgb) / 0.6);
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------------ file chips: what the run changed */
+.tp-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 420px;
+  min-width: 0;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-1);
+}
+.tp-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--dp-r-tag);
+  background: var(--dp-raised);
+  box-shadow: inset 0 0 0 1px var(--line-1), inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.05);
+  color: var(--fg-0);
+  font: 400 var(--fs-0) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  animation: tp-pop 250ms var(--tp-ease) calc(var(--tp-i, 0) * 80ms) both;
+  transition: background-color 100ms ease;
+}
+.tp-file:hover {
+  background: var(--dp-raised-hi);
+}
+.tp-file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-file > .tp-add,
+.tp-file > .tp-del {
+  flex: none;
+}
+.tp-file-more {
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--dp-r-tag);
+  background: transparent;
+  color: var(--fg-3);
+  font: 400 var(--fs-0) var(--font-mono);
+  text-decoration: underline transparent;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition: color 100ms ease, text-decoration-color 100ms ease;
+}
+.tp-file-more:hover {
+  color: var(--fg-2);
+  text-decoration-color: currentColor;
+}
+/* a file's diff, previewed in a small popover on the overlay surface; it never takes the pointer */
+.tp-diff-pop {
+  position: fixed;
+  z-index: 4900;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  overflow: hidden;
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.12);
+  border-radius: var(--dp-r-card, var(--th-shape-control));
+  background: var(--dp-overlay, rgb(var(--th-solid-overlay-rgb)));
+  backdrop-filter: var(--dp-overlay-blur, none);
+  box-shadow: var(--dp-shadow-overlay, 0 8px 24px rgb(var(--th-shade-rgb) / 0.45));
+  pointer-events: none;
+  animation: tp-pop 160ms var(--tp-ease) both;
+  --tp-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+.tp-diff-pop[data-side='above'] {
+  transform-origin: 0 100%;
+}
+.tp-diff-pop[data-side='below'] {
+  transform-origin: 0 0;
+}
+.tp-diff-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line-1);
+  font: 400 var(--fs-0) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.tp-diff-path {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-diff-counts {
+  display: inline-flex;
+  flex: none;
+  gap: 5px;
+}
+/* (slice 4, first real turn) the counts are the sum of the run's edits, not the file's net change: said in plain words */
+.tp-diff-across {
+  color: var(--fg-3);
+}
+.tp-diff-lines {
+  padding: 4px 0;
+  font: 400 var(--fs-0) / 1.75 var(--font-mono);
+}
+.tp-diff-lines .tp-dl {
+  padding: 0 10px;
+  color: var(--fg-2);
+}
+.tp-diff-lines .tp-dl.t-add {
+  background: rgb(var(--th-status-ok-rgb) / 0.1);
+  color: var(--ok);
+}
+.tp-diff-lines .tp-dl.t-del {
+  background: rgb(var(--th-status-danger-rgb) / 0.1);
+  color: var(--danger);
+}
+
+/* the branch chip under the newest run */
+.tp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 8px;
+}
+.tp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--dp-r-tag);
+  background: var(--dp-raised);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+  color: var(--fg-1);
+  font: 500 var(--fs-1) var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.tp-chip > svg {
+  flex: none;
+  color: var(--fg-2);
+}
+.tp-chip > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ the composer: one card */
+:is(html, [data-shell]) .managed-conversation .ag-composer.managed-composer.tp-composer {
+  flex: none;
+  width: auto;
+  margin: 0;
+  padding: 10px 10px 8px 14px;
+  border: 0;
+  border-radius: var(--dp-r-card);
+  background: var(--dp-raised);
+  box-shadow: inset 0 0 0 1px var(--line-2), inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.06), 0 10px 28px rgb(var(--th-shade-rgb) / calc(0.28 * var(--th-shade-k)));
+  transition: box-shadow 200ms ease;
+}
+:is(html, [data-shell]) .managed-conversation .ag-composer.managed-composer.tp-composer:focus-within {
+  box-shadow: inset 0 0 0 1px var(--line-2), inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.06), 0 10px 28px rgb(var(--th-shade-rgb) / calc(0.28 * var(--th-shade-k)));
+}
+:is(html, [data-shell]) .managed-conversation .ag-composer.managed-composer.tp-composer:has(textarea:focus) {
+  box-shadow: inset 0 0 0 1px rgb(var(--id-rgb) / 0.55), 0 0 0 3px rgb(var(--id-rgb) / 0.14), 0 10px 28px rgb(var(--th-shade-rgb) / calc(0.28 * var(--th-shade-k)));
+}
+:is(html, [data-shell]) .managed-conversation .ag-composer.managed-composer.tp-composer.att-dragging {
+  background: rgb(var(--id-rgb) / 0.08);
+}
+:is(html, [data-shell]) .managed-conversation .ag-composer.managed-composer.tp-composer textarea {
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--fg-0);
+  font: 400 var(--fs-3) / 1.55 var(--font-ui);
+  field-sizing: content;
+  resize: none;
+}
+:is(html, [data-shell]) .managed-conversation .ag-composer.managed-composer.tp-composer textarea::placeholder {
+  color: var(--fg-3);
+}
+/* a waiting agent's request card in the dock keeps the room it needs (managed.css); since slice 2 (2026-12-01) the
+   conversation draws it in the thread (.tp-request), where it takes no room from the composer */
+:is(html, [data-shell]) .managed-conversation:has(.managed-inline-request[open]:not(.tp-request)) .ag-composer.managed-composer.tp-composer textarea {
+  height: 30px;
+  min-height: 30px;
+}
+:is(html, [data-shell]) .managed-conversation .ag-composer.managed-composer.tp-composer .ag-composer-bar.tp-bar {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  margin-top: 4px;
+  padding-top: 0;
+  border-top: 0;
+}
+.tp-tuning {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: var(--dp-r-ctl);
+  background: transparent;
+  color: var(--fg-1);
+  font: 500 var(--fs-1) var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.tp-tuning-words {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tp-tuning svg {
+  flex: none;
+  color: var(--fg-3);
+}
+/* a choice made while a reply is going: it starts with the next one */
+.tp-tuning-next {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: var(--dp-r-tag);
+  background: rgb(var(--id-rgb) / 0.16);
+  color: var(--fg-1);
+  font-size: var(--fs-1);
+}
+.tp-tuning:disabled {
+  color: var(--fg-3);
+  cursor: default;
+}
+.tp-tuning:hover:not(:disabled) {
+  background: rgb(var(--th-veil-rgb) / 0.07);
+  color: var(--fg-0);
+}
+.tp-tuning:focus-visible {
+  outline: 2px solid rgb(var(--id-rgb) / 0.6);
+  outline-offset: 1px;
+}
+/* the send key: round, in the accent (the app's filled action); while a turn runs it says Queue */
+:is(html, [data-shell]) .managed-conversation .ag-composer.managed-composer.tp-composer .btn.tp-send {
+  flex: none;
+  justify-content: center;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0;
+  gap: 5px;
+  border-radius: var(--radius-pill);
+  transition: transform 200ms var(--tp-ease), background-color 200ms ease, box-shadow 200ms ease, opacity 200ms ease;
+}
+:is(html, [data-shell]) .managed-conversation .ag-composer.managed-composer.tp-composer .btn.tp-send.is-queue {
+  width: auto;
+  padding: 0 12px 0 10px;
+}
+:is(html, [data-shell]) .managed-conversation .ag-composer.managed-composer.tp-composer .btn.tp-send:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* ------------------------------------------------------------------ motion */
+@keyframes tp-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@keyframes tp-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes tp-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes tp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes tp-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.managed-conversation.sw-fill:not(.shared-room) {
+  container: managed-thread / size;
+}
+/* The recovery action stays outside the scrolling header. Scroll only an expanded record. */
+.managed-conversation > .managed-custody {
+  flex: none;
+  max-height: none;
+  overflow: visible;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 10px;
+}
+.managed-conversation > .managed-custody > p { margin: 0; }
+.managed-conversation > .managed-custody > :is(.managed-record, .err) { grid-column: 1 / -1; margin: 0; }
+.managed-conversation > .managed-custody > .managed-record[open] {
+  max-height: min(36cqh, 360px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.managed-conversation > .managed-custody > .managed-record[open] > summary {
+  position: sticky;
+  top: 0;
+  background: var(--bg-1);
+}
+.managed-conversation .managed-info {
+  display: contents;
+}
+/* A workbench split can leave a long folder, status and custody taking all the room.
+   Bound those rows together. Expanded recovery details, warnings and actions stay reachable. */
+@container managed-thread (max-height: 520px) or (max-width: 420px) {
+  .managed-conversation .managed-info {
+    display: block;
+    flex: none;
+    max-height: 41%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+  .managed-info .managed-header {
+    gap: 3px 5px;
+    padding: 4px 8px;
+  }
+  .managed-conversation > .managed-custody {
+    padding: 4px 8px;
+    gap: 2px 6px;
+    font-size: var(--fs-1);
+  }
+  .managed-conversation .tp-dock {
+    gap: 4px;
+    padding: 0 8px 6px;
+  }
+  :is(html, [data-shell]) .managed-conversation .ag-composer.managed-composer.tp-composer {
+    padding: 5px 8px;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+  :is(html, [data-shell]) .managed-conversation .ag-composer.managed-composer.tp-composer textarea {
+    min-height: 32px;
+    max-height: 16cqh;
+  }
+  .managed-conversation .tp-tuning {
+    max-width: 42%;
+  }
+}
+
+/* reduced motion (the system's, unless Settings turns motion on; or Settings' own off): no shimmer, no stagger, no
+   pulse, no turning, the trace opens and closes at once and a reply's controls appear without a fade */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='on']) :is(.tp-shimmer, .tp-settled, .tp-fold .tp-call, .tp-fold .tp-msg, .tp-file, .tp-diff-pop, .tp-spin, .tp-dot, .tp-side-ptr) {
+    animation: none;
+  }
+  :root:not([data-motion='on']) .tp-shimmer {
+    background: none;
+    color: var(--fg-0);
+  }
+  :root:not([data-motion='on']) :is(.tp-fold-body, .tp-call-body, .tp-chev, .tp-fold-head, button.tp-call-head, .tp-ico-kind, .tp-ico-chev, .tp-file, .tp-file-more, .tp-tuning, .tp-side-ptr),
+  :root:not([data-motion='on']) .managed-conversation .ag-composer.managed-composer.tp-composer :is(.btn.tp-send, textarea),
+  :root:not([data-motion='on']) .managed-conversation .ag-composer.managed-composer.tp-composer,
+  :root:not([data-motion='on']) .managed-conversation .managed-message.text > .tp-row-tools {
+    transition: none;
+  }
+}
+:root[data-motion='off'] :is(.tp-shimmer, .tp-settled, .tp-fold .tp-call, .tp-fold .tp-msg, .tp-file, .tp-diff-pop, .tp-spin, .tp-dot, .tp-side-ptr) {
+  animation: none;
+}
+:root[data-motion='off'] .tp-shimmer {
+  background: none;
+  color: var(--fg-0);
+}
+:root[data-motion='off'] :is(.tp-fold-body, .tp-call-body, .tp-chev, .tp-fold-head, button.tp-call-head, .tp-ico-kind, .tp-ico-chev, .tp-file, .tp-file-more, .tp-tuning, .tp-side-ptr),
+:root[data-motion='off'] .managed-conversation .ag-composer.managed-composer.tp-composer :is(.btn.tp-send, textarea),
+:root[data-motion='off'] .managed-conversation .ag-composer.managed-composer.tp-composer,
+:root[data-motion='off'] .managed-conversation .managed-message.text > .tp-row-tools {
+  transition: none;
+}
+@media (forced-colors: active) {
+  .tp-shimmer {
+    background: none;
+    color: CanvasText;
+  }
+}

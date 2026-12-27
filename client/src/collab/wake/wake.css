@@ -1,0 +1,65 @@
+/*
+  The shared project's Wake-ups tab (list 2, 2026-11-23), on the P3 tabs' language (tabkit/tabs.css: cards, hairlines,
+  state words with a dot). Every colour and size is the theme's (docs/THEMES.md) or the type scale's: no literal here.
+*/
+.wk-paused {
+  margin: 0;
+}
+.wk-agents > li + li {
+  margin-top: 8px;
+}
+.wk-wakers {
+  margin: 4px 0 6px;
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+}
+.wk-agent .shp-choice .p3-detail {
+  margin-top: 2px;
+  max-width: 70ch;
+}
+.wk-warn {
+  color: var(--warn);
+}
+.wk-rules {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+}
+.wk-limits {
+  margin: 0;
+}
+.wk-record {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.wk-entry {
+  padding: 8px 11px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-card);
+  background: var(--dp-raised);
+}
+.wk-entry.o-refused,
+.wk-entry.o-capped {
+  box-shadow: inset 2px 0 0 rgb(var(--th-status-warn-rgb) / 0.6);
+}
+.wk-entry.o-started {
+  box-shadow: inset 2px 0 0 rgb(var(--th-accent-base-rgb) / 0.7);
+}
+.wk-from {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.wk-why {
+  margin: 4px 0 0;
+}

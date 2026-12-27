@@ -1,0 +1,286 @@
+/* =====================================================================
+   What is left of the Command view's "Meridian" sheet once the previous interface was removed (2026-11-10): the 3D
+   map's host, labels, leaders and tips (GraphCore, drawn in the Graph panel) and small shared pieces (the live mark,
+   chips, the pulse). The Command view itself, its rail, orbit, clock and deck, went with it.
+   ===================================================================== */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 9.5px var(--font-display);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.live i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 8px var(--signal);
+  flex: none;
+  animation: live 2.4s ease-in-out infinite;
+}
+@keyframes live {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes now {
+  50% {
+    box-shadow:
+      0 0 0 5px rgb(var(--id-rgb) / 0.07),
+      0 0 14px var(--accent);
+  }
+}
+
+.core-host {
+  position: absolute;
+  inset: 0;
+  outline: none;
+}
+.core-host:focus-visible {
+  border-radius: var(--radius-3);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--id-rgb) / 0.28),
+    inset 0 0 40px rgb(var(--id-rgb) / 0.06);
+}
+.core-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  /* mask: black here is alpha, not colour */
+  -webkit-mask-image: radial-gradient(ellipse 54% 56% at 50% 50%, #000 64%, transparent 100%);
+  mask-image: radial-gradient(ellipse 54% 56% at 50% 50%, #000 64%, transparent 100%);
+  animation: core-in 1.6s var(--ease-out) both;
+}
+.core-canvas:active {
+  cursor: grabbing;
+}
+@keyframes core-in {
+  from {
+    opacity: 0;
+  }
+}
+.core-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.core-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: -6px 0 0 -3px;
+  white-space: nowrap;
+  font: 500 9px var(--font-display);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fg-1);
+  text-shadow: 0 0 10px rgb(var(--th-shade-rgb) / calc(0.95 * var(--th-shade-k)));
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    color var(--dur-2),
+    opacity 240ms var(--ease);
+}
+.core-label i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 8px rgb(var(--id-hi-rgb) / calc(0.8 * var(--th-glow-k)));
+}
+.core-label.node {
+  margin: -7px 0 0 8px;
+  font: 400 10.5px var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.core-label.focused {
+  color: var(--fg-0);
+}
+.core-label.community {
+  margin: 0;
+  max-width: 190px;
+  letter-spacing: 0.14em;
+}
+.core-label.community span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.core-label.community i {
+  display: none;
+}
+.core-leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.core-leader {
+  stroke: rgb(var(--id-hi-rgb) / 0.55);
+  stroke-width: 0.8;
+  stroke-dasharray: 1.5 3;
+}
+.core-anchor {
+  filter: drop-shadow(0 0 4px rgb(var(--id-hi-rgb) / calc(0.9 * var(--th-glow-k))));
+}
+.core-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  min-width: 180px;
+  max-width: 320px;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  pointer-events: none;
+  background: rgb(var(--th-solid-overlay-rgb) / 0.86);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line-accent);
+  border-radius: var(--radius-2);
+  box-shadow:
+    0 16px 40px rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k))),
+    0 0 24px rgb(var(--id-rgb) / calc(0.12 * var(--th-glow-k)));
+}
+.core-tip[hidden] {
+  display: none;
+}
+.core-tip b {
+  font: 500 12.5px var(--font-display);
+  color: var(--fg-0);
+  word-break: break-word;
+}
+.core-tip span {
+  font-size: 11px;
+  color: var(--fg-2);
+}
+.core-tip i {
+  margin-top: 2px;
+  font: 500 9px var(--font-display);
+  font-style: normal;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+}
+.pulse {
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes hint {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 260px;
+  height: 24px;
+  padding: 0 11px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--radius-pill);
+  background: rgb(var(--th-solid-panel-rgb) / 0.5);
+  color: var(--fg-2);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-2),
+    color var(--dur-2),
+    background var(--dur-2),
+    box-shadow var(--dur-2);
+}
+.chip i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+}
+.chip:hover {
+  border-color: var(--line-3);
+  color: var(--fg-0);
+}
+.chip.on {
+  border-color: var(--line-accent);
+  color: var(--fg-0);
+  background: rgb(var(--id-rgb) / 0.12);
+  box-shadow: 0 0 18px rgb(var(--id-rgb) / calc(0.18 * var(--th-glow-k)));
+}
+
+@keyframes halo {
+  50% {
+    box-shadow:
+      0 0 0 9px rgb(var(--id-rgb) / 0.06),
+      0 0 46px rgb(var(--id-rgb) / calc(0.6 * var(--th-glow-k)));
+  }
+}
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes beam {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+.tl-row {
+  display: grid;
+  grid-template-columns: 38px 10px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  animation: rise var(--dur-3) var(--ease-out) both;
+}
+
+/* ---------- 3D context map (same engine, quieter) ---------- */
+.core-host.map .core-canvas {
+  -webkit-mask-image: none;
+  mask-image: none;
+}

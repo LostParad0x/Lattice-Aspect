@@ -1,0 +1,102 @@
+/* Changes / Integration inspector (2026-10-10): graphite surfaces, the amber accent for the one primary action, green
+   and red only as signals. Every decision state carries its own glyph and word (Include ✓, Exclude ⊘, Review ?,
+   never 🔒, conflict ⚠) so colour is never the only cue. The teammate's identity hue marks the panel's left rule. */
+.ig { height: 100%; overflow: auto; display: flex; flex-direction: column; font-size: var(--fs-1); container-type: inline-size; overscroll-behavior: contain; border-left: 2px solid var(--ident, transparent); }
+.ig-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 8px 12px; border-bottom: 1px solid var(--line-2); background: var(--sw-raised, var(--bg-2)); color: var(--accent-text); }
+.ig-head .grow, .ig-summary .grow { flex: 1; }
+.ig-task { max-width: min(46ch, 100%); background: var(--sw-field, var(--bg-1)); color: var(--fg-0); border: 1px solid var(--line-2); border-radius: 5px; padding: 3px 6px; font: inherit; font-weight: 600; }
+.ig-route { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-0); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ig-state { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; padding: 7px 12px; border-bottom: 1px solid var(--line-1); color: var(--fg-1); background: linear-gradient(90deg, var(--ident-wash, transparent), transparent 240px); }
+.ig-state strong { color: var(--fg-0); }
+.ig-state-glyph { align-self: center; display: inline-flex; color: var(--fg-2); }
+.ig-state.st-review .ig-state-glyph, .ig-state.st-partial .ig-state-glyph { color: var(--accent-strong); }
+.ig-state.st-conflict, .ig-state.st-failed { box-shadow: inset 2px 0 0 var(--warn); }
+.ig-state.st-conflict .ig-state-glyph, .ig-state.st-failed .ig-state-glyph { color: var(--warn); }
+.ig-state.st-integrated .ig-state-glyph { color: var(--ok); }
+.ig-state-detail { flex-basis: 100%; color: var(--fg-2); font-size: var(--fs-0); line-height: 1.45; }
+.ig-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line-1); }
+.ig-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--fg-1); font-size: var(--fs-0); white-space: nowrap; }
+.ig-chip.d-include svg { color: var(--ok); }
+.ig-chip.d-exclude svg, .ig-chip.d-never svg { color: var(--fg-3); }
+.ig-chip.d-review svg { color: var(--accent-strong); }
+.ig-chip.attn { border-color: var(--accent-strong); color: var(--fg-0); background: var(--accent-wash); }
+.ig-chip.d-conflict { border-color: var(--warn); }
+.ig-chip.d-conflict svg { color: var(--warn); }
+.ig-conflicts { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line-1); background: var(--warn-wash, rgb(var(--th-status-warn-rgb) / 0.06)); }
+.ig-conflict { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.ig-conflict svg { color: var(--warn); align-self: center; }
+.ig-conflict code { color: var(--fg-0); }
+
+/* Files beside their diff when there is room; stacked in a narrow panel. */
+/* Sections keep their natural height; the panel itself scrolls (a shrinking body overlapped the evidence below). */
+.ig > * { flex-shrink: 0; }
+.ig-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-bottom: 1px solid var(--line-1); }
+@container (min-width: 760px) { .ig-body { grid-template-columns: minmax(300px, 40%) minmax(0, 1fr); } .ig-files { border-right: 1px solid var(--line-1); } }
+.ig-files { display: flex; flex-direction: column; padding: 4px 0 8px; min-width: 0; }
+.ig-group-head { padding: 8px 12px 4px; color: var(--fg-2); font-size: var(--fs-0); letter-spacing: 0.06em; text-transform: uppercase; cursor: help; }
+.ig-group.g-unexpected .ig-group-head, .ig-group.g-reported .ig-group-head { color: var(--accent-text); }
+.ig-file { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; grid-template-areas: 'st path counts' 'st merge decide'; align-items: center; gap: 3px 8px; padding: 5px 12px; border-left: 2px solid transparent; cursor: pointer; }
+.ig-file:hover { background: rgb(var(--th-veil-rgb) / 0.025); }
+.ig-file.sel { background: linear-gradient(90deg, var(--ident-wash, rgb(var(--th-veil-rgb) / 0.04)), transparent 70%); border-left-color: var(--ident, var(--accent-strong)); }
+.ig-file.d-exclude .ig-name, .ig-file.d-never .ig-name { color: var(--fg-2); }
+.ig-file.d-exclude .ig-name { text-decoration: line-through; text-decoration-color: var(--fg-3); }
+.ig-status { grid-area: st; align-self: start; margin-top: 1px; width: 16px; height: 16px; display: inline-grid; place-items: center; border: 1px solid var(--line-2); border-radius: 3px; color: var(--fg-1); font: 600 var(--fs-0)/1 var(--font-mono, ui-monospace, monospace); }
+.ig-status.s-added { color: var(--ok); }
+.ig-status.s-deleted { color: var(--danger); }
+.ig-status.s-renamed { color: var(--accent-text); }
+.ig-path { grid-area: path; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--fs-1); }
+.ig-dir { color: var(--fg-3); }
+.ig-name { color: var(--fg-0); }
+.ig-from { color: var(--fg-3); }
+.ig-counts { grid-area: counts; color: var(--fg-2); font-size: var(--fs-0); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ig-merge { grid-area: merge; display: inline-flex; align-items: center; gap: 3px; color: var(--warn); font-size: var(--fs-0); white-space: nowrap; }
+.ig-decide, .ig-locked { grid-area: decide; justify-self: end; }
+.ig-decide { display: inline-flex; border: 1px solid var(--line-2); border-radius: 5px; overflow: hidden; }
+.ig-opt { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border: 0; border-right: 1px solid var(--line-2); background: none; color: var(--fg-2); font: inherit; font-size: var(--fs-0); cursor: pointer; }
+.ig-opt:last-child { border-right: 0; }
+.ig-opt:hover:not(:disabled) { color: var(--fg-0); background: rgb(var(--th-veil-rgb) / 0.04); }
+.ig-opt.on { color: var(--fg-0); background: rgb(var(--th-veil-rgb) / 0.07); font-weight: 600; }
+.ig-opt.on.d-include svg { color: var(--ok); }
+.ig-opt.on.d-review { box-shadow: inset 0 -2px 0 var(--accent-strong); }
+.ig-opt.on.d-review svg { color: var(--accent-strong); }
+.ig-opt:focus-visible { outline: 1px solid var(--accent-strong); outline-offset: -1px; }
+.ig-locked { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-3); font-size: var(--fs-0); }
+@container (max-width: 420px) { .ig-opt span { display: none; } .ig-opt { padding: 3px 6px; } }
+
+.ig-diff { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px; min-width: 0; }
+.ig-diff-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; color: var(--fg-2); }
+.ig-diff-head code { color: var(--fg-0); font-size: var(--fs-1); overflow-wrap: anywhere; }
+.ig-evidence { margin: 0; padding-left: 16px; color: var(--fg-2); font-size: var(--fs-0); line-height: 1.5; }
+.ig-evidence .ig-unsafe { color: var(--fg-1); list-style: none; margin-left: -16px; display: flex; gap: 5px; align-items: baseline; }
+.ig-note { margin: 0; font-size: var(--fs-0); line-height: 1.45; }
+.ig-hunk { border: 1px solid var(--line-2); border-radius: 5px; overflow: hidden; background: rgb(var(--th-shade-rgb) / calc(0.2 * var(--th-shade-k))); }
+.ig-hunk.off { opacity: 0.55; }
+.ig-hunk.off .ig-lines { filter: saturate(0.3); }
+.ig-hunk-head { display: flex; align-items: center; gap: 10px; padding: 3px 8px; border-bottom: 1px solid var(--line-1); background: rgb(var(--th-veil-rgb) / 0.025); color: var(--fg-2); font-size: var(--fs-0); }
+.ig-hunk-pick { display: inline-flex; align-items: center; gap: 5px; color: var(--fg-1); cursor: pointer; }
+.ig-lines { margin: 0; padding: 4px 0; max-height: 420px; overflow: auto; font: var(--fs-1)/1.5 var(--font-mono, ui-monospace, monospace); color: var(--fg-1); white-space: pre; tab-size: 2; }
+.ig-lines span { display: block; padding: 0 10px; }
+.ig-lines .l-ctx { color: var(--fg-2); }
+.ig-lines .l-add { color: var(--fg-0); background: color-mix(in srgb, var(--ok) 12%, transparent); box-shadow: inset 2px 0 0 color-mix(in srgb, var(--ok) 60%, transparent); }
+.ig-lines .l-del { color: var(--fg-1); background: color-mix(in srgb, var(--danger) 12%, transparent); box-shadow: inset 2px 0 0 color-mix(in srgb, var(--danger) 60%, transparent); }
+
+.ig-evidence-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+@container (min-width: 760px) { .ig-evidence-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ig-evidence-row > .ig-panel-sec + .ig-panel-sec { border-left: 1px solid var(--line-1); } }
+.ig-panel-sec { display: flex; flex-direction: column; gap: 5px; padding: 8px 12px 10px; border-bottom: 1px solid var(--line-1); min-width: 0; }
+.ig-panel-sec h5 { display: flex; align-items: center; gap: 5px; margin: 0; color: var(--fg-2); font-size: var(--fs-0); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.ig-panel-sec p { margin: 0; }
+.ig-test { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: var(--fs-0); }
+.ig-test code { color: var(--fg-1); overflow-wrap: anywhere; }
+.ig-test .ok { color: var(--ok); }
+.ig-test .bad { color: var(--danger); }
+.ig-result { color: var(--fg-1); font-size: var(--fs-0); line-height: 1.45; overflow-wrap: anywhere; }
+.ig-finding { font-size: var(--fs-0); color: var(--fg-1); line-height: 1.45; padding-left: 8px; border-left: 2px solid var(--line-2); }
+.ig-finding.sev-high, .ig-finding.sev-medium { border-left-color: var(--warn); }
+.ig-record { display: flex; flex-direction: column; gap: 2px; padding: 4px 0; border-top: 1px solid var(--line-1); }
+.ig-record:first-of-type { border-top: 0; }
+.ig-rec-file { display: flex; align-items: baseline; gap: 6px; font-size: var(--fs-0); flex-wrap: wrap; }
+.ig-rec-file svg { align-self: center; color: var(--ok); }
+.ig-rec-file.left svg { color: var(--fg-3); }
+.ig-rec-file code { color: var(--fg-1); }
+.ig-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 12px 12px; color: var(--fg-2); font-size: var(--fs-0); }
+.ig-criteria { margin: 0; padding-left: 16px; color: var(--fg-1); font-size: var(--fs-0); line-height: 1.5; }

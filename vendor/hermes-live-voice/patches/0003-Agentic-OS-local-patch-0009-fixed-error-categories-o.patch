@@ -1,0 +1,83 @@
+From 617fc7c3fcb881ead6c8eddd6c49c796c6f86f07 Mon Sep 17 00:00:00 2001
+From: "Agentic OS (local)" <noreply@localhost>
+Date: Mon, 2 Nov 2026 13:49:11 -0500
+Subject: [PATCH 3/4] Agentic OS local patch 0009: fixed error categories over
+ the headless pipe
+
+---
+ dashboard/headless_stdio.py      | 22 +++++++++++++++++++++-
+ tests/test_agentic_os_patches.py | 21 +++++++++++++++++++++
+ 2 files changed, 42 insertions(+), 1 deletion(-)
+
+diff --git a/dashboard/headless_stdio.py b/dashboard/headless_stdio.py
+index 7f8d4c3..f167619 100644
+--- a/dashboard/headless_stdio.py
++++ b/dashboard/headless_stdio.py
+@@ -137,6 +137,26 @@ class HeadlessSessions:
+                 proc.wait(timeout=3)
+ 
+ 
++def error_category(exc: BaseException) -> str:
++    """Agentic OS patch 0009: a fixed category for a failure, so the caller can act on it (recycle the worker after a
++    refused sign-in, report a used-up plan) without the backend's own text, which can carry account details, ever
++    crossing the pipe."""
++    if isinstance(exc, ProtocolError):
++        return "protocol"
++    text = str(exc).lower()
++    if any(k in text for k in ("token_revoked", "401", "unauthorized", "not signed", "invalidated", "re-authenticate")):
++        return "auth"
++    if any(k in text for k in ("usage limit", "hit your usage", "live_sin_quota", "quota")):
++        return "quota"
++    if "mcp server" in text:
++        return "isolation"
++    if "codex no encontrado" in text or "codex not found" in text:
++        return "codex_missing"
++    if isinstance(exc, TimeoutError) or "sin respuesta" in text or "timed out" in text:
++        return "timeout"
++    return "backend"
++
++
+ def serve(backend: Any, input_stream: Any, output_stream: Any) -> None:
+     bridge = HeadlessSessions(backend)
+     try:
+@@ -161,7 +181,7 @@ def serve(backend: Any, input_stream: Any, output_stream: Any) -> None:
+                 message = str(exc)[:200] if isinstance(exc, ProtocolError) else (
+                     f"Backend session error ({type(exc).__name__})"
+                 )
+-                response = {"jsonrpc": "2.0", "id": request_id, "error": {"message": message}}
++                response = {"jsonrpc": "2.0", "id": request_id, "error": {"message": message, "code": error_category(exc)}}
+             output_stream.write(json.dumps(response, separators=(",", ":")) + "\n")
+             output_stream.flush()
+             if method == "plugin/shutdown" and "error" not in response:
+diff --git a/tests/test_agentic_os_patches.py b/tests/test_agentic_os_patches.py
+index 8e6e840..52cfb09 100644
+--- a/tests/test_agentic_os_patches.py
++++ b/tests/test_agentic_os_patches.py
+@@ -239,3 +239,24 @@ def test_failed_start_after_realtime_start_stops_the_tracked_thread():
+         bridge.dispatch("plugin/realtime/start", {"model": "gpt-live-1-codex", "offer": "v=0"})
+     assert stops == ["voice-thread-9"]
+     assert bridge.status()["active"] is False
++
++
++@pytest.mark.parametrize("exc,code", [
++    (RuntimeError("upstream 401: token_revoked"), "auth"),
++    (RuntimeError("LIVE_SIN_QUOTA: el plan ChatGPT llegó a su límite"), "quota"),
++    (RuntimeError("codex live: an MCP server is not disabled for the voice thread; refusing"), "isolation"),
++    (RuntimeError("codex no encontrado (PATH del servicio sin ~/.npm-global/bin)"), "codex_missing"),
++    (TimeoutError("codex live: sin SDP de respuesta"), "timeout"),
++    (RuntimeError("something else"), "backend"),
++])
++def test_errors_carry_a_fixed_category_and_never_the_backend_text(exc, code):
++    import io, json as _json
++    headless = load_headless()
++    backend = SimpleNamespace(_talk_settings=lambda: {"delegation": "client"}, _profile_home=lambda p: None,
++                              _codexlive_start=lambda *a: (_ for _ in ()).throw(exc), _codexlive_stop=lambda t: None, _CL={})
++    out = io.StringIO()
++    line = _json.dumps({"id": 1, "method": "plugin/realtime/start", "params": {"model": "gpt-live-1-codex", "offer": "v=0"}})
++    headless.serve(backend, [line + "\n"], out)
++    reply = _json.loads(out.getvalue().splitlines()[0])
++    assert reply["error"]["code"] == code
++    assert str(exc) not in out.getvalue()
+-- 
+2.56.0.windows.4
+

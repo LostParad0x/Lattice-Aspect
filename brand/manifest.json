@@ -1,0 +1,302 @@
+{
+  "name": "Lattice Aspect",
+  "made_by": "node scripts/brand-assets.mjs",
+  "note": "Sources are drawn by hand; every derived file is written by the command above and is never edited. A text file is hashed with LF line ends. Pages are listed without a hash: only their favicon link is kept current.",
+  "wordmark": "the name in the lockups is drawn as paths by the command (GLYPH in scripts/brand-assets.mjs); no font is needed",
+  "colours": {
+    "light": "#F4EEFF",
+    "dark": "#141022",
+    "tile": "#0B0912",
+    "the star on a light surface": [
+      "#3A1D9E",
+      "#241068"
+    ],
+    "the name on a dark surface": [
+      "#F4EEFF",
+      "#A98BFF"
+    ],
+    "the name on a light surface": [
+      "#141022",
+      "#6A3CE0"
+    ]
+  },
+  "files": [
+    {
+      "path": "brand/lattice-aspect-mark.svg",
+      "kind": "source",
+      "role": "source, drawn by hand",
+      "bytes": 23531,
+      "sha256": "63f8207cad522ab3a7ba51408b178f464b0b76546c6e7633b23727a99b805323"
+    },
+    {
+      "path": "brand/lattice-aspect-mark-small.svg",
+      "kind": "source",
+      "role": "source, drawn by hand",
+      "bytes": 9381,
+      "sha256": "d61ddeffec45097b8a27e8eed7c3976d39c0ddbf15ee197a835a5c5bc8541253"
+    },
+    {
+      "path": "brand/lattice-aspect-orbit.svg",
+      "kind": "source",
+      "role": "source, drawn by hand",
+      "bytes": 2536,
+      "sha256": "1db7133513a8838be7c6980a1d81cd94f1f9a4c2392ba9e0aae112ab3ef68165"
+    },
+    {
+      "path": "brand/lattice-aspect-mark-mono.svg",
+      "kind": "derived",
+      "role": "one-colour mark, currentColor (inline in a page, or coloured by its host)",
+      "bytes": 7780,
+      "sha256": "da91b081f44256e03b44232a432c135980a81a4eb598a5b72107ebe1430e68e0"
+    },
+    {
+      "path": "brand/lattice-aspect-mark-light.svg",
+      "kind": "derived",
+      "role": "one-colour mark, light, for a dark surface",
+      "bytes": 7775,
+      "sha256": "f232118ba24e1f064c3c8ffd4a111a231aaf6cfb30200a25528d0a016a4cf1e4"
+    },
+    {
+      "path": "brand/lattice-aspect-mark-dark.svg",
+      "kind": "derived",
+      "role": "one-colour mark, dark, for a light surface",
+      "bytes": 7775,
+      "sha256": "3b85ac9b983ae2881e45e812c1ca8e8412456fda4a42b1f3c1a16f1200586ead"
+    },
+    {
+      "path": "brand/lattice-aspect-lockup.svg",
+      "kind": "derived",
+      "role": "mark and name on one line, for a dark surface (the name drawn as paths)",
+      "bytes": 24621,
+      "sha256": "545a9871b4184bc1639d60759aae394e5e7565f7e2449caad7ad99011def8687"
+    },
+    {
+      "path": "brand/lattice-aspect-lockup-on-light.svg",
+      "kind": "derived",
+      "role": "mark and name on one line, for a light surface (the name drawn as paths)",
+      "bytes": 24576,
+      "sha256": "d74508aed62f077717c525772bd7b0fbb30d27ed5f22b1b9cb6622e40d97b593"
+    },
+    {
+      "path": "brand/lattice-aspect-lockup-stacked.svg",
+      "kind": "derived",
+      "role": "mark in its orbit, LATTICE over ASPECT, for a dark surface (the name drawn as paths)",
+      "bytes": 26904,
+      "sha256": "0d1455a95976c5c5da9ac5d4bd0b9811fe2a6b0a9ef1cb8e93b5562f3d097780"
+    },
+    {
+      "path": "brand/lattice-aspect-lockup-stacked-on-light.svg",
+      "kind": "derived",
+      "role": "mark, LATTICE over ASPECT, for a light surface (the name drawn as paths)",
+      "bytes": 24744,
+      "sha256": "ab6ccad43b05bd4676d27a1ee070caf2320622f7849cf2eb9aa2736761a48981"
+    },
+    {
+      "path": "client/src/brand/mark-art.ts",
+      "kind": "derived",
+      "role": "the drawings the page makes the mark from",
+      "bytes": 46449,
+      "sha256": "f6124658dcab41ca7719fc389fe0e0c2da4f1dbb911a304db1f1329ade885375"
+    },
+    {
+      "path": "brand/png/lattice-aspect-mark-1024.png",
+      "kind": "derived",
+      "role": "the mark, 1024 px, transparent",
+      "bytes": 399001,
+      "sha256": "fb3890fb8e151e93f42c7b43ddfed4e7f9401fc171d0bb4c16d5a98ac9bcbd47"
+    },
+    {
+      "path": "brand/png/lattice-aspect-mark-512.png",
+      "kind": "derived",
+      "role": "the mark, 512 px, transparent",
+      "bytes": 124097,
+      "sha256": "86a2e9f43ae352ddfc6f0ec6f53a39f71d9565741471a86bfb21663033c560ad"
+    },
+    {
+      "path": "brand/png/lattice-aspect-mark-256.png",
+      "kind": "derived",
+      "role": "the mark, 256 px, transparent",
+      "bytes": 40612,
+      "sha256": "59ca5ebf4d23dd162d2c0792a5e4e178fb1ac5b4ab4d538b559cc567ee2ccafd"
+    },
+    {
+      "path": "brand/png/lattice-aspect-mark-128.png",
+      "kind": "derived",
+      "role": "the mark, 128 px, transparent",
+      "bytes": 14860,
+      "sha256": "279ea69b9addcea04a2db590511f154d12c8dc69a9d5667c64851696d6574342"
+    },
+    {
+      "path": "brand/png/lattice-aspect-mark-64.png",
+      "kind": "derived",
+      "role": "the mark, 64 px, transparent",
+      "bytes": 5725,
+      "sha256": "afb3c63b1fb03a8e4e336f1538bca6e5fdb74e62e864a34b36b37dfae3758db9"
+    },
+    {
+      "path": "brand/png/lattice-aspect-mark-orbit-512.png",
+      "kind": "derived",
+      "role": "the mark in its orbit, 512 px, transparent, for a dark surface",
+      "bytes": 175833,
+      "sha256": "7fa34b26daddfb31c30ee97795f51365a70e20dc3cee314269f3382a0e937bf1"
+    },
+    {
+      "path": "brand/png/lattice-aspect-mark-orbit-256.png",
+      "kind": "derived",
+      "role": "the mark in its orbit, 256 px, transparent, for a dark surface",
+      "bytes": 57368,
+      "sha256": "909d6d878ee98a566ba4ac54e694bed7b9db7f6712e73f890562ae6e265fa0b9"
+    },
+    {
+      "path": "brand/png/lattice-aspect-mark-small-48.png",
+      "kind": "derived",
+      "role": "the small mark, 48 px, transparent",
+      "bytes": 3481,
+      "sha256": "03a95199a985e73605cfd4f48b9f0e955f0544ed07a2ccaed68d312d7b691242"
+    },
+    {
+      "path": "brand/png/lattice-aspect-mark-small-40.png",
+      "kind": "derived",
+      "role": "the small mark, 40 px, transparent",
+      "bytes": 2655,
+      "sha256": "8d418353841eb4c78829c582d6e17ca414eedaf5fde1f56a6bc3eeab9466fdb6"
+    },
+    {
+      "path": "brand/png/lattice-aspect-mark-small-32.png",
+      "kind": "derived",
+      "role": "the small mark, 32 px, transparent",
+      "bytes": 2039,
+      "sha256": "b96b6d5c5d84e6d7c1c032d6f3183b9879e2476029cfd0be96ef8bed0806ef1b"
+    },
+    {
+      "path": "brand/png/lattice-aspect-mark-small-24.png",
+      "kind": "derived",
+      "role": "the small mark, 24 px, transparent",
+      "bytes": 1398,
+      "sha256": "7052d6880f9d87d112501fa3802a6fec37c461f695e1df214415bb4ca6831258"
+    },
+    {
+      "path": "brand/png/lattice-aspect-mark-small-20.png",
+      "kind": "derived",
+      "role": "the small mark, 20 px, transparent",
+      "bytes": 1110,
+      "sha256": "3449106033d43e009a388d31920d5f74a9cd3d48d85acc556503d7231d63d25c"
+    },
+    {
+      "path": "brand/png/lattice-aspect-mark-small-16.png",
+      "kind": "derived",
+      "role": "the small mark, 16 px, transparent",
+      "bytes": 809,
+      "sha256": "ab3db3821ae1556b7ee6888d2536f0319d75aecd282850c3d7c93bb6111edec6"
+    },
+    {
+      "path": "brand/png/lattice-aspect-lockup-512h.png",
+      "kind": "derived",
+      "role": "mark and name on one line, for a dark surface, 512 px high, transparent",
+      "bytes": 157161,
+      "sha256": "d3be2aff5c78c78d3ee55f39d5bb62e82cd1496403f61b95f3831387aaacc8db"
+    },
+    {
+      "path": "brand/png/lattice-aspect-lockup-256h.png",
+      "kind": "derived",
+      "role": "mark and name on one line, for a dark surface, 256 px high, transparent",
+      "bytes": 53439,
+      "sha256": "7149f89e8e49eea0cf1818ec432450ec34a27849bc855cbdfa39798a2fb24729"
+    },
+    {
+      "path": "brand/png/lattice-aspect-lockup-on-light-512h.png",
+      "kind": "derived",
+      "role": "mark and name on one line, for a light surface, 512 px high, transparent",
+      "bytes": 158577,
+      "sha256": "6241c19023805b7232642ba12d2ccc51450cafd14b1e75c415a5ac20e1dd1dec"
+    },
+    {
+      "path": "brand/png/lattice-aspect-lockup-on-light-256h.png",
+      "kind": "derived",
+      "role": "mark and name on one line, for a light surface, 256 px high, transparent",
+      "bytes": 54050,
+      "sha256": "445482cc95ca1757476e0117b912f6e35ccaeaa251c9fa678920b2506ed02a83"
+    },
+    {
+      "path": "brand/png/lattice-aspect-lockup-stacked-512h.png",
+      "kind": "derived",
+      "role": "mark in its orbit, LATTICE over ASPECT, for a dark surface, 512 px high, transparent",
+      "bytes": 207994,
+      "sha256": "811f06a862e039814ca0e8311851b49a5cd7e3ad4215de2364e8f72b7f14210c"
+    },
+    {
+      "path": "brand/png/lattice-aspect-lockup-stacked-256h.png",
+      "kind": "derived",
+      "role": "mark in its orbit, LATTICE over ASPECT, for a dark surface, 256 px high, transparent",
+      "bytes": 69109,
+      "sha256": "cd328128ba3142a3f70b0b7f24b032ca14fd2563e9b632b0a5621cb2ea365756"
+    },
+    {
+      "path": "brand/png/lattice-aspect-lockup-stacked-on-light-512h.png",
+      "kind": "derived",
+      "role": "mark, LATTICE over ASPECT, for a light surface, 512 px high, transparent",
+      "bytes": 143533,
+      "sha256": "b08dbb969ae9fd81d0319484385f83527f00479ba4827b469881997d0c65dca3"
+    },
+    {
+      "path": "brand/png/lattice-aspect-lockup-stacked-on-light-256h.png",
+      "kind": "derived",
+      "role": "mark, LATTICE over ASPECT, for a light surface, 256 px high, transparent",
+      "bytes": 48801,
+      "sha256": "44e2b3c1c03cba627660225724174948c8a1a54617ccc683a015ffe1307bdaff"
+    },
+    {
+      "path": "desktop/assets/icon.ico",
+      "kind": "derived",
+      "role": "the app, its installer and its shortcuts (16 to 256 px)",
+      "bytes": 151274,
+      "sha256": "dd109b8e95d28c61bb5753736022fad3731e32f22790ee01a97c68b982f3dc94"
+    },
+    {
+      "path": "desktop/assets/icon.png",
+      "kind": "derived",
+      "role": "the app windows and its notifications (256 px)",
+      "bytes": 40612,
+      "sha256": "59ca5ebf4d23dd162d2c0792a5e4e178fb1ac5b4ab4d538b559cc567ee2ccafd"
+    },
+    {
+      "path": "desktop/assets/tray-on-dark.ico",
+      "kind": "derived",
+      "role": "the tray, on a dark taskbar (16 to 48 px)",
+      "bytes": 26054,
+      "sha256": "227b3fb3721d5137d81fc9802a578b51b18500d0a839454c45a022349510b1e0"
+    },
+    {
+      "path": "desktop/assets/tray-on-light.ico",
+      "kind": "derived",
+      "role": "the tray, on a light taskbar (16 to 48 px)",
+      "bytes": 26054,
+      "sha256": "a4be2ca4783921e000cbedd7d46d90104ee6d2302a63c9b0df469ce51298939f"
+    },
+    {
+      "path": "client/public/icon-192.png",
+      "kind": "derived",
+      "role": "Home Screen tile, 192 px, opaque",
+      "bytes": 24651,
+      "sha256": "9a5b7059be681f3eaff2ae8411103592eff41608addb0d5b08b1ac4d3c24191d"
+    },
+    {
+      "path": "client/public/icon-512.png",
+      "kind": "derived",
+      "role": "Home Screen tile, 512 px, opaque",
+      "bytes": 112532,
+      "sha256": "948e62d3c60efada3f95e96fb824a539c406eb7a86d4a058e590f6431ad8e5f2"
+    },
+    {
+      "path": "client/public/apple-touch-icon.png",
+      "kind": "derived",
+      "role": "Home Screen tile, 180 px, opaque",
+      "bytes": 22405,
+      "sha256": "89a7de935ca30e122c64a96728578741741e842063b08212244f0d6e2f41194d"
+    }
+  ],
+  "pages": [
+    "client/index.html",
+    "client/touch.html"
+  ]
+}

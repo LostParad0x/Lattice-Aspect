@@ -1,0 +1,29 @@
+{
+  "appId": "local.lattice.agentic-os",
+  "productName": "Lattice Aspect",
+  "executableName": "Agentic OS",
+  "directories": { "app": "app-stage", "output": "release", "buildResources": "desktop/assets" },
+  "files": ["app-dist/**/*", "desktop/assets/*", "package.json", "!node_modules/**/*", "!native-bin/**/*"],
+  "extraResources": [{ "from": "app-stage/native-bin", "to": "native-bin", "filter": ["**/*"] }, { "from": "THIRD_PARTY_NOTICES.md", "to": "THIRD_PARTY_NOTICES.md" }],
+  "asar": true,
+  "npmRebuild": false,
+  "protocols": [{ "name": "Lattice Aspect join link", "schemes": ["lattice-aspect"] }],
+  "win": {
+    "target": [{ "target": "nsis", "arch": ["x64"] }],
+    "icon": "desktop/assets/icon.ico",
+    "requestedExecutionLevel": "asInvoker",
+    "signExecutable": false
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowElevation": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Lattice Aspect",
+    "runAfterFinish": false,
+    "deleteAppDataOnUninstall": false,
+    "artifactName": "Agentic-OS-Setup-${version}.${ext}"
+  }
+}

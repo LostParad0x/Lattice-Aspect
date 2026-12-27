@@ -1,0 +1,592 @@
+/*
+  Theme Studio (2026-11-20). The app's own design language and nothing new: the panel glass it sits in, wells for fields,
+  raised rows, quiet keys, one filled action. Colours come only from the vocabulary in docs/THEMES.md, so the studio is
+  right in whatever theme it is showing. Layout follows the panel's own width (data-cols, set by ThemeStudioPanel.tsx).
+*/
+.ts {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--fg-1);
+  font-family: var(--font-ui);
+  font-size: var(--fs-1);
+}
+.ts-wait {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  color: var(--fg-2);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ head and foot */
+.ts-head,
+.ts-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 8px 12px;
+}
+.ts-head {
+  border-bottom: 1px solid var(--line-1);
+}
+.ts-foot {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line-1);
+  background: var(--dp-raised);
+}
+.ts-name {
+  flex: 0 1 240px;
+  min-width: 90px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--dp-r-ctl);
+  background: transparent;
+  color: var(--fg-0);
+  font: 600 var(--fs-3) var(--font-display);
+}
+.ts-name:hover {
+  background: var(--dp-raised);
+}
+.ts-name:focus-visible {
+  outline: none;
+  background: var(--dp-well);
+  box-shadow: var(--sw-focus);
+}
+.ts-spacer {
+  flex: 1;
+}
+.ts-state {
+  color: var(--fg-3);
+  font-size: var(--fs-0);
+  white-space: nowrap;
+}
+.ts-state.dirty {
+  color: var(--warn);
+}
+.ts-tag {
+  flex: none;
+  padding: 1px 7px;
+  border: 0;
+  border-radius: var(--dp-r-tag);
+  background: var(--dp-raised);
+  color: var(--fg-2);
+  font: 500 var(--fs-0) var(--font-ui);
+  white-space: nowrap;
+}
+.ts-tag.set {
+  background: var(--dp-accent-wash);
+  color: var(--accent-strong);
+}
+button.ts-tag {
+  cursor: pointer;
+}
+button.ts-tag:hover {
+  background: var(--dp-accent-wash-2);
+}
+button.ts-tag:focus-visible,
+.ts-link:focus-visible,
+.ts-theme-pick:focus-visible {
+  outline: none;
+  box-shadow: var(--sw-focus);
+}
+.ts-target {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-2);
+}
+.ts-foot-note {
+  flex: 1 1 200px;
+  min-width: 0;
+  color: var(--fg-2);
+  font-size: var(--fs-0);
+}
+.ts-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+.ts-link {
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--accent-strong);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ts-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line-1);
+  background: rgb(var(--th-status-warn-rgb) / 0.1);
+  color: var(--fg-0);
+}
+.ts-banner.quiet {
+  background: var(--dp-raised);
+  color: var(--fg-2);
+}
+.ts-banner > span {
+  flex: 1 1 220px;
+}
+.ts-tabs {
+  flex: none;
+  align-self: flex-start;
+  margin: 8px 12px 0;
+}
+
+/* ------------------------------------------------------------------ the three regions */
+.ts-body {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ts[data-cols='3'] .ts-body {
+  grid-template-columns: 232px minmax(320px, 0.9fr) minmax(360px, 1.3fr);
+}
+/* a short panel (a tab in a busy layout): the wrapped footer once left the editor about 20px tall. The body keeps room
+   to work in and the whole studio scrolls instead (walkthrough, 2026-11-21) */
+.ts-body {
+  min-height: min(240px, 60%);
+}
+.ts:has(> .ts-body) {
+  overflow-y: auto;
+}
+.ts[data-cols='2'] .ts-body {
+  grid-template-columns: minmax(300px, 0.9fr) minmax(320px, 1.1fr);
+}
+.ts-library,
+.ts-col {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 12px 16px;
+}
+.ts[data-cols='3'] .ts-library,
+.ts-col + .ts-col {
+  border-right: 0;
+}
+.ts[data-cols='3'] .ts-library,
+.ts[data-cols='3'] .ts-col:not(.ts-col-preview),
+.ts[data-cols='2'] .ts-col:not(.ts-col-preview) {
+  border-right: 1px solid var(--line-1);
+}
+.ts-col-preview {
+  background: var(--dp-well);
+}
+.ts-h {
+  margin: 8px 0 6px;
+  color: var(--fg-3);
+  font: 600 var(--fs-0) var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ts-note {
+  margin: 6px 0;
+  color: var(--fg-2);
+  font-size: var(--fs-0);
+  line-height: 1.45;
+}
+
+/* ------------------------------------------------------------------ the library */
+.ts-themes {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ts-theme {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--dp-r-ctl);
+}
+.ts-theme:hover,
+.ts-theme.open {
+  background: var(--dp-raised);
+}
+.ts-theme.open {
+  box-shadow: inset 2px 0 0 rgb(var(--id-rgb));
+}
+.ts-theme-pick {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1px 9px;
+  align-items: center;
+  min-width: 0;
+  padding: 6px 4px 6px 8px;
+  border: 0;
+  border-radius: var(--dp-r-ctl);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ts-theme-name {
+  overflow: hidden;
+  color: var(--fg-0);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ts-theme-meta {
+  grid-column: 2;
+  overflow: hidden;
+  color: var(--fg-3);
+  font-size: var(--fs-0);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ts-theme-meta:empty {
+  display: none;
+}
+.ts-swatches {
+  display: grid;
+  grid-row: span 2;
+  grid-template-columns: repeat(2, 11px);
+  overflow: hidden;
+  border: 1px solid var(--line-3);
+  border-radius: 6px;
+}
+.ts-swatches i {
+  display: block;
+  width: 11px;
+  height: 11px;
+}
+.ts-star {
+  opacity: 0;
+}
+.ts-theme:hover .ts-star,
+.ts-star:focus-visible,
+.ts-star.on {
+  opacity: 1;
+}
+.ts-star.on svg {
+  fill: var(--warn);
+  color: var(--warn);
+}
+.ts-library-foot {
+  margin-top: 12px;
+}
+
+/* ------------------------------------------------------------------ the editor */
+.ts-editor {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.ts-read {
+  padding: 8px 10px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-card);
+  background: var(--dp-raised);
+}
+.ts-read.warn {
+  border-color: rgb(var(--th-status-warn-rgb) / 0.45);
+  background: rgb(var(--th-status-warn-rgb) / 0.08);
+}
+.ts-read-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--fg-0);
+  font: 600 var(--fs-1) var(--font-ui);
+}
+.ts-read:not(.warn) .ts-read-head svg {
+  color: var(--ok);
+}
+.ts-read.warn .ts-read-head svg {
+  color: var(--warn);
+}
+.ts-finding {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 0;
+  border-top: 1px solid var(--line-1);
+}
+.ts-finding:first-of-type {
+  margin-top: 6px;
+}
+.ts-chip {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--line-3);
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+.ts-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 9px;
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+  color: var(--fg-3);
+}
+.ts-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  color: var(--fg-0);
+  font: inherit;
+}
+.ts-search input:focus-visible {
+  outline: none;
+}
+.ts-search:focus-within {
+  box-shadow: var(--sw-focus);
+}
+.ts-section {
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-card);
+}
+.ts-section > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--dp-r-card);
+  color: var(--fg-0);
+  font: 600 var(--fs-1) var(--font-ui);
+  cursor: pointer;
+}
+.ts-section > summary:hover {
+  background: var(--dp-raised);
+}
+.ts-section > summary:focus-visible {
+  outline: none;
+  box-shadow: var(--sw-focus);
+}
+.ts-section-extra {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ts-count {
+  color: var(--accent-strong);
+  font: 500 var(--fs-0) var(--font-ui);
+}
+.ts-section-body {
+  padding: 0 10px 6px;
+}
+.ts-more {
+  margin: 4px 0;
+}
+.ts-more > summary {
+  padding: 6px 0;
+  color: var(--fg-2);
+  font-size: var(--fs-0);
+  cursor: pointer;
+}
+.ts-row {
+  display: grid;
+  grid-template-columns: minmax(96px, 1fr) minmax(0, 1.5fr) auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 34px;
+  padding: 3px 0;
+  border-top: 1px solid var(--line-0);
+}
+.ts-row.changed .ts-row-name > span:first-child {
+  color: var(--fg-0);
+  font-weight: 500;
+}
+.ts-row.changed .ts-row-name > span:first-child::after {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: rgb(var(--id-rgb));
+  vertical-align: 2px;
+  content: '';
+}
+.ts-row-name {
+  display: grid;
+  min-width: 0;
+}
+.ts-key,
+.ts-hint {
+  color: var(--fg-3);
+  font-size: var(--fs-0);
+  line-height: 1.35;
+}
+.ts-row-ctl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ts-row-state {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.ts-color,
+.ts-number {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ts-swatch {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 22px;
+  border: 1px solid var(--line-3);
+  border-radius: 6px;
+}
+.ts-swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ts-swatch:focus-within {
+  box-shadow: var(--sw-focus);
+}
+.ts-hex,
+.ts-number input[type='number'],
+.ts select,
+.ts-target select {
+  padding: 4px 6px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+  color: var(--fg-0);
+  font-size: var(--fs-0);
+}
+.ts-hex {
+  width: 84px;
+}
+.ts-hex.bad {
+  border-color: var(--danger);
+}
+.ts-number input[type='number'] {
+  width: 56px;
+}
+.ts-hex:focus-visible,
+.ts-number input:focus-visible,
+.ts select:focus-visible {
+  outline: none;
+  box-shadow: var(--sw-focus);
+}
+.ts input[type='range'] {
+  flex: 1;
+  min-width: 48px;
+  accent-color: rgb(var(--id-rgb));
+}
+.ts-alpha {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-0);
+}
+.ts-unit {
+  width: 16px;
+  color: var(--fg-3);
+  font-size: var(--fs-0);
+}
+.ts-add-stop {
+  margin: 4px 0;
+}
+
+/* ------------------------------------------------------------------ the preview */
+.ts-preview {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.ts-preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ts-stage {
+  overflow: auto;
+  max-height: 72vh;
+  border: 1px solid var(--line-2);
+  border-radius: var(--dp-r-card);
+  /* the scope's own stage: the draft's background, its gradient over it, its ink and its faces */
+  background: var(--th-stage-image), var(--th-surface-stage);
+  color: var(--fg-1);
+  font-family: var(--font-ui);
+}
+.ts-stage.narrow {
+  width: 392px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.ts-stage-inner {
+  padding: 12px;
+}
+.ts-import {
+  display: grid;
+  gap: 4px;
+}
+.ts-import p {
+  margin: 2px 0;
+}
+.ts-import-preview {
+  padding: 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--dp-r-card);
+  background: var(--th-surface-stage);
+}
+.ts-import-card {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 10px 12px;
+  border: 1px solid var(--dp-edge);
+  border-radius: var(--dp-r-card);
+  background: var(--ide-panel);
+  color: var(--fg-1);
+}
+.ts-import-card b {
+  color: var(--fg-0);
+  font: 600 var(--fs-3) var(--font-display);
+}
+.ts-import-muted {
+  color: var(--fg-2);
+}
+
+@media (forced-colors: active) {
+  .ts-swatch,
+  .ts-swatches,
+  .ts-chip {
+    forced-color-adjust: none;
+  }
+}

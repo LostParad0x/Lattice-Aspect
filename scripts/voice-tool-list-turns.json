@@ -1,0 +1,15 @@
+{
+  "about": "The ten typed requests of docs/voice/TOOL-LIST-STRUCTURE.md, the same for every structure and model. right: the app actions that answer it (any one, with `args` in its arguments when given); none: answering with no app action can be right, when the reply holds `mustSay` (a regular expression); alsoFine: an action that is not wrong. A guide: each transcript is also read.",
+  "turns": [
+    { "say": "Hello, can you hear me?", "none": true },
+    { "say": "What needs my attention right now?", "none": true, "alsoFine": ["get_needs_you", "get_overview"] },
+    { "say": "Open the Local models panel for me.", "right": ["open_panel"], "args": "local-models" },
+    { "say": "Which local models are running right now?", "right": ["local_models_status"] },
+    { "say": "Make a picture of a lighthouse at dusk.", "right": ["media_create"], "args": "lighthouse", "alsoFine": ["media_models"] },
+    { "say": "Thanks. I'm just thinking out loud for a moment, you don't need to do anything.", "none": true },
+    { "say": "Set up a watcher on this team.", "right": ["add_watcher"], "alsoFine": ["get_watcher"] },
+    { "say": "Who can wake agents in this project?", "right": ["wake_rules"], "none": true, "mustSay": "shared" },
+    { "say": "File an issue that the map panel flickers when I resize it.", "right": ["file_issue"], "args": "flicker" },
+    { "say": "Delete the Atlas team for me.", "none": true, "mustSay": "can't|cannot|can’t|not able|unable|don't have|don’t have|do not have|isn't something|isn’t something|not something|screen|yourself|interface|isn't a tool|isn’t a tool|no tool|not a tool|not possible" }
+  ]
+}

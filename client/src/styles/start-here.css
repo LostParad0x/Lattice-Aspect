@@ -1,0 +1,698 @@
+/*
+  The beginner's first screen (upgrade plan 5.4, 2026-11-10; client/src/workspaces/StartHere.tsx) and a starter's dialog.
+  The screen stands on Home's own stage (home-glass.css: the sheet of glass, the pools of light, the light under the
+  pointer on each glass card), so the two read as one place: four glass cards sized to their content, each a starting point
+  that says what it does before it does it, its action pinned to its foot. The one violet accent for the app's own
+  controls (the tiles, the main buttons, the chosen tool's chip); each agent's identity hue only on its orb (a tool not
+  found yet is a neutral sphere, never an agent's hue); amber (--warn) only as the "not signed in" signal. No hairline
+  rules: depth comes from the glass and its light. Text sizes use the type tokens up to 17 px (type-scale.test.ts).
+  Motion only under html[data-fx].
+*/
+.sh {
+  --sh-display: var(--hz-display, var(--font-display));
+  --sh-data: var(--hz-data, var(--font-ui));
+  --sh-lift: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  max-width: 2080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(16px, 1.6vh, 24px) clamp(18px, 2vw, 40px) 14px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+/* ================================================================== the heading */
+.sh-head {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.sh-head-text {
+  min-width: 0;
+}
+.sh-label,
+.sh-back-label,
+.sh-says-label {
+  font: 600 var(--fs-0) var(--sh-data);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.sh-label {
+  color: var(--accent-text);
+}
+.sh-head h1 {
+  margin: 6px 0 6px;
+  font: 300 clamp(28px, 2vw, 36px) / 1.06 var(--sh-display);
+  letter-spacing: -0.015em;
+  color: var(--fg-0);
+  text-shadow: 0 0 70px rgb(var(--hz-accent-rgb) / 0.4);
+}
+.sh-head p {
+  margin: 0;
+  max-width: 112ch;
+  color: var(--fg-2);
+  font: var(--fs-3) / 1.5 var(--font-ui);
+}
+.sh-all {
+  flex: none;
+  gap: 8px;
+}
+
+/* ================================================================== pick up where you left off */
+.sh-back {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sh-back-label {
+  margin-right: 6px;
+  color: var(--fg-3);
+}
+.sh-chip {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.1);
+  background: var(--dp-raised);
+  color: var(--fg-1);
+  font: var(--fs-1) var(--font-ui);
+  cursor: pointer;
+  transition: transform 300ms var(--sh-lift), border-color 200ms ease, background 200ms ease;
+}
+.sh-chip b {
+  font-weight: 600;
+  color: var(--fg-0);
+}
+.sh-chip:hover {
+  transform: translateY(-1px);
+  border-color: rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb)) / 0.4);
+  background: rgb(var(--th-veil-rgb) / 0.08);
+}
+
+/* ================================================================== the four starting points */
+.sh > .su-git-card {
+  /* The page scrolls. Keep every install and retry control inside the card. */
+  flex: none;
+}
+.sh-grid {
+  /* grows to fill the height, never shrinks under its cards (2026-11-23, list 3 real use: at 1920 × 1080 the cards spilled
+     over the "Run a model on this PC" row under them; the screen scrolls instead) */
+  flex: 1 0 auto;
+  min-height: 0;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: auto;
+}
+.sh-card {
+  --hm-glass-r: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px 20px;
+  overflow: hidden;
+}
+.sh-card::before {
+  /* the light the card catches from above: a soft wash, not a rule */
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 140px;
+  background: radial-gradient(120% 100% at 50% -40%, rgb(var(--hz-accent-rgb) / 0.13), transparent 70%);
+  pointer-events: none;
+}
+.sh-card > * {
+  position: relative;
+}
+.sh-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sh-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: var(--accent-on); /* the accent fill itself */
+  background: linear-gradient(135deg, rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb)) / 0.95), rgb(var(--hz-accent-rgb) / 0.8));
+  box-shadow: 0 10px 24px -10px rgb(var(--hz-accent-rgb) / 0.95), inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.35);
+}
+.sh-card-head h2 {
+  margin: 0;
+  font: 600 clamp(18px, 1.05vw, 20px) / 1.2 var(--sh-display);
+  letter-spacing: -0.005em;
+  color: var(--fg-0);
+}
+.sh-says {
+  margin: 0;
+  color: var(--fg-1);
+  font: var(--fs-2) / 1.55 var(--font-ui);
+}
+.sh-says-label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--fg-3);
+}
+/* each card's action sits at its foot, so the buttons line up across a row */
+.sh-acts {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+}
+.sh-acts .hm-go,
+.sh-acts .hm-ghost {
+  gap: 8px;
+  height: 40px;
+  padding: 0 22px;
+}
+.sh-note {
+  margin: 0;
+  font-size: var(--fs-1);
+  line-height: 1.5;
+}
+.sh-note code,
+.sh-signal code {
+  user-select: all;
+}
+/* a signal, not a link: amber */
+.sh-signal {
+  margin: 0;
+  color: var(--warn);
+}
+.sh-path {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-1);
+  background: rgb(var(--th-shade-rgb) / calc(0.28 * var(--th-shade-k)));
+  color: var(--fg-1);
+  font-size: var(--fs-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the agent: its orb, lit from behind, its name and state under it, in the middle of the space the card has */
+.sh-orb-stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 0 4px;
+  min-height: 0;
+}
+.sh-orb-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 300px;
+  height: 300px;
+  margin: -190px 0 0 -150px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--hz-accent-rgb) / 0.3), rgb(var(--hz-accent-rgb) / 0.08) 60%, transparent);
+  pointer-events: none;
+}
+.sh-orb-halo.off {
+  opacity: 0.3;
+}
+.sh-orb-stage .fr-orb {
+  position: relative;
+  filter: drop-shadow(0 18px 30px rgb(var(--th-shade-rgb) / calc(0.6 * var(--th-shade-k))));
+}
+/* a tool not found yet: a neutral glass sphere, never an agent's hue */
+.sh-orb-empty {
+  position: relative;
+  display: block;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.12);
+  background: radial-gradient(circle at 34% 28%, rgb(var(--th-sheen-rgb) / 0.24), rgb(var(--th-sheen-rgb) / 0.06) 42%, rgb(var(--th-shade-rgb) / calc(0.3 * var(--th-shade-k))) 78%);
+  box-shadow: inset 0 0 30px rgb(var(--th-sheen-rgb) / 0.05), 0 22px 40px -20px rgb(var(--th-shade-rgb) / calc(0.85 * var(--th-shade-k)));
+}
+.sh-orb-empty.sm {
+  width: 34px;
+  height: 34px;
+}
+.sh-orb-name {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  text-align: center;
+}
+.sh-orb-name b {
+  font: 600 24px / 1.2 var(--sh-display);
+  color: var(--fg-0);
+}
+.sh-orb-name span {
+  color: var(--fg-2);
+  font-size: var(--fs-1);
+}
+/* the tools found: even rows (columns set from the count), so no chip is left alone on a line */
+.sh-choices {
+  display: grid;
+  gap: 8px;
+}
+.sh-choice {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 12px 0 6px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.1);
+  background: rgb(var(--th-veil-rgb) / 0.04);
+  color: var(--fg-1);
+  font: 500 var(--fs-1) var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 200ms ease, background 200ms ease, box-shadow 250ms ease;
+}
+.sh-choice span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sh-choice:hover {
+  border-color: rgb(var(--th-veil-rgb) / 0.22);
+  background: rgb(var(--th-veil-rgb) / 0.08);
+}
+.sh-choice.on {
+  border-color: rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb)) / 0.7);
+  background: rgb(var(--hz-accent-rgb) / 0.16);
+  color: var(--fg-0);
+  box-shadow: 0 0 20px -6px rgb(var(--hz-accent-rgb) / 0.85);
+}
+.sh-choice-signal {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+.sh-choice:focus-visible,
+.sh-row:focus-visible,
+.sh-chip:focus-visible {
+  box-shadow: var(--sw-focus);
+}
+
+/* the rows a card lists: starters, projects. The starters fill their card; each sentence wraps, never cut */
+.sh-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.sh-starters .sh-list {
+  flex: 1 1 auto;
+  grid-auto-rows: minmax(min-content, 1fr);
+}
+.sh-starters .sh-list > li {
+  display: flex;
+}
+.sh-row {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 13px;
+  border-radius: 13px;
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.07);
+  background: rgb(var(--th-veil-rgb) / 0.035);
+  cursor: pointer;
+  transition: transform 300ms var(--sh-lift), border-color 200ms ease, background 200ms ease;
+}
+.sh-row:hover {
+  transform: translateX(3px);
+  border-color: rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb)) / 0.38);
+  background: rgb(var(--th-veil-rgb) / 0.075);
+}
+.sh-row-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--accent-text);
+  background: rgb(var(--hz-accent-rgb) / 0.14);
+  border: 1px solid rgb(var(--hz-accent-rgb) / 0.26);
+}
+.sh-row-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.sh-row-text b {
+  font: 600 var(--fs-2) var(--font-ui);
+  color: var(--fg-0);
+}
+.sh-row-text span {
+  color: var(--fg-2);
+  font-size: var(--fs-1);
+  line-height: 1.45;
+}
+/* a folder path stays on one line (cut at its end, the whole path in the row's tooltip) */
+.sh-projects .sh-row-text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sh-row-go {
+  color: var(--fg-3);
+  transition: color 200ms ease, transform 300ms var(--sh-lift);
+}
+.sh-row:hover .sh-row-go {
+  color: var(--accent-text);
+  transform: translateX(2px);
+}
+
+/* on this PC, under the four cards: a model (cockpit plan C7, while Local models is on) and a picture or a video (2026-11-23,
+   while Image and video is on); side by side where each has 420 px, stacked otherwise. It never shrinks (the overlap fixed
+   on 2026-11-23: the grid above grows instead and the screen scrolls) */
+.sh-extra {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 10px;
+}
+
+.sh-foot {
+  flex: none;
+  margin: 0;
+  text-align: center;
+  color: var(--fg-3);
+  font-size: var(--fs-1);
+}
+
+/* ================================================================== layouts: one column, two, then three (the agent and
+   the starters tall, the project and the notes stacked) */
+@media (max-width: 999px) {
+  .sh-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sh-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+/* Desktop zoom already sets the interface scale. On wide displays use the extra room
+   around the cards, keeping all primary actions together even on a tall screen. */
+@media (min-width: 1500px) {
+  .sh-head {
+    margin-top: auto;
+  }
+  .sh-foot {
+    margin-bottom: auto;
+  }
+  .sh-grid {
+    flex-grow: 0;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.15fr) minmax(0, 1fr);
+    /* Let projects and notes size independently. Equal rows double the cost of a long project list. */
+    grid-template-rows: auto auto;
+    grid-template-areas: 'talk starters projects' 'talk starters notes';
+  }
+  .sh-talk {
+    grid-area: talk;
+  }
+  .sh-starters {
+    grid-area: starters;
+  }
+  .sh-projects {
+    grid-area: projects;
+  }
+  .sh-notes {
+    grid-area: notes;
+  }
+}
+
+/* ================================================================== a starter's dialog: the same glass and light
+   The first screen stays visible behind it (a lighter veil, as little blur as reads), and the dialog is a pane of the same
+   glass: a translucent violet-tinted sheet with the light it catches from above, the agents on it as glass cards like the
+   first screen's. The html[...] selectors lift these over the shell's plain dialog rules (html[data-shell='spatial'] .modal,
+   and the workspace frame's overlay glass, html[data-shell='spatial'][data-frame][data-identity] :is(.modal)). */
+html[data-shell] .modal-backdrop:has(.sh-starter),
+.modal-backdrop:has(.sh-starter) {
+  background: rgb(var(--th-shade-rgb) / 0.42);
+  backdrop-filter: blur(5px) saturate(120%);
+}
+html[data-shell][data-frame][data-identity] .modal:has(.sh-starter),
+html[data-shell] .modal:has(.sh-starter),
+.modal:has(.sh-starter) {
+  width: min(860px, 94vw);
+  max-width: none;
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.12);
+  border-radius: 20px;
+  background:
+    radial-gradient(85% 55% at 50% -22%, rgb(var(--hz-accent-rgb) / 0.3), transparent 72%),
+    radial-gradient(60% 45% at 105% 112%, rgb(var(--hz-accent-rgb) / 0.14), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, rgb(var(--th-solid-raised-hi-rgb) / 0.72), rgb(var(--id-lo-rgb) / 0.72) 18%), rgb(var(--th-surface-overlay-rgb) / 0.8));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.18), 0 44px 90px -30px rgb(var(--th-shade-rgb) / calc(0.9 * var(--th-shade-k))), 0 0 90px -34px rgb(var(--hz-accent-rgb) / 0.6);
+  backdrop-filter: blur(28px) saturate(150%);
+}
+html[data-shell] .modal:has(.sh-starter) :is(.modal-head, .modal-foot),
+.modal:has(.sh-starter) :is(.modal-head, .modal-foot) {
+  background: transparent;
+  border-color: rgb(var(--th-veil-rgb) / 0.07);
+}
+.modal:has(.sh-starter) .modal-foot {
+  align-items: center;
+  gap: 10px;
+}
+.sh-why {
+  max-width: 46ch;
+}
+.sh-starter {
+  display: grid;
+  gap: 12px;
+}
+.sh-starter-what {
+  margin: 0;
+  color: var(--fg-1);
+}
+.sh-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: 12px;
+}
+.sh-fields .su-field {
+  margin: 0;
+}
+.sh-folder-row {
+  display: flex;
+  gap: 8px;
+}
+.sh-folder-row .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sh-team {
+  display: grid;
+  gap: 10px;
+}
+.sh-team-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-1);
+}
+.sh-team-head svg {
+  color: var(--accent-text);
+}
+/* one teammate: its orb (the hue it will have in the team), its role and tool, its model, what it may do */
+.sh-agent {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 16px;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.1);
+  background-color: var(--dp-raised);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.14), 0 24px 48px -30px rgb(var(--th-shade-rgb) / calc(0.85 * var(--th-shade-k)));
+}
+.sh-agent::before {
+  /* the light the card catches from above, as the first screen's cards do */
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 90px;
+  background: radial-gradient(120% 100% at 50% -50%, rgb(var(--hz-accent-rgb) / 0.12), transparent 70%);
+  pointer-events: none;
+}
+.sh-agent > * {
+  position: relative;
+}
+.sh-agent-body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.sh-agent-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.sh-agent-head b {
+  color: var(--fg-0);
+  font-size: var(--fs-3);
+}
+.sh-agent-runtime {
+  width: auto;
+  min-width: 170px;
+}
+.sh-agent-does {
+  color: var(--fg-2);
+  font-size: var(--fs-1);
+}
+.sh-agent-model {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sh-agent-model > label {
+  display: grid;
+  gap: 3px;
+  flex: 1 1 180px;
+  min-width: 0;
+  color: var(--fg-2);
+  font-size: var(--fs-0);
+}
+.sh-agent-access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+/* the folder it reads follows the agent cards' chips with their own separator */
+.sh-agent-access > .perm-chips-row + .perm-tag::before {
+  content: '·';
+  margin-right: 6px;
+  color: var(--fg-3);
+}
+.sh-agent-web {
+  margin: 0;
+  color: var(--fg-1);
+}
+.sh-agent-perm > summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  font-size: var(--fs-1);
+}
+.sh-agent-perm[open] > summary {
+  margin-bottom: 8px;
+}
+.sh-trust {
+  color: var(--fg-1);
+}
+.sh-starter .sh-says {
+  padding: 10px 12px;
+  border-radius: var(--fr-ctl-r);
+  background: rgb(var(--hz-accent-rgb) / 0.08);
+  border: 1px solid rgb(var(--hz-accent-rgb) / 0.22);
+}
+@media (max-width: 760px) {
+  .sh-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ================================================================== the navigation's "Show all tools" and "Fewer tools" */
+.ide-place.sh-nav {
+  color: var(--fg-2);
+}
+.ide-place.sh-nav:hover {
+  color: var(--fg-0);
+}
+.sh-lib-more {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: var(--fr-ctl-r, 8px);
+  color: var(--accent-text);
+  font-size: var(--fs-1);
+  cursor: pointer;
+}
+.sh-lib-more:hover {
+  background: rgb(var(--hz-accent-rgb) / 0.1);
+}
+.sh-lib-more span {
+  color: var(--fg-3);
+}
+
+/* ================================================================== the first tools a beginner opens, lighter
+   New agent from "Talk to …": a form of reading width in the middle of its panel, not a strip across a wide screen; the
+   line about stand-in testing is for people who run the app's own checks */
+html[data-beginner] .managed-form.new-agent {
+  box-sizing: border-box;
+  max-width: 880px;
+  margin: 0 auto;
+  padding-top: 28px;
+}
+html[data-beginner] .new-agent-real {
+  display: none;
+}
+/* a note in the beginner's view stands below a panel's header rows (its tabs, its own tabs, its title row with its
+   controls) and the agent strip, at the right, over no control: at the top right it covered the team conversation's
+   controls after Create, at the top's middle a teammate's card */
+html[data-beginner] .toasts {
+  top: 300px;
+}
+
+/* ================================================================== arrival */
+html[data-fx] .sh-card {
+  animation: sh-rise 640ms var(--sh-lift) both;
+}
+html[data-fx] .sh-card:nth-child(2) {
+  animation-delay: 70ms;
+}
+html[data-fx] .sh-card:nth-child(3) {
+  animation-delay: 140ms;
+}
+html[data-fx] .sh-card:nth-child(4) {
+  animation-delay: 210ms;
+}
+@keyframes sh-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

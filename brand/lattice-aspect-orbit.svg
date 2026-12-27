@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-bounds="21.1 21.1 481.2 447.8">
+  <title>Lattice Aspect</title>
+  <!--
+    The orbit that may sit behind the large Lattice Aspect mark: a ring, five nodes and the star's glow. SOURCE FILE.
+    It is drawn only on a dark surface and only at 128 px and over; the mark stands without it everywhere else.
+  -->
+  <defs>
+    <radialGradient id="lao-glow" gradientUnits="userSpaceOnUse" cx="260.2" cy="251.8" r="127.9"><stop offset="0" stop-color="#8B5CFF" stop-opacity="0.5"/><stop offset="1" stop-color="#8B5CFF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lao-n0" gradientUnits="userSpaceOnUse" cx="89.2" cy="101.7" r="20.8"><stop offset="0" stop-color="#B992FF" stop-opacity="0.75"/><stop offset="1" stop-color="#B992FF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lao-n1" gradientUnits="userSpaceOnUse" cx="433.9" cy="112.8" r="20.8"><stop offset="0" stop-color="#B992FF" stop-opacity="0.75"/><stop offset="1" stop-color="#B992FF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lao-n2" gradientUnits="userSpaceOnUse" cx="128.1" cy="440.9" r="20.8"><stop offset="0" stop-color="#B992FF" stop-opacity="0.75"/><stop offset="1" stop-color="#B992FF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lao-n3" gradientUnits="userSpaceOnUse" cx="260.2" cy="482.6" r="20.8"><stop offset="0" stop-color="#B992FF" stop-opacity="0.75"/><stop offset="1" stop-color="#B992FF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lao-n4" gradientUnits="userSpaceOnUse" cx="406.1" cy="429.8" r="20.8"><stop offset="0" stop-color="#B992FF" stop-opacity="0.75"/><stop offset="1" stop-color="#B992FF" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="256" cy="256" r="226.6" fill="none" stroke="#A98BFF" stroke-opacity="0.7" stroke-width="2.1"/>
+  <circle cx="89.2" cy="101.7" r="20.8" fill="url(#lao-n0)"/>
+  <circle cx="89.2" cy="101.7" r="6.4" fill="#F4EEFF"/>
+  <circle cx="433.9" cy="112.8" r="20.8" fill="url(#lao-n1)"/>
+  <circle cx="433.9" cy="112.8" r="6.4" fill="#F4EEFF"/>
+  <circle cx="128.1" cy="440.9" r="20.8" fill="url(#lao-n2)"/>
+  <circle cx="128.1" cy="440.9" r="6.4" fill="#F4EEFF"/>
+  <circle cx="260.2" cy="482.6" r="20.8" fill="url(#lao-n3)"/>
+  <circle cx="260.2" cy="482.6" r="6.4" fill="#F4EEFF"/>
+  <circle cx="406.1" cy="429.8" r="20.8" fill="url(#lao-n4)"/>
+  <circle cx="406.1" cy="429.8" r="6.4" fill="#F4EEFF"/>
+  <circle cx="260.2" cy="251.8" r="127.9" fill="url(#lao-glow)"/>
+</svg>

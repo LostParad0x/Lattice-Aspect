@@ -1,0 +1,601 @@
+/*
+  The shared project's Knowledge, Decisions, Artifacts and Issues tabs (package P1, 2026-11-22). The Shared projects page's
+  language (shared-projects.css: cards on glass, small uppercase headings, plain rows, the app's buttons and fields) at
+  the size of a working tab: a list beside its record, and the record beside its sources, history and evidence once the
+  tab is wide enough, so a 3440 panel is used as columns rather than one stretched column. Every colour is the theme's
+  (docs/THEMES.md) or the Issues board's own palette (issue-colors.css, status, type and priority only, always beside
+  their words): no literal here.
+*/
+@import '../../issues/issue-colors.css';
+
+.ckt {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  container-type: inline-size;
+  background: var(--ide-panel, var(--panel-bg));
+  color: var(--fg-1);
+}
+.ckt .grow { flex: 1; }
+.ckt-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line-1);
+  color: var(--fg-2);
+}
+.ckt-head .input,
+.ckt-filters .input,
+.ckt .tl-row .input {
+  flex: none;
+  width: auto;
+  max-width: 280px;
+}
+.ckt-head h3 {
+  margin: 0;
+  font: 600 var(--fs-3) var(--font-ui);
+  color: var(--fg-0);
+}
+.ckt-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 12px 16px;
+}
+.ckt-subviews .ckt-count {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgb(var(--th-text-muted-rgb) / 0.16);
+  font-size: var(--fs-0);
+  color: var(--fg-2);
+}
+.ckt-quiet {
+  margin: 0;
+  padding: 12px 4px;
+  font-size: var(--fs-2);
+  color: var(--fg-3);
+}
+.ckt-stale {
+  margin: 6px 2px;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.ckt-error { color: var(--warn); font-size: var(--fs-1); }
+.ckt-measure { max-width: 96ch; }
+.ckt .faint { color: var(--fg-3); }
+.ckt .tiny { font-size: var(--fs-1); }
+.ckt code { font: var(--fs-1) var(--font-mono); color: var(--fg-1); }
+.ckt-break { overflow-wrap: anywhere; }
+.ckt-clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ckt-clip2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* banners: not connected, not open, partial history */
+.ckt-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid rgb(var(--th-status-warn-rgb) / 0.35);
+  border-radius: var(--dp-r-card);
+  background: rgb(var(--th-status-warn-rgb) / 0.08);
+  font-size: var(--fs-2);
+  line-height: 1.45;
+  color: var(--fg-1);
+}
+.ckt-banner svg { flex: none; margin-top: 2px; color: var(--warn); }
+.ckt-banner.quiet {
+  border-color: var(--line-1);
+  background: var(--dp-well);
+}
+.ckt-banner.quiet svg { color: var(--fg-3); }
+
+/* refusals and conflicts */
+.ckt-refused,
+.ckt-conflict {
+  margin: 8px 0;
+  padding: 9px 11px;
+  border: 1px solid rgb(var(--th-status-danger-rgb) / 0.4);
+  border-radius: var(--dp-r-card);
+  background: rgb(var(--th-status-danger-rgb) / 0.07);
+  font-size: var(--fs-2);
+}
+.ckt-conflict {
+  border-color: rgb(var(--th-status-warn-rgb) / 0.45);
+  background: rgb(var(--th-status-warn-rgb) / 0.07);
+}
+.ckt-refused p,
+.ckt-conflict p { margin: 0 0 6px; line-height: 1.45; }
+.ckt-refused-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--fg-0);
+}
+.ckt-refused-title svg { color: var(--danger); }
+.ckt-conflict-now {
+  margin: 6px 0 8px;
+  padding: 8px 10px;
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+}
+.ckt-outcome { margin: 8px 0 0; font-size: var(--fs-1); }
+.ckt-note-box {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-left: 2px solid rgb(var(--th-accent-base-rgb) / 0.6);
+  border-radius: var(--dp-r-ctl);
+  background: rgb(var(--th-accent-base-rgb) / 0.06);
+  font-size: var(--fs-2);
+}
+.ckt-note-box p { margin: 0 0 6px; }
+.ckt-problems {
+  margin: 6px 0;
+  padding-left: 18px;
+  font-size: var(--fs-1);
+  color: var(--warn);
+}
+
+/* the composition: a list beside its record; the record beside its sources once there is room */
+.ckt-split {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.ckt-list-col,
+.ckt-detail-col { min-width: 0; }
+.ckt-detail {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.ckt-main,
+.ckt-side {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+@container (min-width: 860px) {
+  .ckt-split { grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); }
+  .ckt-list-col { position: sticky; top: 0; max-height: calc(100vh - 140px); overflow: auto; padding-right: 2px; }
+}
+@container (min-width: 1380px) {
+  .ckt-detail { grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); }
+}
+@container (min-width: 2300px) {
+  .ckt-split { grid-template-columns: minmax(380px, 460px) minmax(0, 1fr); gap: 16px; }
+  .ckt-detail { grid-template-columns: minmax(0, 1.4fr) minmax(420px, 1fr); gap: 14px; }
+}
+/* nothing to show beside the list (an empty list, a refused read): the list takes the whole width */
+.ckt-split:has(> .ckt-detail-col:empty) { grid-template-columns: minmax(0, 1fr); }
+.ckt-split:has(> .ckt-detail-col:empty) .ckt-list-col { position: static; max-height: none; }
+.ckt-split:has(> .ckt-detail-col:empty) .empty { max-width: 640px; margin: 28px auto; }
+.ckt-card {
+  min-width: 0;
+  padding: 11px 13px 13px;
+  border: 1px solid var(--ide-line, var(--th-border-hair));
+  border-radius: var(--fr-card-r, var(--dp-r-card));
+  background: var(--fr-glass-2, var(--dp-raised));
+}
+.ckt-card h4 {
+  margin: 10px 0 6px;
+  font: 600 var(--fs-0) var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.ckt-card > h4:first-child { margin-top: 0; }
+.ckt-card p { margin: 0 0 8px; font-size: var(--fs-2); line-height: 1.5; }
+.ckt-card > :last-child { margin-bottom: 0; }
+.ckt-card .sy-dl { margin: 0; }
+.ckt .ckt-title {
+  margin: 0 0 6px;
+  font: 600 var(--fs-4) var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fg-0);
+}
+.ckt-text {
+  max-width: 96ch;
+  margin: 4px 0 10px;
+  font-size: var(--fs-2);
+  line-height: 1.6;
+  color: var(--fg-1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ckt-text.small { font-size: var(--fs-1); max-height: 220px; overflow: auto; }
+.ckt-text.mono { font-family: var(--font-mono); font-size: var(--fs-1); padding: 8px 10px; border-radius: var(--dp-r-ctl); background: var(--dp-well); }
+.ckt-statement {
+  margin: 4px 0 10px;
+  font-size: var(--fs-3);
+  line-height: 1.5;
+  color: var(--fg-0);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ckt-statement.muted { color: var(--fg-2); }
+.ckt-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: var(--fs-1);
+}
+.ckt-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.ckt-tag {
+  padding: 1px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  font-size: var(--fs-0);
+  color: var(--fg-2);
+}
+
+/* lists */
+.ckt-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+.ckt-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--fs-1);
+  color: var(--fg-1);
+  cursor: pointer;
+}
+.ckt-check input { margin-top: 2px; flex: none; }
+.ckt-list { list-style: none; margin: 0; padding: 0; }
+.ckt-list > li + li { margin-top: 6px; }
+.ckt-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-card);
+  background: var(--dp-raised);
+  color: var(--fg-1);
+  font: var(--fs-2) var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.ckt-row:hover { background: var(--dp-raised-hi); border-color: var(--line-2); }
+.ckt-row.on {
+  border-color: rgb(var(--th-accent-base-rgb) / 0.55);
+  box-shadow: inset 2px 0 0 rgb(var(--th-accent-base-rgb) / 0.8);
+  background: rgb(var(--th-accent-base-rgb) / 0.07);
+}
+.ckt-row.muted b { color: var(--fg-2); }
+.ckt button:focus-visible,
+.ckt select:focus-visible,
+.ckt input:focus-visible,
+.ckt textarea:focus-visible,
+.ckt summary:focus-visible {
+  outline: 2px solid rgb(var(--id-hi-rgb, var(--th-accent-focus-rgb)) / 0.8);
+  outline-offset: 1px;
+}
+.ckt-row-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.ckt-row-head b { font-weight: 600; color: var(--fg-0); overflow-wrap: anywhere; }
+.ckt-row-meta,
+.ckt-row-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+  min-width: 0;
+}
+.ckt-mark { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-1); color: var(--fg-2); }
+
+/* people and agents */
+.ckt-actor { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; min-width: 0; }
+.ckt-actor b { font-weight: 600; color: var(--fg-0); }
+.ckt-agent { display: inline-flex; align-items: center; gap: 4px; }
+.ckt .linkish {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--th-accent-base-rgb) / 0.4);
+  text-underline-offset: 2px;
+}
+.ckt .linkish + .linkish { margin-left: 8px; }
+.ckt-icon-btn { padding-inline: 6px; }
+
+/* forms */
+.ckt-form { margin-top: 8px; }
+.ckt-form .field { margin-bottom: 10px; }
+.ckt-form-grid {
+  display: grid;
+  gap: 0 12px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.ckt-form-grid.wide { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }
+.ckt-fieldset { margin: 0 0 10px; padding: 0; border: 0; min-width: 0; }
+.ckt-fieldset > legend { margin-bottom: 6px; padding: 0; }
+.ckt-pick-list {
+  display: grid;
+  gap: 4px;
+  max-height: 220px;
+  overflow: auto;
+  padding: 6px 8px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+}
+.ckt-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.ckt-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-ctl);
+  font-size: var(--fs-2);
+  cursor: pointer;
+}
+.ckt-kind.on { border-color: rgb(var(--th-accent-base-rgb) / 0.6); background: rgb(var(--th-accent-base-rgb) / 0.08); color: var(--fg-0); }
+.ckt-about {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-left: 2px solid rgb(var(--th-accent-base-rgb) / 0.6);
+  background: rgb(var(--th-accent-base-rgb) / 0.06);
+  border-radius: var(--dp-r-ctl);
+  font-size: var(--fs-2);
+  line-height: 1.5;
+}
+
+/* search */
+.ckt-search-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 6px; }
+.ckt-search-form .input { flex: 1 1 420px; max-width: 900px; }
+.ckt-count-line { margin: 10px 0; font-size: var(--fs-2); color: var(--fg-2); }
+.ckt-results {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ckt-result-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ckt-result-head b { color: var(--fg-0); }
+.ckt-passage {
+  margin: 6px 0 8px;
+  padding: 6px 10px;
+  border-left: 2px solid var(--line-2);
+  font-size: var(--fs-2);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ckt-passage mark {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: rgb(var(--th-accent-base-rgb) / 0.22);
+  color: var(--fg-0);
+}
+.ckt-cite { font-size: var(--fs-1); color: var(--fg-2); }
+.ckt-uncertain { font-size: var(--fs-1); color: var(--fg-2); }
+.ckt-uncertain-box {
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 1px dashed rgb(var(--th-status-warn-rgb) / 0.45);
+  border-radius: var(--dp-r-ctl);
+}
+.ckt-uncertain-box h4 { margin-top: 0; }
+
+/* versions, history, sources, links */
+.ckt-versions,
+.ckt-timeline,
+.ckt-sources,
+.ckt-links,
+.ckt-plain,
+.ckt-comments,
+.ckt-attempts,
+.ckt-verifications,
+.ckt-versions-list,
+.ckt-criteria,
+.ckt-changes,
+.ckt-actions-list { margin: 0; padding: 0; list-style: none; font-size: var(--fs-2); }
+.ckt-criteria,
+.ckt-actions-list { padding-left: 18px; list-style: disc; }
+.ckt-actions-list { list-style: decimal; }
+.ckt-changes { padding-left: 16px; list-style: square; font-size: var(--fs-1); color: var(--fg-2); }
+.ckt-versions > li,
+.ckt-timeline > li,
+.ckt-comments > li,
+.ckt-versions-list > li,
+.ckt-attempts > li { padding: 7px 0; border-top: 1px solid var(--line-0); }
+.ckt-versions > li:first-child,
+.ckt-timeline > li:first-child,
+.ckt-comments > li:first-child,
+.ckt-versions-list > li:first-child,
+.ckt-attempts > li:first-child { border-top: 0; padding-top: 0; }
+.ckt-timeline > li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: var(--fs-1); }
+.ckt-sources > li,
+.ckt-links > li,
+.ckt-plain > li,
+.ckt-verifications > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 0;
+  min-width: 0;
+}
+.ckt-link-type {
+  flex: none;
+  min-width: 112px;
+  font-size: var(--fs-0);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.ckt-history summary,
+.ckt-ev-more summary,
+.ckt-versions details summary { cursor: pointer; font-size: var(--fs-1); color: var(--fg-2); }
+.ckt-comment-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--fs-1); }
+.ckt-comment-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ckt-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr));
+  align-items: start;
+}
+.ckt-instr > p { margin: 0 0 10px; font-size: var(--fs-2); }
+
+/* artifacts */
+.ckt-version { display: grid; gap: 4px; }
+.ckt-version p { margin: 0; }
+.ckt-version-head,
+.ckt-version-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--fs-1); }
+.ckt-version-note { font-size: var(--fs-2); color: var(--fg-0); }
+.ckt-version .tl-row { margin-top: 4px; }
+.ckt-transfer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--fs-1); }
+.ckt-transfer progress { width: min(320px, 100%); height: 8px; accent-color: rgb(var(--th-accent-base-rgb)); }
+.ckt-preview {
+  max-width: 100%;
+  max-height: 420px;
+  margin-top: 6px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+  object-fit: contain;
+}
+.ckt-picker {
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+}
+.ckt-picker-bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--line-1); }
+.ckt-picker-list { list-style: none; margin: 0; padding: 4px; max-height: 320px; overflow: auto; }
+.ckt-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--dp-r-ctl);
+  background: none;
+  color: var(--fg-1);
+  font: var(--fs-2) var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.ckt-picker-row:hover:not(:disabled) { background: var(--dp-raised-hi); }
+.ckt-picker-row.on { background: rgb(var(--th-accent-base-rgb) / 0.12); color: var(--fg-0); }
+.ckt-picker-row:disabled { cursor: default; color: var(--fg-3); }
+
+/* the Issues board's chips: status, type and priority in their own colours, always with their words */
+.ckt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font: 600 var(--fs-0) var(--font-ui);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: rgb(var(--c, var(--th-text-muted-rgb)));
+  background: rgb(var(--c, var(--th-text-muted-rgb)) / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(var(--c, var(--th-text-muted-rgb)) / 0.4);
+}
+.ckt-chip.struck { text-decoration: line-through; }
+.ckt-chip.soft {
+  padding: 1px 0;
+  font-weight: 500;
+  color: var(--fg-1);
+  background: none;
+  box-shadow: none;
+}
+.ckt-chip.soft i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: rgb(var(--c, var(--th-text-muted-rgb)));
+}
+
+/* issues */
+.ckt-close {
+  margin: 4px 0 10px;
+  padding: 8px 10px;
+  border-radius: var(--dp-r-ctl);
+  border: 1px solid var(--line-1);
+  background: var(--dp-well);
+}
+.ckt-close.blocked { border-color: rgb(var(--th-status-warn-rgb) / 0.4); }
+.ckt-close.ready { border-color: rgb(var(--th-status-ok-rgb) / 0.45); }
+.ckt-close p { margin: 0 0 6px; }
+.ckt-owner-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ckt-owner-line svg { color: var(--accent-text); }
+.ckt-attempts > li.current { border-left: 2px solid rgb(var(--th-accent-base-rgb) / 0.6); padding-left: 10px; }
+.ckt-attempt { font-size: var(--fs-1); color: var(--fg-2); }
+.ckt-attempt.s-reported { color: var(--warn); }
+.ckt-attempt.s-failed { color: var(--danger); }
+.ckt-fix {
+  margin: 6px 0;
+  padding: 6px 10px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--dp-r-ctl);
+}
+.ckt-verify { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line-0); }
+.ckt-verify-form { padding: 8px 10px; border: 1px solid var(--line-1); border-radius: var(--dp-r-ctl); background: var(--dp-well); }
+.ckt-verify-form h4 { margin-top: 0; }
+.ckt-diff { width: 100%; border-collapse: collapse; font-size: var(--fs-1); }
+.ckt-diff th,
+.ckt-diff td { padding: 4px 6px; border-top: 1px solid var(--line-0); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.ckt-diff thead th { border-top: 0; color: var(--fg-3); font-weight: 600; }
+
+/*
+  Evidence: each kind with its own mark, word and edge, so a reported fix, a tested revision, a packaged artifact and
+  observed installed behaviour never look alike. The edges are signal colours used as signals: a claim is dashed and
+  quiet, a check is the info signal, a build is neutral and solid, an observation is the ok signal.
+*/
+.ckt-evidence { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ckt-ev {
+  padding: 7px 10px;
+  border: 1px solid var(--line-1);
+  border-left-width: 3px;
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+  font-size: var(--fs-1);
+}
+.ckt-ev.ev-claim { border-left-style: dashed; border-left-color: var(--fg-3); }
+.ckt-ev.ev-check { border-left-color: rgb(var(--th-status-info-rgb) / 0.9); }
+.ckt-ev.ev-build { border-left-color: rgb(var(--th-status-neutral-rgb) / 0.9); border-left-style: double; border-left-width: 4px; }
+.ckt-ev.ev-observed { border-left-color: rgb(var(--th-status-ok-rgb) / 0.9); }
+.ckt-ev p { margin: 0 0 4px; font-size: var(--fs-1); }
+.ckt-ev-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.ckt-ev-kind { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--fg-0); }
+.ckt-ev-mark { font-family: var(--font-mono); color: var(--fg-2); }
+.ckt-ev-result.passed { color: var(--ok); }
+.ckt-ev-result.failed { color: var(--danger); font-weight: 600; }
+.ckt-ev-cur { color: var(--fg-2); }
+.ckt-ev-old { color: var(--warn); }
+.ckt-ev-line { color: var(--fg-1); overflow-wrap: anywhere; }
+.ckt-ev-who { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; color: var(--fg-2); }
+.ckt-ev-more .sy-dl { margin-top: 6px; }

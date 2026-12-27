@@ -1,0 +1,120 @@
+/* Shared rooms reuse the managed conversation layout. Added here (2026-10-10): each agent's identity on its replies,
+   replies gathered under the request they answer, the user's own messages set apart, a roster to show one participant
+   or jump to its latest reply, and a capped reading column so a wide or ultrawide panel stays readable. */
+.shared-room { display: flex; flex-direction: column; container-type: inline-size; container-name: room; }
+.room-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* the roster: a strip above the transcript in a narrow panel, a rail beside it in a wide one */
+.room-roster { display: flex; flex: none; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line-1); overflow-x: auto; scrollbar-width: thin; }
+.room-roster-all { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line-2); border-radius: 6px; background: none; color: var(--fg-1); font: inherit; font-size: var(--fs-1); cursor: pointer; }
+.room-roster-all.on { color: var(--fg-0); border-color: var(--line-3); background: var(--dp-raised); }
+.room-roster-item { display: flex; flex: none; align-items: stretch; min-width: 0; max-width: 300px; border: 1px solid var(--line-2); border-left: 2px solid var(--ident, var(--fg-3)); border-radius: 6px; background: rgb(var(--th-veil-rgb) / 0.02); }
+.room-roster-item:hover { border-color: var(--line-3); border-left-color: var(--ident, var(--fg-3)); }
+.room-roster-item.on { border-color: var(--ident-line, var(--line-3)); background: var(--ident-wash, rgb(var(--th-veil-rgb) / 0.05)); }
+.room-roster-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; padding: 5px 4px 5px 8px; border: 0; background: none; color: inherit; font: inherit; font-size: var(--fs-1); text-align: left; cursor: pointer; }
+.room-roster-pick:focus-visible { outline: 1px solid var(--accent-strong); outline-offset: -1px; }
+.room-roster-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; font-size: var(--fs-0); }
+.room-roster-tools { display: flex; align-items: center; padding-right: 3px; }
+.room-roster-tools .btn { padding: 2px 4px; }
+@container room (min-width: 1180px) {
+  /* the rail and the reading column stay together, centred in a very wide panel */
+  .room-body { display: grid; grid-template-columns: minmax(230px, 270px) minmax(0, 940px); justify-content: center; }
+  .room-column { max-width: none; }
+  .shared-room .room-composer { width: min(100%, 1210px); }
+  .room-roster { flex-direction: column; gap: 6px; padding: 12px 10px; border-bottom: 0; border-right: 1px solid var(--line-1); overflow: hidden auto; }
+  .room-roster-all { justify-content: flex-start; }
+  .room-roster-item { flex-direction: column; max-width: none; }
+  .room-roster-pick { padding: 7px 8px 4px; }
+  .room-roster-tools { padding: 0 4px 4px; }
+}
+
+/* the transcript: one capped column, requests with their replies gathered under them */
+.room-stream { flex: 1; min-height: 0; padding: 16px 18px 26px; }
+.room-column { display: flex; flex-direction: column; gap: 20px; max-width: 900px; margin: 0 auto; }
+.shared-room .managed-message { max-width: none; }
+.shared-room .managed-message-text { max-width: 86ch; line-height: 1.6; }
+.room-group { display: flex; flex-direction: column; gap: 10px; }
+.room-group + .room-group, .room-column > .room-notice + .room-group, .room-group + .room-notice { padding-top: 18px; border-top: 1px solid var(--line-1); }
+.shared-room .room-request { padding: 10px 13px 11px; border-radius: 8px; }
+.room-request.user { align-self: flex-end; max-width: min(84%, 700px); border: 1px solid rgb(var(--id-rgb) / 0.24); border-top-right-radius: 3px; background: rgb(var(--th-veil-rgb) / 0.04); }
+.shared-room .managed-message.assignment { margin: 0; }
+.room-request-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; margin-bottom: 7px; color: var(--fg-2); font-size: var(--fs-0); }
+.room-request-meta time, .room-reply-head time, .room-notice time { color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.room-you { display: inline-flex; align-items: center; gap: 5px; color: var(--fg-0); font-weight: 600; }
+.room-you svg { color: var(--accent-strong); }
+.room-assignment-kicker { color: var(--accent-strong); font-weight: 600; letter-spacing: 0.02em; }
+.room-arrow { color: var(--fg-3); }
+.room-to { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; }
+.room-via { font-size: var(--fs-0); }
+.room-seq { font-variant-numeric: tabular-nums; }
+.room-replies { display: flex; flex-direction: column; gap: 10px; margin-left: 12px; padding-left: 14px; border-left: 1px solid var(--line-2); }
+.room-replies-head { font-size: var(--fs-0); }
+.shared-room .room-reply { padding: 9px 12px 11px; border: 1px solid var(--line-1); border-left: 2px solid var(--ident, var(--line-3)); border-radius: 6px; background: linear-gradient(90deg, var(--ident-wash, transparent), transparent 240px), rgb(var(--th-veil-rgb) / 0.012); transition: box-shadow 0.4s var(--ease, ease); }
+.room-reply.flash { box-shadow: 0 0 0 1px var(--ident-line, var(--line-3)), 0 0 16px var(--ident-wash, transparent); }
+.room-reply-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; margin-bottom: 6px; font-size: var(--fs-1); }
+.room-tuning { display: inline-flex; padding: 2px; border: 0; border-radius: 4px; background: none; color: var(--fg-3); cursor: pointer; }
+.room-tuning:hover, .room-tuning[aria-expanded='true'] { color: var(--fg-0); background: rgb(var(--th-veil-rgb) / 0.06); }
+.room-runtime { margin: -1px 0 8px; padding: 5px 8px; border-radius: 4px; background: rgb(var(--th-shade-rgb) / calc(0.22 * var(--th-shade-k))); color: var(--fg-2); font-size: var(--fs-0); overflow-wrap: anywhere; }
+.room-runtime code { font-size: var(--fs-0); color: var(--fg-1); }
+.room-outcome { padding: 0 6px; border: 1px solid var(--warn); border-radius: 999px; color: var(--warn); font-size: var(--fs-0); }
+.room-group.orphan { gap: 6px; }
+.room-orphan-note { font-size: var(--fs-0); }
+.shared-room .room-notice { display: flex; align-items: baseline; gap: 8px; padding: 6px 10px; border: 1px dashed var(--line-2); border-radius: 6px; color: var(--fg-2); font-size: var(--fs-1); }
+.room-notice-by { color: var(--accent-text); white-space: nowrap; }
+.room-notice-text { flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; }
+.room-filter-note { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 10px; border: 1px solid var(--line-2); border-radius: 6px; font-size: var(--fs-1); }
+.room-filter-note .btn { margin-left: auto; }
+
+/* deliveries, recipients and the composer */
+.room-deliveries { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.room-delivery { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--fg-2); font-size: var(--fs-0); overflow-wrap: anywhere; }
+.room-delivery.sending, .room-delivery.queued { color: var(--accent-text); border-color: var(--accent-strong); background: var(--accent-wash); }
+.room-delivery.failed, .room-delivery.unknown, .room-delivery.held { color: var(--danger, var(--accent-text)); }
+.room-recipients { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 0 8px; font-size: var(--fs-0); }
+.room-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border: 1px solid var(--line-2); border-radius: 999px; background: transparent; color: var(--fg-2); font: inherit; cursor: pointer; }
+.room-chip.on { color: var(--fg-0); border-color: var(--ident-line, var(--accent-strong)); background: var(--ident-wash, var(--accent-wash)); }
+.room-chip:disabled { cursor: default; opacity: 0.7; }
+.room-chip:focus-visible { outline: 1px solid var(--accent-strong); outline-offset: 1px; }
+.shared-room .room-composer { align-self: center; width: min(100%, 1180px); }
+/* Tick boxes in place of @ (2026-11-13): who a message goes to, a native checkbox per agent above the message box. The row
+   wraps, and past three rows it scrolls inside the composer, so Send stays where it is: the top of a fourth row and the
+   scrollbar show there are more. The identity hue is on the mark only. */
+.room-ticks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; max-height: 94px; margin: 0 0 4px; padding: 1px 1px 3px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(var(--th-veil-rgb) / 0.24) transparent; font-size: var(--fs-1); }
+.room-ticks-to { flex: none; margin-right: 2px; color: var(--fg-3); font-size: var(--fs-0); letter-spacing: 0.05em; text-transform: uppercase; }
+.room-tick { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 24px; max-width: 100%; padding: 0 9px 0 6px; border: 1px solid var(--line-2); border-radius: 7px; color: var(--fg-2); white-space: nowrap; cursor: pointer; user-select: none; }
+.room-tick input { flex: none; width: 13px; height: 13px; margin: 0; accent-color: var(--accent); cursor: inherit; }
+.room-tick:has(input:checked) { color: var(--fg-0); }
+.room-tick:not(:has(input:checked)) :is(.agent-mark, svg) { opacity: 0.45; }
+.room-tick:has(input:focus-visible) { outline: 1px solid var(--accent-strong); outline-offset: 1px; }
+.room-tick.off { opacity: 0.55; cursor: not-allowed; }
+.room-tick.ext { margin-left: 6px; }
+.room-tick-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.room-tick-role { color: var(--fg-3); font-size: var(--fs-0); }
+.room-ticks-note { flex: none; color: var(--fg-3); font-size: var(--fs-0); }
+.room-ticks-note.none { color: var(--fg-2); }
+.room-request-banner { flex-wrap: wrap; }
+
+/* creation and the conversation list */
+.room-agents { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.room-agent-setup { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 10px 12px 12px; border: 1px solid var(--line-2); border-left: 2px solid var(--ident, var(--fg-3)); border-radius: 5px; min-width: 0; }
+.room-agent-setup legend { padding: 0 4px; color: var(--fg-0); font-weight: 600; }
+.room-mode { display: flex; flex-wrap: wrap; gap: 14px; }
+.room-participant-settings { height: auto; max-height: 50%; border-bottom: 1px solid var(--line-1); }
+.room-participant-settings h4 { display: flex; align-items: center; gap: 6px; }
+.room-list { display: flex; flex-direction: column; gap: 4px; }
+.room-list-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 5px; background: transparent; color: var(--fg-1); font: inherit; text-align: left; cursor: pointer; }
+.room-list-item > span:first-of-type { flex: 1; overflow-wrap: anywhere; }
+.room-list-item:hover { border-color: var(--accent-strong); }
+.room-list-people { display: inline-flex; flex-wrap: wrap; gap: 3px 10px; margin-left: 8px; vertical-align: middle; font-size: var(--fs-0); }
+/* Concurrency (2026-10-10): what a queued delivery waits for, and the conversation's reply order. */
+.room-delivery.queued.w-capacity, .room-delivery.queued.w-participant, .room-delivery.queued.w-sequence, .room-delivery.queued.w-release, .room-delivery.queued.w-refresh { border-style: dashed; background: none; }
+.room-delivery.queued.w-conflict { color: var(--warn); border-color: var(--warn); border-style: dashed; background: none; }
+.room-delivery.queued.w-blocked, .room-delivery.queued.w-paused { color: var(--fg-2); border-color: var(--line-2); background: none; }
+.room-ordering.sequential { color: var(--accent-text); }
+.team-action-inspect { margin-left: auto; padding: 0 8px; font-size: var(--fs-0); }
+/* Open floor (2026-11-07): the floor control, a pass ("nothing to add"), whom a reply answered and who heard it. */
+.room-floor.open { color: var(--accent-text); }
+.room-delivery.passed { color: var(--fg-3); border-style: dotted; }
+.room-replying-to { display: inline-flex; align-items: center; gap: 3px; font-size: var(--fs-0); }
+.room-heard { align-items: center; }
+.room-heard-label { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-0); letter-spacing: 0.02em; text-transform: uppercase; }

@@ -1,0 +1,57 @@
+/* Issues and Releases, package F (2026-11-19): the export bundle and result import dialogs. Black glass with medium corners,
+   the one accent for the app's own controls, and green, amber and red only as signals (AGENTS.md rule 7). */
+.ib { display: flex; flex-direction: column; gap: 12px; min-width: 0; color: var(--fg-1); font-size: var(--fs-1); }
+.ib-note { margin: 0; color: var(--fg-2); line-height: 1.5; }
+.ib-section { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--line-1); border-radius: var(--panel-radius); background: var(--bg-1); min-width: 0; }
+.ib-section > h3 { margin: 0; font-size: var(--fs-1); font-weight: 600; color: var(--fg-0); }
+.ib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; }
+.ib-list.ib-results { max-height: none; overflow: visible; }
+.ib-row { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--line-1); border-radius: 8px; background: var(--bg-0); min-width: 0; }
+.ib-row-head { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.ib-row-head label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; }
+.ib-key { font-variant-numeric: tabular-nums; color: var(--accent-text); white-space: nowrap; }
+.ib-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-0); }
+.ib-meta { color: var(--fg-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ib-evidence { list-style: none; margin: 0 0 0 26px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ib-evidence label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.ib-evidence .ib-missing { color: var(--warn); }
+.ib input[type='checkbox'], .ib input[type='radio'] { accent-color: var(--accent); }
+.ib input[type='checkbox']:focus-visible, .ib input[type='radio']:focus-visible, .ib button:focus-visible, .ib textarea:focus-visible { outline: 1px solid var(--accent-strong); outline-offset: 2px; }
+.ib textarea { width: 100%; min-height: 72px; resize: vertical; padding: 8px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg-0); color: var(--fg-0); font: inherit; }
+.ib textarea.ib-code { min-height: 120px; font-family: var(--font-mono, monospace); font-size: var(--fs-0); }
+.ib-summary { display: flex; flex-wrap: wrap; gap: 6px 16px; font-variant-numeric: tabular-nums; }
+.ib-summary b { color: var(--fg-0); font-weight: 600; }
+.ib-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ib-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--line-2); border-radius: 999px; font-size: var(--fs-0); color: var(--fg-1); background: var(--bg-1); white-space: nowrap; }
+.ib-chip.ok { border-color: var(--ok); color: var(--ok); background: var(--ok-wash); }
+.ib-chip.warn { border-color: var(--warn); color: var(--warn); background: var(--warn-wash); }
+.ib-chip.danger { border-color: var(--danger); color: var(--danger); background: var(--danger-wash); }
+.ib-lines { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; line-height: 1.45; overflow-wrap: anywhere; }
+.ib-lines.ok { color: var(--fg-1); }
+.ib-lines.warn li::marker { color: var(--warn); }
+.ib-lines.danger li::marker { color: var(--danger); }
+.ib-callout { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--bg-0); line-height: 1.5; overflow-wrap: anywhere; }
+.ib-callout.ok { border-color: var(--ok); background: var(--ok-wash); }
+.ib-callout.warn { border-color: var(--warn); background: var(--warn-wash); }
+.ib-callout.danger { border-color: var(--danger); background: var(--danger-wash); }
+.ib-decide { display: inline-flex; gap: 12px; margin-left: auto; }
+.ib-decide label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.ib-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ib-provenance { color: var(--fg-2); line-height: 1.5; }
+.ib-provenance b { color: var(--fg-0); font-weight: 600; }
+/* import issues from a file (2026-11-20): the drop area, the paste fold, the project field, an item's details */
+.ib code { font-family: var(--font-mono, monospace); font-size: var(--fs-0); color: var(--fg-1); }
+.ib-drop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 12px; border: 1px dashed var(--line-2); border-radius: 8px; background: var(--bg-0); color: var(--fg-2); min-width: 0; }
+.ib-drop.over { border-color: var(--accent); background: var(--bg-1); color: var(--fg-1); }
+.ib-drop input[type='file']:focus-visible { outline: 1px solid var(--accent-strong); outline-offset: 2px; }
+.ib-paste > summary, .ib-more > summary { cursor: pointer; color: var(--fg-2); width: fit-content; }
+.ib-paste > summary:focus-visible, .ib-more > summary:focus-visible { outline: 1px solid var(--accent-strong); outline-offset: 2px; }
+.ib-paste[open] { display: flex; flex-direction: column; gap: 8px; }
+.ib-more[open] { display: flex; flex-direction: column; gap: 4px; }
+.ib-field { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.ib-field > span { color: var(--fg-2); }
+.ib-field select { min-width: 0; max-width: 100%; padding: 4px 8px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg-0); color: var(--fg-0); font: inherit; }
+.ib-field select:focus-visible { outline: 1px solid var(--accent-strong); outline-offset: 2px; }
+@media (pointer: coarse) {
+  .ib input[type='checkbox'], .ib input[type='radio'] { width: 20px; height: 20px; }
+}

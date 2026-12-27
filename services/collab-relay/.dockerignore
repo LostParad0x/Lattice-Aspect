@@ -1,0 +1,11 @@
+node_modules
+dist
+state
+test
+coturn
+.env
+.env.*
+*.backup.json
+Caddyfile
+docker-compose.yml
+vitest.config.ts

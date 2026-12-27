@@ -1,0 +1,62 @@
+{
+  "directed": true,
+  "multigraph": false,
+  "graph": {
+    "_fixture": "SAMPLE FIXTURE — not produced by Graphify. Shaped like graphify.export.to_json output (v0.9.x) to exercise the real adapter and UI.",
+    "hyperedges": []
+  },
+  "nodes": [
+    { "id": "src_auth_session_validatetoken", "label": "validateToken()", "file_type": "code", "source_file": "src/auth/session.py", "source_location": "L41", "community": 0, "community_name": "Authentication", "_origin": "ast", "_callable": true },
+    { "id": "src_auth_session_refreshsession", "label": "refreshSession()", "file_type": "code", "source_file": "src/auth/session.py", "source_location": "L88", "community": 0, "community_name": "Authentication", "_origin": "ast", "_callable": true },
+    { "id": "src_auth_session", "label": "session.py", "file_type": "code", "source_file": "src/auth/session.py", "source_location": "L1", "community": 0, "community_name": "Authentication", "_origin": "ast" },
+    { "id": "src_auth_tokens_signtoken", "label": "signToken()", "file_type": "code", "source_file": "src/auth/tokens.py", "source_location": "L12", "community": 0, "community_name": "Authentication", "_origin": "ast", "_callable": true },
+    { "id": "src_api_routes_login", "label": "login()", "file_type": "code", "source_file": "src/api/routes.py", "source_location": "L23", "community": 1, "community_name": "HTTP API", "_origin": "ast", "_callable": true },
+    { "id": "src_api_routes_me", "label": "me()", "file_type": "code", "source_file": "src/api/routes.py", "source_location": "L57", "community": 1, "community_name": "HTTP API", "_origin": "ast", "_callable": true },
+    { "id": "src_api_middleware_requireauth", "label": "requireAuth()", "file_type": "code", "source_file": "src/api/middleware.py", "source_location": "L9", "community": 1, "community_name": "HTTP API", "_origin": "ast", "_callable": true },
+    { "id": "src_storage_users_userrepo", "label": "UserRepo", "file_type": "code", "source_file": "src/storage/users.py", "source_location": "L5", "community": 2, "community_name": "Storage", "_origin": "ast" },
+    { "id": "src_storage_users_userrepo_find_by_email", "label": "UserRepo.find_by_email()", "file_type": "code", "source_file": "src/storage/users.py", "source_location": "L31", "community": 2, "community_name": "Storage", "_origin": "ast", "_callable": true },
+    { "id": "src_storage_db_pool", "label": "Pool", "file_type": "code", "source_file": "src/storage/db.py", "source_location": "L3", "community": 2, "community_name": "Storage", "_origin": "ast" },
+    { "id": "docs_architecture_md_session_model", "label": "Session model", "file_type": "concept", "source_file": "docs/ARCHITECTURE.md", "source_location": "§2", "community": 3, "community_name": "Design docs", "_origin": "semantic" },
+    { "id": "docs_architecture_md_token_rotation", "label": "Token rotation", "file_type": "rationale", "source_file": "docs/ARCHITECTURE.md", "source_location": "§2.3", "community": 3, "community_name": "Design docs", "_origin": "semantic", "rationale": "Short-lived access tokens limit blast radius; refresh tokens rotate on use so a stolen refresh token is detectable." },
+    { "id": "docs_decisions_md_adr_004_stateless_sessions", "label": "ADR-004 Stateless sessions", "file_type": "document", "source_file": "docs/DECISIONS.md", "source_location": "L40", "community": 3, "community_name": "Design docs", "_origin": "semantic" },
+    { "id": "docs_decisions_md_adr_002_server_sessions", "label": "ADR-002 Server-side sessions (superseded)", "file_type": "document", "source_file": "docs/DECISIONS.md", "source_location": "L12", "community": 3, "community_name": "Design docs", "_origin": "semantic" },
+    { "id": "docs_security_md_threat_model", "label": "Threat model", "file_type": "document", "source_file": "docs/SECURITY.md", "source_location": "L1", "community": 4, "community_name": "Security", "_origin": "semantic" },
+    { "id": "docs_security_md_replay_attack", "label": "Replay attack", "file_type": "concept", "source_file": "docs/SECURITY.md", "source_location": "L22", "community": 4, "community_name": "Security", "_origin": "semantic" },
+    { "id": "tests_test_session_test_refresh_rotates", "label": "test_refresh_rotates()", "file_type": "code", "source_file": "tests/test_session.py", "source_location": "L14", "community": 0, "community_name": "Authentication", "_origin": "ast", "_callable": true },
+    { "id": "assets_login_flow_png", "label": "Login flow diagram", "file_type": "image", "source_file": "assets/login-flow.png", "source_location": null, "community": 3, "community_name": "Design docs", "_origin": "semantic" },
+    { "id": "src_api_routes", "label": "routes.py", "file_type": "code", "source_file": "src/api/routes.py", "source_location": "L1", "community": 1, "community_name": "HTTP API", "_origin": "ast" },
+    { "id": "src_config_settings", "label": "Settings", "file_type": "code", "source_file": "src/config.py", "source_location": "L4", "community": 2, "community_name": "Storage", "_origin": "ast" }
+  ],
+  "links": [
+    { "source": "src_api_routes_login", "target": "src_storage_users_userrepo_find_by_email", "relation": "calls", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "src/api/routes.py", "source_location": "L31" },
+    { "source": "src_api_routes_login", "target": "src_auth_tokens_signtoken", "relation": "calls", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "src/api/routes.py", "source_location": "L38" },
+    { "source": "src_api_routes_me", "target": "src_api_middleware_requireauth", "relation": "calls", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "src/api/routes.py", "source_location": "L58" },
+    { "source": "src_api_middleware_requireauth", "target": "src_auth_session_validatetoken", "relation": "calls", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "src/api/middleware.py", "source_location": "L14" },
+    { "source": "src_auth_session_validatetoken", "target": "src_auth_session_refreshsession", "relation": "calls", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "src/auth/session.py", "source_location": "L60" },
+    { "source": "src_auth_session_refreshsession", "target": "src_auth_tokens_signtoken", "relation": "calls", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "src/auth/session.py", "source_location": "L95" },
+    { "source": "src_storage_users_userrepo_find_by_email", "target": "src_storage_db_pool", "relation": "calls", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "src/storage/users.py", "source_location": "L33" },
+    { "source": "src_storage_users_userrepo", "target": "src_storage_users_userrepo_find_by_email", "relation": "contains", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "src/storage/users.py", "source_location": "L5" },
+    { "source": "src_auth_session", "target": "src_auth_session_validatetoken", "relation": "contains", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "src/auth/session.py", "source_location": "L1" },
+    { "source": "src_auth_session", "target": "src_auth_session_refreshsession", "relation": "contains", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "src/auth/session.py", "source_location": "L1" },
+    { "source": "src_api_routes", "target": "src_api_routes_login", "relation": "contains", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "src/api/routes.py", "source_location": "L1" },
+    { "source": "src_api_routes", "target": "src_api_routes_me", "relation": "contains", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "src/api/routes.py", "source_location": "L1" },
+    { "source": "src_api_routes", "target": "src_auth_session", "relation": "imports", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "src/api/routes.py", "source_location": "L3" },
+    { "source": "src_auth_session", "target": "src_config_settings", "relation": "imports", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "src/auth/session.py", "source_location": "L4" },
+    { "source": "tests_test_session_test_refresh_rotates", "target": "src_auth_session_refreshsession", "relation": "calls", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "tests/test_session.py", "source_location": "L19" },
+    { "source": "docs_architecture_md_session_model", "target": "src_auth_session_validatetoken", "relation": "references", "confidence": "INFERRED", "confidence_score": 0.85, "weight": 1.0, "source_file": "docs/ARCHITECTURE.md", "source_location": "§2" },
+    { "source": "docs_architecture_md_token_rotation", "target": "src_auth_session_refreshsession", "relation": "rationale_for", "confidence": "INFERRED", "confidence_score": 0.95, "weight": 1.0, "source_file": "docs/ARCHITECTURE.md", "source_location": "§2.3" },
+    { "source": "docs_architecture_md_token_rotation", "target": "src_auth_session_refreshsession", "relation": "references", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "docs/ARCHITECTURE.md", "source_location": "§2.3" },
+    { "source": "docs_decisions_md_adr_004_stateless_sessions", "target": "docs_architecture_md_session_model", "relation": "references", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "docs/DECISIONS.md", "source_location": "L44" },
+    { "source": "docs_decisions_md_adr_004_stateless_sessions", "target": "docs_decisions_md_adr_002_server_sessions", "relation": "supersedes", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "docs/DECISIONS.md", "source_location": "L42" },
+    { "source": "docs_security_md_replay_attack", "target": "docs_architecture_md_token_rotation", "relation": "conceptually_related_to", "confidence": "INFERRED", "confidence_score": 0.75, "weight": 1.0, "source_file": "docs/SECURITY.md", "source_location": "L24" },
+    { "source": "docs_security_md_threat_model", "target": "docs_security_md_replay_attack", "relation": "contains", "confidence": "EXTRACTED", "confidence_score": 1.0, "weight": 1.0, "source_file": "docs/SECURITY.md", "source_location": "L1" },
+    { "source": "docs_security_md_replay_attack", "target": "src_auth_session_validatetoken", "relation": "semantically_similar_to", "confidence": "AMBIGUOUS", "confidence_score": 0.25, "weight": 1.0, "source_file": "docs/SECURITY.md", "source_location": "L26" },
+    { "source": "assets_login_flow_png", "target": "src_api_routes_login", "relation": "references", "confidence": "INFERRED", "confidence_score": 0.65, "weight": 1.0, "source_file": "assets/login-flow.png", "source_location": null },
+    { "source": "src_storage_users_userrepo", "target": "src_storage_db_pool", "relation": "shares_data_with", "confidence": "INFERRED", "confidence_score": 0.85, "weight": 1.0, "source_file": "src/storage/users.py", "source_location": "L8" },
+    { "source": "src_auth_session_validatetoken", "target": "src_config_settings", "relation": "shares_data_with", "confidence": "INFERRED", "confidence_score": 0.55, "weight": 1.0, "source_file": "src/auth/session.py", "source_location": "L44" }
+  ],
+  "hyperedges": [
+    { "id": "auth_flow", "label": "Authentication flow", "nodes": ["src_api_routes_login", "src_api_middleware_requireauth", "src_auth_session_validatetoken", "src_auth_session_refreshsession", "src_auth_tokens_signtoken"], "relation": "participate_in", "confidence": "INFERRED", "confidence_score": 0.85, "source_file": "src/api/routes.py" }
+  ],
+  "built_at_commit": "fixture0000000000000000000000000000000000"
+}

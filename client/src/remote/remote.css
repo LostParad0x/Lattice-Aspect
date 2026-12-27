@@ -1,0 +1,163 @@
+/* Remote access in Settings (2026-10-22, RemoteAccess.tsx): the workspace's graphite and one amber accent. */
+.rm-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.rm-state::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg-3);
+}
+.rm-state.on {
+  color: var(--fg-1);
+}
+/* listening is a state, so a signal's green, not the accent (AGENTS.md rule 7; the Settings window, 2026-11-12) */
+.rm-state.on::before {
+  background: var(--ide-green, var(--ok));
+}
+.rm-state.err {
+  color: var(--danger);
+}
+.rm-state.err::before {
+  background: var(--danger);
+}
+.rm-serve {
+  margin: 4px 0 2px;
+}
+.rm-serve code {
+  padding: 3px 7px;
+  border: 1px solid var(--line-1);
+  border-radius: 5px;
+  background: rgb(var(--th-shade-rgb) / calc(0.26 * var(--th-shade-k)));
+  color: var(--fg-1);
+  font-size: var(--fs-1);
+  user-select: all;
+}
+.rm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0;
+}
+.rm-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-1);
+  border-radius: 8px;
+  background: rgb(var(--th-veil-rgb) / 0.02);
+  color: var(--fg-2);
+}
+.rm-item.pairing {
+  border-color: rgb(var(--id-rgb) / 0.38);
+  background: linear-gradient(90deg, rgb(var(--id-rgb) / 0.08), rgb(var(--th-veil-rgb) / 0.015) 60%);
+}
+.rm-code {
+  flex: none;
+  color: var(--accent-strong);
+  font-size: var(--fs-4);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+.rm-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.rm-main b {
+  color: var(--fg-0);
+  font-size: var(--fs-2);
+  font-weight: 600;
+}
+.rm-main em {
+  font-style: normal;
+  font-size: var(--fs-0);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rm-tag {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--id-rgb) / 0.4);
+  color: var(--accent-text);
+  font-size: var(--fs-0);
+  font-weight: 500;
+}
+.rm-actions {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+.rm-events {
+  margin-top: 10px;
+}
+.rm-events summary {
+  cursor: pointer;
+  color: var(--fg-1);
+}
+.rm-events ol {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 180px;
+  overflow-y: auto;
+  font-size: var(--fs-0);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+.rm-events li + li {
+  margin-top: 3px;
+}
+.rm-events time {
+  color: var(--fg-3);
+}
+.rm-events b {
+  color: var(--fg-1);
+  font-weight: 500;
+}
+
+/* The link from the door's workspace to the touch view on a small or touch screen (TouchLink.tsx, 2026-11-20): a pill
+   of black glass at the bottom centre, clear of the home indicator, with the accent only on its link. */
+.rm-touch-link {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px 0 16px;
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.12);
+  border-radius: 999px;
+  background: rgb(var(--th-surface-stage-rgb) / 0.94);
+  box-shadow: 0 12px 30px -12px rgb(var(--th-shade-rgb) / calc(0.9 * var(--th-shade-k)));
+  font-size: var(--fs-4);
+}
+.rm-touch-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: rgb(var(--hz-accent-hi-rgb, 212 184 255));
+  text-decoration: none;
+  font-weight: 500;
+}
+.rm-touch-link button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--fg-2, var(--th-text-muted));
+  font-size: 20px;
+  cursor: pointer;
+}

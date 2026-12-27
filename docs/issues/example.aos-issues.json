@@ -1,0 +1,39 @@
+{
+  "format": "agentic-os-issues-import",
+  "version": 1,
+  "project": { "id": "agentic-os", "name": "Agentic OS" },
+  "author": "Orion (Claude Code session)",
+  "note": "An example: three items compiled by hand from a review on 2026-11-20. The third names the second in blockedBy, so its issue is linked as blocked by the second's. Import it into a test project, not a real one.",
+  "issues": [
+    {
+      "ref": "aos-2026-11-20-001",
+      "title": "The voice drop-down closes as soon as it opens",
+      "type": "bug",
+      "priority": "high",
+      "status": "ready",
+      "labels": ["voice", "ui"],
+      "description": "In the top bar, the voice drop-down opens and closes again in the same click.",
+      "expected": "The drop-down opens and stays open until a choice is made or Escape is pressed.",
+      "actual": "It closes at once; nothing can be chosen.",
+      "repro": "1. Open the app. 2. Click the voice drop-down in the top bar.",
+      "acceptance": ["The drop-down stays open after one click", "Escape closes it"],
+      "releaseNote": "The voice drop-down in the top bar stays open again.",
+      "source": "An example source: a report in a conversation, 2026-11-19"
+    },
+    {
+      "ref": "aos-2026-11-20-002",
+      "title": "Show how many issues are in Testing on the Releases panel",
+      "type": "improvement",
+      "priority": "medium",
+      "status": "backlog",
+      "labels": ["releases"],
+      "description": "The Releases panel could name how many issues wait for verification before a build.",
+      "source": "docs/issues/notes/B2.md, \"Not done, or for later\""
+    },
+    {
+      "ref": "aos-2026-11-20-003",
+      "title": "Idea: a weekly digest of closed issues",
+      "blockedBy": ["aos-2026-11-20-002"]
+    }
+  ]
+}

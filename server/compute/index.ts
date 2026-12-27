@@ -1,0 +1,115 @@
+export {
+  COLAB_FEASIBILITY_RECORD,
+  type ColabFeasibilityRecord,
+} from './colab-feasibility.js';
+
+export {
+  buildConsumerJobDescriptor,
+  ComputeConsumerBridge,
+  CREATIVE_STUDIO_VALIDATION_SCRIPT,
+  LOCAL_AI_VALIDATION_SCRIPT,
+  type ComputeConsumerBridgeOptions,
+  type ComputeConsumerCapabilityScope,
+  type ComputeConsumerGatedRunResult,
+  type ComputeConsumerJobDescriptor,
+  type ComputeConsumerRunResult,
+  type CreativeStudioComputeHook,
+  type CreativeStudioComputePreviewRequest,
+  type CreativeStudioComputeRunRequest,
+  type CreativeStudioGatedComputeRequest,
+  type LocalAiCockpitComputeHook,
+  type LocalAiCockpitComputePreviewRequest,
+  type LocalAiCockpitComputeRunRequest,
+  type LocalAiCockpitGatedComputeRequest,
+} from './consumers.js';
+
+export {
+  createAsyncDockerExecRunner,
+  DockerComputeProvider,
+  resolveDockerBinary,
+  validateDockerContextName,
+  validateLocalDockerEndpoint,
+  validatePinnedImage,
+  type ComputeStagedBundleFile,
+  type DockerAllocationLookupResult,
+  type DockerCancelJobResult,
+  type DockerCommandOptions,
+  type DockerCommandResult,
+  type DockerCommandRunner,
+  type DockerComputeProviderOptions,
+} from './providers/docker-provider.js';
+
+export {
+  createEnvGcpAccessTokenProvider,
+  createGcpHttpsTransport,
+  createGcpLoopbackSshJobChannel,
+  deriveGcpBindingId,
+  deriveGcpInstanceName,
+  deriveGcpRequestIdUuid,
+  GCP_VALIDATION_MACHINE_TIERS,
+  GcpComputeProvider,
+  sanitizeGcpLabelValue,
+  type GcpAccessTokenProvider,
+  type GcpArtifactCollector,
+  type GcpComputeProviderOptions,
+  type GcpHttpRequest,
+  type GcpHttpResponse,
+  type GcpHttpTransport,
+  type GcpHttpsTransportOptions,
+  type GcpJobExecutor,
+  type GcpLoopbackSshJobChannelOptions,
+  type GcpMachineTierPricing,
+  type GcpPendingCreateRecord,
+  type GcpRecordedInstanceIdentity,
+  type GcpScopedChannelRequest,
+  type GcpScopedChannelResponse,
+  type GcpScopedChannelTransport,
+  type GcpScopedJobCancelResult,
+  type GcpScopedJobChannel,
+  type GcpScopedReceiverHealth,
+  type GcpWorkloadEndpointOptions,
+} from './providers/gcp-provider.js';
+
+export {
+  createGcpScopedWorkloadReceiver,
+  GCP_WORKLOAD_RECEIVER_CAPABILITY_SCOPE,
+  GCP_WORKLOAD_RECEIVER_VERSION,
+  GcpScopedWorkloadReceiver,
+  type GcpScopedWorkloadReceiverAddress,
+  type GcpScopedWorkloadReceiverArtifactSummary,
+  type GcpScopedWorkloadReceiverCancelResponse,
+  type GcpScopedWorkloadReceiverHealth,
+  type GcpScopedWorkloadReceiverOptions,
+} from './providers/gcp-workload-receiver.js';
+
+export {
+  FixtureComputeProvider,
+  type FixtureActiveJobRecord,
+  type FixtureComputeArtifactPayload,
+  type FixtureComputeFaultConfig,
+  type FixtureComputeProviderOptions,
+  type FixtureInstanceLifecycleState,
+  type FixtureInstanceRecord,
+  type FixtureRecordedJob,
+} from './providers/fixture-provider.js';
+
+export {
+  assertSafeComputeRelativePath,
+  assertZeroCredentialMountOrEnv,
+  ComputeAllocationError,
+  ComputeAllocationManager,
+  formatComputeAllocationStateLabel,
+  type ComputeAllocationErrorCode,
+  type ComputeAllocationEventRecord,
+  type ComputeAllocationManagerOptions,
+  type ComputeCredentialGuardRoots,
+  type ComputeJobExecutionResult,
+  type ComputeReconcileOptions,
+  type ComputeReconciliationReport,
+  type ComputeShutdownOptions,
+  type ComputeShutdownReport,
+  type OwnerApprovalVerifier,
+  type PulledComputeArtifact,
+} from './manager.js';
+
+export { registerComputeRoutes } from './routes.js';

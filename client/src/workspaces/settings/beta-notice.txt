@@ -1,0 +1,9 @@
+Lattice Aspect 1.0.0-beta: pre-release
+
+Copyright (C) 2026 The Lattice Aspect Authors
+
+This is an early build for testing. It is provided as it is, with no warranty of any kind. It is unsigned, so Windows
+will warn before it runs.
+
+Lattice Aspect is free software under the GNU Affero General Public License, version 3, with the additional permission
+stated in the LICENSE file. That licence covers every copy, this beta included.

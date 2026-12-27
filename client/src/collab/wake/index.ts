@@ -1,0 +1,1 @@
+export { WakeTab } from './WakeTab';

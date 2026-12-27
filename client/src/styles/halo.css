@@ -1,0 +1,230 @@
+/* ======================================================================
+   Halo theme layer (2026-10-07): the owner’s concept board, over Meridian. Loaded last.
+   Sentence-case type, navy glass panels with lit blue edges, a deep-space star field, gold for marks only.
+   View-specific passes: command.css (layout), activity.css (Live Activity), and the Halo sections at the end of
+   agents.css, projects.css and canvas.css.
+   ====================================================================== */
+:root {
+  --stars-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Ccircle cx='184.2' cy='377.8' r='0.54' fill='%23ffffff' fill-opacity='0.56'/%3E%3Ccircle cx='282.2' cy='89.0' r='0.48' fill='%23ffffff' fill-opacity='0.32'/%3E%3Ccircle cx='416.0' cy='168.1' r='0.33' fill='%23ffffff' fill-opacity='0.30'/%3E%3Ccircle cx='87.9' cy='75.5' r='0.51' fill='%23ffffff' fill-opacity='0.46'/%3E%3Ccircle cx='26.3' cy='331.2' r='0.33' fill='%23ffffff' fill-opacity='0.35'/%3E%3Ccircle cx='133.1' cy='98.3' r='0.30' fill='%23ffffff' fill-opacity='0.59'/%3E%3Ccircle cx='97.8' cy='215.1' r='0.62' fill='%23ffffff' fill-opacity='0.26'/%3E%3Ccircle cx='40.4' cy='92.6' r='0.42' fill='%23ffffff' fill-opacity='0.45'/%3E%3Ccircle cx='409.2' cy='58.0' r='0.31' fill='%23ffffff' fill-opacity='0.45'/%3E%3Ccircle cx='312.9' cy='205.8' r='0.41' fill='%23ffffff' fill-opacity='0.48'/%3E%3Ccircle cx='260.6' cy='126.9' r='0.48' fill='%23ffffff' fill-opacity='0.23'/%3E%3Ccircle cx='57.5' cy='242.1' r='0.48' fill='%23bcd4ff' fill-opacity='0.20'/%3E%3Ccircle cx='310.9' cy='210.4' r='0.37' fill='%23ffffff' fill-opacity='0.19'/%3E%3Ccircle cx='402.4' cy='272.1' r='0.38' fill='%23ffffff' fill-opacity='0.33'/%3E%3Ccircle cx='224.9' cy='274.4' r='0.35' fill='%23ffffff' fill-opacity='0.22'/%3E%3Ccircle cx='59.2' cy='117.5' r='0.76' fill='%23ffffff' fill-opacity='0.42'/%3E%3Ccircle cx='48.7' cy='250.6' r='0.34' fill='%23ffffff' fill-opacity='0.27'/%3E%3Ccircle cx='240.9' cy='145.6' r='0.35' fill='%23ffffff' fill-opacity='0.38'/%3E%3Ccircle cx='321.7' cy='397.8' r='0.43' fill='%23ffffff' fill-opacity='0.25'/%3E%3Ccircle cx='135.3' cy='32.8' r='0.39' fill='%23ffffff' fill-opacity='0.26'/%3E%3Ccircle cx='234.4' cy='415.5' r='0.39' fill='%23ffffff' fill-opacity='0.18'/%3E%3Ccircle cx='358.3' cy='242.5' r='0.54' fill='%23ffffff' fill-opacity='0.27'/%3E%3Ccircle cx='388.7' cy='219.0' r='0.55' fill='%23ffffff' fill-opacity='0.52'/%3E%3Ccircle cx='412.8' cy='145.9' r='0.35' fill='%23ffffff' fill-opacity='0.23'/%3E%3Ccircle cx='21.8' cy='347.2' r='0.32' fill='%23ffffff' fill-opacity='0.51'/%3E%3Ccircle cx='229.4' cy='262.6' r='0.35' fill='%23ffffff' fill-opacity='0.53'/%3E%3Ccircle cx='78.5' cy='80.6' r='0.34' fill='%23d9c8ff' fill-opacity='0.45'/%3E%3Ccircle cx='5.4' cy='237.6' r='0.42' fill='%23bcd4ff' fill-opacity='0.38'/%3E%3Ccircle cx='104.8' cy='270.9' r='0.30' fill='%23ffffff' fill-opacity='0.59'/%3E%3Ccircle cx='227.6' cy='242.3' r='0.53' fill='%23ffffff' fill-opacity='0.19'/%3E%3Ccircle cx='136.7' cy='351.4' r='0.35' fill='%23ffffff' fill-opacity='0.37'/%3E%3Ccircle cx='83.9' cy='147.5' r='0.32' fill='%23ffffff' fill-opacity='0.57'/%3E%3Ccircle cx='386.7' cy='97.6' r='0.43' fill='%23ffffff' fill-opacity='0.21'/%3E%3Ccircle cx='141.9' cy='163.1' r='0.34' fill='%23d9c8ff' fill-opacity='0.26'/%3E%3Ccircle cx='32.7' cy='17.7' r='0.44' fill='%23ffffff' fill-opacity='0.41'/%3E%3Ccircle cx='147.8' cy='25.7' r='0.38' fill='%23ffe6c2' fill-opacity='0.56'/%3E%3Ccircle cx='301.4' cy='233.9' r='0.59' fill='%23ffffff' fill-opacity='0.52'/%3E%3Ccircle cx='133.7' cy='216.4' r='0.47' fill='%23ffffff' fill-opacity='0.34'/%3E%3Ccircle cx='340.8' cy='341.3' r='0.40' fill='%23ffffff' fill-opacity='0.29'/%3E%3Ccircle cx='98.2' cy='400.8' r='0.45' fill='%23ffe6c2' fill-opacity='0.51'/%3E%3Ccircle cx='104.6' cy='318.2' r='0.45' fill='%23ffffff' fill-opacity='0.50'/%3E%3Ccircle cx='355.8' cy='44.7' r='0.47' fill='%23d9c8ff' fill-opacity='0.25'/%3E%3Ccircle cx='212.5' cy='143.2' r='0.30' fill='%23ffffff' fill-opacity='0.21'/%3E%3Ccircle cx='132.3' cy='384.6' r='0.33' fill='%23bcd4ff' fill-opacity='0.58'/%3E%3Ccircle cx='198.0' cy='82.6' r='0.61' fill='%23ffffff' fill-opacity='0.22'/%3E%3Ccircle cx='71.4' cy='319.5' r='0.30' fill='%23ffffff' fill-opacity='0.23'/%3E%3Ccircle cx='20.9' cy='354.2' r='0.41' fill='%23ffffff' fill-opacity='0.50'/%3E%3Ccircle cx='138.3' cy='312.1' r='0.65' fill='%23ffffff' fill-opacity='0.36'/%3E%3Ccircle cx='163.1' cy='241.2' r='0.33' fill='%23ffffff' fill-opacity='0.55'/%3E%3Ccircle cx='56.1' cy='354.5' r='0.32' fill='%23ffffff' fill-opacity='0.37'/%3E%3Ccircle cx='355.6' cy='191.3' r='0.30' fill='%23d9c8ff' fill-opacity='0.20'/%3E%3Ccircle cx='272.5' cy='418.8' r='0.62' fill='%23ffffff' fill-opacity='0.44'/%3E%3Ccircle cx='27.1' cy='45.1' r='0.38' fill='%23ffffff' fill-opacity='0.38'/%3E%3Ccircle cx='299.6' cy='155.9' r='0.34' fill='%23ffffff' fill-opacity='0.23'/%3E%3Ccircle cx='309.0' cy='80.3' r='0.33' fill='%23ffffff' fill-opacity='0.36'/%3E%3Ccircle cx='197.0' cy='173.7' r='0.37' fill='%23ffffff' fill-opacity='0.42'/%3E%3Ccircle cx='400.1' cy='323.0' r='0.68' fill='%23ffffff' fill-opacity='0.34'/%3E%3Ccircle cx='149.4' cy='188.4' r='0.45' fill='%23ffffff' fill-opacity='0.55'/%3E%3Ccircle cx='94.0' cy='405.1' r='0.53' fill='%23ffffff' fill-opacity='0.34'/%3E%3Ccircle cx='339.2' cy='368.6' r='0.49' fill='%23ffffff' fill-opacity='0.31'/%3E%3Ccircle cx='223.1' cy='248.4' r='0.54' fill='%23ffffff' fill-opacity='0.28'/%3E%3Ccircle cx='55.7' cy='117.7' r='0.43' fill='%23ffffff' fill-opacity='0.29'/%3E%3Ccircle cx='12.7' cy='283.0' r='0.33' fill='%23ffffff' fill-opacity='0.59'/%3E%3Ccircle cx='131.6' cy='403.4' r='0.37' fill='%23ffffff' fill-opacity='0.51'/%3E%3Ccircle cx='107.7' cy='13.1' r='0.31' fill='%23ffffff' fill-opacity='0.36'/%3E%3Ccircle cx='297.4' cy='309.4' r='0.34' fill='%23ffffff' fill-opacity='0.25'/%3E%3Ccircle cx='396.9' cy='145.8' r='0.50' fill='%23ffffff' fill-opacity='0.40'/%3E%3Ccircle cx='374.3' cy='8.6' r='0.57' fill='%23ffffff' fill-opacity='0.51'/%3E%3Ccircle cx='346.6' cy='166.7' r='0.67' fill='%23ffffff' fill-opacity='0.44'/%3E%3Ccircle cx='49.2' cy='203.6' r='0.42' fill='%23d9c8ff' fill-opacity='0.35'/%3E%3Ccircle cx='418.9' cy='148.0' r='0.39' fill='%23bcd4ff' fill-opacity='0.56'/%3E%3Ccircle cx='57.3' cy='362.6' r='0.35' fill='%23d9c8ff' fill-opacity='0.39'/%3E%3Ccircle cx='315.8' cy='142.7' r='0.35' fill='%23bcd4ff' fill-opacity='0.57'/%3E%3Ccircle cx='150.5' cy='286.5' r='0.30' fill='%23bcd4ff' fill-opacity='0.60'/%3E%3Ccircle cx='394.8' cy='280.8' r='0.37' fill='%23ffffff' fill-opacity='0.53'/%3E%3Ccircle cx='244.9' cy='406.7' r='0.39' fill='%23ffffff' fill-opacity='0.20'/%3E%3Ccircle cx='107.8' cy='170.5' r='0.30' fill='%23ffffff' fill-opacity='0.30'/%3E%3Ccircle cx='335.1' cy='97.7' r='0.39' fill='%23ffffff' fill-opacity='0.30'/%3E%3Ccircle cx='17.8' cy='91.9' r='0.43' fill='%23ffffff' fill-opacity='0.52'/%3E%3Ccircle cx='321.1' cy='115.3' r='0.37' fill='%23ffffff' fill-opacity='0.52'/%3E%3Ccircle cx='195.9' cy='273.8' r='0.41' fill='%23ffffff' fill-opacity='0.59'/%3E%3Ccircle cx='162.1' cy='253.8' r='0.36' fill='%23ffffff' fill-opacity='0.57'/%3E%3Ccircle cx='83.4' cy='112.8' r='0.43' fill='%23ffffff' fill-opacity='0.21'/%3E%3Ccircle cx='36.3' cy='222.9' r='0.69' fill='%23ffffff' fill-opacity='0.35'/%3E%3Ccircle cx='390.3' cy='135.3' r='0.54' fill='%23ffffff' fill-opacity='0.51'/%3E%3Ccircle cx='288.3' cy='88.5' r='0.36' fill='%23bcd4ff' fill-opacity='0.41'/%3E%3Ccircle cx='146.3' cy='370.8' r='0.40' fill='%23ffffff' fill-opacity='0.59'/%3E%3Ccircle cx='215.2' cy='87.0' r='0.48' fill='%23ffffff' fill-opacity='0.44'/%3E%3Ccircle cx='184.8' cy='247.6' r='0.34' fill='%23ffffff' fill-opacity='0.26'/%3E%3Ccircle cx='301.9' cy='148.6' r='0.32' fill='%23ffffff' fill-opacity='0.32'/%3E%3Ccircle cx='87.1' cy='188.6' r='0.68' fill='%23ffffff' fill-opacity='0.52'/%3E%3Ccircle cx='26.3' cy='407.7' r='0.36' fill='%23bcd4ff' fill-opacity='0.27'/%3E%3Ccircle cx='75.2' cy='150.2' r='0.31' fill='%23ffffff' fill-opacity='0.18'/%3E%3Ccircle cx='256.9' cy='307.0' r='0.30' fill='%23ffffff' fill-opacity='0.38'/%3E%3Ccircle cx='132.0' cy='109.3' r='0.39' fill='%23bcd4ff' fill-opacity='0.47'/%3E%3Ccircle cx='51.5' cy='303.1' r='0.47' fill='%23ffffff' fill-opacity='0.34'/%3E%3Ccircle cx='68.5' cy='53.2' r='0.30' fill='%23ffffff' fill-opacity='0.29'/%3E%3Ccircle cx='29.7' cy='210.6' r='0.31' fill='%23ffffff' fill-opacity='0.30'/%3E%3Ccircle cx='162.6' cy='67.8' r='0.30' fill='%23d9c8ff' fill-opacity='0.57'/%3E%3Ccircle cx='238.8' cy='81.3' r='0.52' fill='%23bcd4ff' fill-opacity='0.20'/%3E%3Ccircle cx='4.1' cy='386.7' r='0.41' fill='%23ffffff' fill-opacity='0.40'/%3E%3Ccircle cx='276.0' cy='386.1' r='0.52' fill='%23bcd4ff' fill-opacity='0.26'/%3E%3Ccircle cx='417.1' cy='109.0' r='0.41' fill='%23ffffff' fill-opacity='0.47'/%3E%3Ccircle cx='294.6' cy='48.1' r='0.33' fill='%23ffe6c2' fill-opacity='0.23'/%3E%3Ccircle cx='5.5' cy='116.8' r='0.42' fill='%23d9c8ff' fill-opacity='0.32'/%3E%3Ccircle cx='369.4' cy='220.6' r='0.33' fill='%23ffffff' fill-opacity='0.41'/%3E%3Ccircle cx='223.2' cy='291.3' r='0.39' fill='%23bcd4ff' fill-opacity='0.57'/%3E%3Ccircle cx='417.8' cy='391.8' r='0.47' fill='%23bcd4ff' fill-opacity='0.36'/%3E%3Ccircle cx='223.6' cy='127.7' r='0.42' fill='%23bcd4ff' fill-opacity='0.24'/%3E%3Ccircle cx='41.4' cy='379.2' r='0.48' fill='%23ffffff' fill-opacity='0.33'/%3E%3C/svg%3E");
+  --stars-bright: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900' viewBox='0 0 900 900'%3E%3Ccircle cx='475.1' cy='423.1' r='1.12' fill='%23bcd4ff' fill-opacity='0.75'/%3E%3Ccircle cx='590.9' cy='93.7' r='0.61' fill='%23ffffff' fill-opacity='0.61'/%3E%3Ccircle cx='624.1' cy='707.2' r='1.13' fill='%23ffffff' fill-opacity='0.62'/%3E%3Ccircle cx='219.3' cy='897.9' r='0.72' fill='%23ffffff' fill-opacity='0.67'/%3E%3Ccircle cx='218.5' cy='322.4' r='0.61' fill='%23bcd4ff' fill-opacity='0.67'/%3E%3Ccircle cx='1.2' cy='845.7' r='0.61' fill='%23ffffff' fill-opacity='0.88'/%3E%3Ccircle cx='361.7' cy='333.7' r='0.65' fill='%23ffffff' fill-opacity='0.52'/%3E%3Ccircle cx='307.9' cy='897.2' r='1.34' fill='%23bcd4ff' fill-opacity='0.52'/%3E%3Ccircle cx='531.2' cy='764.7' r='0.92' fill='%23ffffff' fill-opacity='0.76'/%3E%3Ccircle cx='572.1' cy='18.0' r='0.74' fill='%23ffffff' fill-opacity='0.51'/%3E%3Ccircle cx='602.9' cy='725.9' r='0.78' fill='%23ffffff' fill-opacity='0.36'/%3E%3Ccircle cx='774.7' cy='696.4' r='1.16' fill='%23ffffff' fill-opacity='0.44'/%3E%3Ccircle cx='334.0' cy='161.7' r='0.86' fill='%23d9c8ff' fill-opacity='0.35'/%3E%3Ccircle cx='411.1' cy='151.8' r='0.77' fill='%23ffffff' fill-opacity='0.87'/%3E%3Ccircle cx='228.9' cy='219.2' r='0.68' fill='%23bcd4ff' fill-opacity='0.61'/%3E%3Ccircle cx='774.7' cy='803.5' r='0.97' fill='%23ffffff' fill-opacity='0.83'/%3E%3Ccircle cx='735.8' cy='370.2' r='1.22' fill='%23ffffff' fill-opacity='0.70'/%3E%3Ccircle cx='416.4' cy='890.5' r='0.73' fill='%23ffffff' fill-opacity='0.95'/%3E%3Ccircle cx='547.6' cy='540.2' r='1.34' fill='%23ffffff' fill-opacity='0.46'/%3E%3Ccircle cx='867.7' cy='160.4' r='1.09' fill='%23d9c8ff' fill-opacity='0.84'/%3E%3Ccircle cx='405.8' cy='523.7' r='0.64' fill='%23d9c8ff' fill-opacity='0.71'/%3E%3Ccircle cx='337.7' cy='869.5' r='0.60' fill='%23bcd4ff' fill-opacity='0.75'/%3E%3Ccircle cx='130.5' cy='891.8' r='0.61' fill='%23bcd4ff' fill-opacity='0.66'/%3E%3Ccircle cx='119.6' cy='760.7' r='0.68' fill='%23ffffff' fill-opacity='0.45'/%3E%3Ccircle cx='225.7' cy='820.5' r='0.75' fill='%23d9c8ff' fill-opacity='0.60'/%3E%3Ccircle cx='68.4' cy='112.1' r='0.96' fill='%23ffffff' fill-opacity='0.55'/%3E%3Ccircle cx='731.5' cy='194.6' r='1.19' fill='%23ffffff' fill-opacity='0.55'/%3E%3Ccircle cx='235.0' cy='173.5' r='0.76' fill='%23ffffff' fill-opacity='0.60'/%3E%3Ccircle cx='124.6' cy='68.1' r='0.99' fill='%23bcd4ff' fill-opacity='0.38'/%3E%3Ccircle cx='768.4' cy='231.7' r='0.78' fill='%23ffffff' fill-opacity='0.55'/%3E%3Ccircle cx='886.8' cy='283.8' r='0.98' fill='%23ffffff' fill-opacity='0.64'/%3E%3Ccircle cx='521.1' cy='774.0' r='0.62' fill='%23ffe6c2' fill-opacity='0.37'/%3E%3Ccircle cx='694.1' cy='483.8' r='0.63' fill='%23ffffff' fill-opacity='0.91'/%3E%3Ccircle cx='419.1' cy='639.9' r='0.77' fill='%23ffffff' fill-opacity='0.47'/%3E%3Ccircle cx='595.7' cy='163.6' r='1.13' fill='%23ffffff' fill-opacity='0.66'/%3E%3Ccircle cx='782.8' cy='579.7' r='1.05' fill='%23ffffff' fill-opacity='0.44'/%3E%3Ccircle cx='584.9' cy='851.5' r='0.73' fill='%23ffffff' fill-opacity='0.93'/%3E%3Ccircle cx='8.8' cy='661.4' r='0.80' fill='%23d9c8ff' fill-opacity='0.77'/%3E%3Ccircle cx='882.9' cy='216.5' r='0.82' fill='%23bcd4ff' fill-opacity='0.71'/%3E%3Ccircle cx='449.4' cy='793.3' r='0.77' fill='%23bcd4ff' fill-opacity='0.60'/%3E%3Ccircle cx='485.0' cy='534.9' r='0.60' fill='%23ffe6c2' fill-opacity='0.93'/%3E%3Ccircle cx='550.0' cy='354.8' r='0.95' fill='%23ffffff' fill-opacity='0.80'/%3E%3Ccircle cx='42.5' cy='170.1' r='0.87' fill='%23ffffff' fill-opacity='0.86'/%3E%3Ccircle cx='231.5' cy='351.9' r='0.67' fill='%23ffffff' fill-opacity='0.67'/%3E%3Ccircle cx='178.6' cy='846.4' r='0.91' fill='%23ffffff' fill-opacity='0.53'/%3E%3Ccircle cx='827.1' cy='40.0' r='1.04' fill='%23ffffff' fill-opacity='0.46'/%3E%3C/svg%3E");
+}
+
+body {
+  /* the concept's page: near-black ocean navy, a star field, a faint blue horizon glow */
+  background:
+    var(--stars-bright) 0 0 / 900px 900px,
+    var(--stars-fine) 0 0 / 420px 420px,
+    radial-gradient(1400px 420px at 50% 112%, rgb(var(--id-rgb) / 0.22), transparent 70%),
+    radial-gradient(900px 600px at 82% -10%, rgb(var(--id-lo-rgb) / 0.16), transparent 66%),
+    var(--bg-0);
+  background-attachment: fixed;
+}
+
+/* ---------- type: sentence case, quiet tracking ---------- */
+.btn,
+.badge,
+.label,
+.section-title,
+.kv dt,
+.tab,
+.step,
+.panel-head h2,
+.block h3,
+.ag-side-toggle,
+.ag-turn-state,
+.cv-menu-title,
+.cv-pop-kind,
+.cv-list-group h3 {
+  text-transform: none;
+  letter-spacing: 0.005em;
+  font-family: var(--font-ui);
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-2);
+  border-color: var(--panel-border);
+  background: rgb(var(--th-solid-panel-rgb) / 0.7);
+  color: var(--fg-1);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.btn:hover {
+  background: rgb(var(--id-lo-rgb) / 0.5);
+  border-color: var(--line-accent);
+  color: var(--fg-0);
+  box-shadow: 0 0 14px rgb(var(--id-rgb) / calc(0.18 * var(--th-glow-k)));
+}
+/* the concept's primary button, measured: an azure edge (rgb 46,101,155) with a glow line outside it, a cobalt fill
+   that darkens downward, a light along the top inside */
+.btn.primary {
+  background: linear-gradient(180deg, rgb(var(--id-lo-rgb)) 0%, color-mix(in srgb, rgb(var(--id-lo-rgb)) 55%, var(--accent-deep)) 52%, var(--accent-deep) 100%);
+  border-color: rgb(var(--id-rgb));
+  color: var(--fg-0);
+  box-shadow:
+    0 0 0 1px rgb(var(--id-lo-rgb) / 0.85),
+    0 0 14px rgb(var(--id-rgb) / calc(0.38 * var(--th-glow-k))),
+    inset 0 1px 0 rgb(var(--id-hi-rgb) / 0.28),
+    inset 0 0 12px rgb(var(--id-rgb) / 0.18);
+}
+.btn.primary:hover {
+  background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--id-lo-rgb)), rgb(var(--id-rgb)) 15%) 0%, rgb(var(--id-lo-rgb)) 52%, color-mix(in srgb, rgb(var(--id-lo-rgb)) 55%, var(--accent-deep)) 100%);
+  border-color: var(--sel-border);
+  box-shadow:
+    0 0 0 1px rgb(var(--id-lo-rgb) / 0.9),
+    0 0 22px rgb(var(--id-rgb) / calc(0.55 * var(--th-glow-k))),
+    inset 0 1px 0 rgb(var(--id-hi-rgb) / 0.34),
+    inset 0 0 14px rgb(var(--id-rgb) / 0.24);
+}
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+.btn.ghost:hover {
+  background: var(--bg-hover);
+  border-color: var(--line-2);
+}
+.btn.sm {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.btn.icon {
+  width: 30px;
+  padding: 0;
+}
+.btn.icon.sm {
+  width: 26px;
+}
+.btn.pill {
+  height: 24px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  letter-spacing: 0;
+}
+.badge {
+  height: 19px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+/* ---------- inputs ---------- */
+.input,
+.textarea,
+.select {
+  border-radius: var(--radius-2);
+  background-color: rgb(var(--th-shade-rgb) / calc(0.9 * var(--th-shade-k)));
+  border-color: var(--panel-border);
+}
+.input:focus,
+.textarea:focus,
+.select:focus {
+  border-color: var(--sel-border);
+  box-shadow: 0 0 0 3px rgb(var(--id-rgb) / 0.16);
+}
+.label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--fg-2);
+}
+.kv dt {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--fg-3);
+}
+.section-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg-1);
+}
+
+.halo-title {
+  margin: 0;
+  font: 500 16px/1.25 var(--font-ui);
+  letter-spacing: 0.005em;
+  color: var(--fg-0);
+}
+
+/* ---------- tabs, dialogs, toasts ---------- */
+.tab {
+  font-size: 13px;
+  letter-spacing: 0.005em;
+}
+.tab::after {
+  height: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgb(var(--id-rgb) / calc(0.8 * var(--th-glow-k)));
+}
+.modal {
+  border-color: var(--panel-border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgb(var(--th-solid-overlay-rgb) / 0.97), rgb(var(--th-solid-panel-rgb) / 0.98));
+  box-shadow:
+    0 40px 110px rgb(var(--th-shade-rgb) / calc(0.7 * var(--th-shade-k))),
+    0 0 0 1px rgb(var(--id-rgb) / 0.08),
+    0 0 40px rgb(var(--id-rgb) / calc(0.1 * var(--th-glow-k))),
+    var(--panel-inset);
+}
+.modal-head h2 {
+  font: 600 17px var(--font-ui);
+  letter-spacing: 0.005em;
+}
+.toast {
+  border-radius: var(--radius-2);
+  border-color: var(--panel-border);
+  background: rgb(var(--th-solid-overlay-rgb) / 0.94);
+}
+.empty {
+  border-radius: var(--radius-3);
+}
+
+/* ---------- segmented switches (every view) ---------- */
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: rgb(var(--th-shade-rgb) / calc(0.9 * var(--th-shade-k)));
+}
+.seg button {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 6px;
+  font: 500 12.5px var(--font-ui);
+  letter-spacing: 0.005em;
+  text-transform: none;
+}
+.seg.small button {
+  height: 24px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+.seg button[aria-pressed='true'],
+.seg button[aria-selected='true'] {
+  color: var(--fg-0);
+  background: var(--sel-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--sel-border),
+    0 0 12px rgb(var(--id-rgb) / calc(0.3 * var(--th-glow-k)));
+}
+
+/* ---------- filter chips (every view) ---------- */
+.chip {
+  height: 26px;
+  border-radius: var(--radius-pill);
+  border-color: var(--panel-border);
+  background: rgb(var(--th-solid-panel-rgb) / 0.85);
+  color: var(--fg-1);
+  font: 500 12px var(--font-ui);
+}
+.chip.on {
+  border-color: var(--sel-border);
+  background: var(--sel-bg);
+  color: var(--fg-0);
+  box-shadow: 0 0 12px rgb(var(--id-rgb) / calc(0.3 * var(--th-glow-k)));
+}

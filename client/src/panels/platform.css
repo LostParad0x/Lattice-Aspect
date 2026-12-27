@@ -1,0 +1,573 @@
+/*
+  The unified platform's views (2026-10-24): usage and limits by crew member (System), Cursor, the shared tools and the
+  remote agents' readiness (Connections), and the status bar's weekly readout. Built on the panels' own classes (sy-*,
+  in-*, cap-row, badge) and the shell's tokens only: graphite, the one warm accent, green, amber and red as signals.
+  Whatever is not operational is quiet and marked, never lit.
+*/
+
+/* ------------------------------------------------------------------ usage and limits (System) */
+.pf-usage:focus:not(:focus-visible) {
+  box-shadow: none;
+}
+.pf-scope {
+  margin: -2px 0 8px;
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+.pf-warn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--accent-text);
+}
+.pf-warn svg {
+  flex: none;
+}
+.pf-crew {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+}
+.pf-member {
+  padding: 9px 0 7px;
+  border-top: 1px solid var(--line-0);
+}
+.pf-member:first-child {
+  padding-top: 2px;
+  border-top: 0;
+}
+.pf-member-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+}
+.pf-member-head b {
+  font-weight: 600;
+  color: var(--fg-0);
+}
+/* System › Runtimes: a tool's own sign-in command, to copy and run in a terminal (upgrade plan 3.2) */
+.sy-signin {
+  margin-top: 6px;
+}
+.sy-signin p {
+  margin: 4px 0;
+}
+.sy-signin code,
+.sy-runtimes .tiny code {
+  font: var(--fs-1) var(--font-mono);
+  color: var(--fg-1);
+}
+.pf-reading {
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.pf-reading.s-stale {
+  color: var(--accent-text);
+}
+.pf-reading.s-unknown {
+  color: var(--fg-3);
+}
+/* a window is a System meter without its card: the member's row is the card */
+.sy-meter.pf-window {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.pf-window .sy-meter-head {
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.pf-window .sy-meter-head b {
+  font-size: var(--fs-2);
+}
+.pf-window .sy-bar {
+  margin: 5px 0 4px;
+}
+.pf-window .sy-sub {
+  margin-top: 2px;
+}
+.pf-window.small .sy-bar {
+  height: 3px;
+}
+.pf-window.small .sy-meter-head b {
+  font-size: var(--fs-1);
+  font-weight: 500;
+  color: var(--fg-1);
+}
+.pf-window.stale .sy-bar i {
+  opacity: 0.45;
+}
+.pf-unknown {
+  margin: 5px 0 0;
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+.pf-unknown b {
+  font-weight: 600;
+  color: var(--fg-1);
+}
+.pf-more {
+  margin-top: 5px;
+  font-size: var(--fs-1);
+  color: var(--fg-3);
+}
+.pf-more > summary {
+  width: fit-content;
+  padding: 2px 0;
+  cursor: pointer;
+  color: var(--fg-3);
+}
+.pf-more > summary:hover,
+.pf-more[open] > summary {
+  color: var(--fg-1);
+}
+.pf-more .sy-dl {
+  margin: 6px 0 4px;
+  font-size: var(--fs-1);
+}
+.pf-more .sy-dl dd {
+  overflow-wrap: anywhere;
+}
+.pf-others,
+.pf-classes ol {
+  margin: 4px 0;
+  padding-left: 18px;
+  font-size: var(--fs-1);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+.pf-others b,
+.pf-classes ol b {
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ Connections: Cursor, shared tools, remote agents */
+.pf-callsign {
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+/* Cursor's summary: only the surfaces line gives way (to an ellipsis); a narrow panel drops the check time, which
+   the card's body repeats */
+.in-card.pf-provider > summary > :not(.pf-ellipsis):not(.grow) {
+  flex: none;
+  white-space: nowrap;
+}
+@container panel (max-width: 400px) {
+  .in-card.pf-provider > summary > .tiny {
+    display: none;
+  }
+}
+.pf-gateway .in-line > b {
+  flex: none;
+}
+.pf-ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sw-badge.pf-bad-badge {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+}
+.pf-block {
+  margin: 8px 0;
+}
+.pf-block > h4 {
+  margin: 0 0 4px;
+  font: 600 var(--fs-1) var(--font-ui);
+  color: var(--fg-2);
+}
+.pf-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: var(--fs-1);
+}
+.pf-list li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  color: var(--fg-1);
+}
+.pf-list li .in-dot {
+  align-self: center;
+}
+.pf-list li.off b {
+  font-weight: 500;
+  color: var(--fg-2);
+}
+.pf-tag {
+  font-size: var(--fs-0);
+  color: var(--fg-2);
+}
+.pf-list li.off .pf-tag {
+  color: var(--fg-3);
+}
+.pf-detail {
+  flex-basis: 100%;
+  margin: 0;
+  padding-left: 14px;
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--fg-3);
+  overflow-wrap: anywhere;
+}
+.pf-detail.pf-flush {
+  padding-left: 0;
+  margin-top: 5px;
+}
+.pf-id {
+  font: var(--fs-0) var(--font-mono);
+  color: var(--fg-3);
+  overflow-wrap: anywhere;
+}
+/* capability and tool states beyond the providers' own (verified, implemented-unverified, unsupported, unavailable) */
+.badge.cap[data-s='available'] {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+}
+.badge.cap[data-s='read-only'] {
+  color: var(--fg-1);
+}
+.badge.cap[data-s='needs-approval'] {
+  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--accent-text) 45%, transparent);
+}
+.badge.cap[data-s='unverified'] {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+}
+.badge.cap[data-s='disabled'],
+.badge.cap[data-s='schema-only'],
+.badge.cap[data-s='blocked'] {
+  color: var(--fg-3);
+}
+.cap-row.pf-off > span:first-child {
+  color: var(--fg-3);
+}
+.pf-runs {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.pf-run-head {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  font-size: var(--fs-1);
+  color: var(--fg-1);
+}
+.pf-runs .pf-detail {
+  padding-left: 0;
+  margin-top: 1px;
+}
+.pf-run-state {
+  flex: none;
+  font-size: var(--fs-0);
+  color: var(--fg-2);
+}
+.pf-run-state.s-running {
+  color: var(--ok);
+}
+.pf-run-state.s-failed {
+  color: var(--danger);
+}
+.pf-run-state.s-unknown,
+.pf-run-state.s-expired,
+.pf-run-state.s-cancelled {
+  color: var(--fg-3);
+}
+.pf-errors {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 3px;
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+.pf-errors b {
+  font-weight: 600;
+  color: var(--danger);
+}
+.in-card.pf-group > summary b {
+  font-weight: 600;
+}
+.pf-tools {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 4px;
+}
+.pf-tool {
+  padding: 7px 0;
+  border-top: 1px solid var(--line-0);
+}
+.pf-tool:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+.pf-tool-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 7px;
+  font-size: var(--fs-2);
+}
+.pf-tool-head b {
+  font-weight: 600;
+  color: var(--fg-0);
+}
+.pf-tool.pf-off .pf-tool-head b {
+  font-weight: 500;
+  color: var(--fg-2);
+}
+.pf-tool-desc {
+  margin: 3px 0 0;
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+.pf-tool-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 3px 0 0;
+  font-size: var(--fs-1);
+  color: var(--fg-3);
+}
+.pf-perm.low {
+  color: var(--fg-1);
+}
+.pf-perm.mid {
+  color: var(--accent-text);
+}
+.pf-perm.high {
+  color: var(--warn);
+}
+.pf-perm.top {
+  color: var(--danger);
+}
+.pf-why {
+  margin: 3px 0 0;
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+.pf-classes {
+  margin: 4px 0 8px;
+}
+.pf-req-counts {
+  margin: 5px 0 0;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.pf-req-group.r-needs-owner-approval > summary {
+  color: var(--accent-text);
+}
+.pf-reqs {
+  list-style: none;
+  margin: 6px 0 4px;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+  font-size: var(--fs-1);
+}
+.pf-reqs li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 1px 7px;
+  color: var(--fg-1);
+}
+.pf-reqs li svg {
+  align-self: center;
+  color: var(--fg-3);
+}
+.pf-reqs li.r-done svg {
+  color: var(--ok);
+}
+.pf-reqs li.r-needs-owner-approval svg {
+  color: var(--accent-text);
+}
+.pf-reqs li b {
+  font-weight: 500;
+}
+.pf-reqs li .pf-detail {
+  grid-column: 2;
+  padding-left: 0;
+}
+.pf-gateway .in-line > svg {
+  flex: none;
+  color: var(--fg-3);
+}
+
+/* touch (the iPad through the remote door): disclosure rows big enough for a finger */
+@media (pointer: coarse) {
+  .pf-more > summary {
+    padding: 8px 0;
+  }
+  .in-card.pf-provider > summary,
+  .in-card.pf-group > summary {
+    height: auto;
+    min-height: 40px;
+  }
+}
+
+/* ------------------------------------------------------------------ the status bar's weekly readout */
+.ide-st-item.pf-st-usage {
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+button.ide-st-item.pf-st-usage {
+  cursor: pointer;
+}
+button.ide-st-item.pf-st-usage:hover {
+  border-color: var(--ide-gold-line);
+  color: var(--ide-text);
+}
+.pf-st-usage svg {
+  flex: none;
+  color: var(--ide-gold);
+}
+.pf-st-usage.unread svg {
+  color: var(--ide-faint);
+}
+.pf-st-fig {
+  color: var(--ide-text-2);
+}
+.pf-st-fig.quiet {
+  color: var(--ide-faint);
+}
+.pf-st-fig.warm {
+  color: var(--ide-amber);
+}
+.pf-st-fig.hot {
+  color: var(--ide-red);
+}
+.pf-st-more {
+  color: var(--ide-faint);
+}
+/*
+  The status bar's items shrink and clip once it is full, and a clipped figure would misread, so the readout steps back
+  by width (CSS px; measured 2026-10-24 with the bar's own styles and font: the figure costs about 145 px, the rest 190
+  to 290 more; a team with a long branch needs about 945 px without it, and about 1272 px with the editor's items too).
+  Without the editor's items: everything from 1440, the figure alone from 1100 (iPad landscape), nothing below (iPad
+  portrait: the System panel carries it). With them ("crowded"): everything from 1720, the figure alone from 1420.
+*/
+@media (max-width: 1719px) {
+  .pf-st-usage.crowded .pf-st-more {
+    display: none;
+  }
+}
+@media (max-width: 1439px) {
+  .pf-st-more {
+    display: none;
+  }
+}
+@media (max-width: 1419px) {
+  .ide-st-item.pf-st-usage.crowded {
+    display: none;
+  }
+}
+@media (max-width: 1099px) {
+  .ide-st-item.pf-st-usage {
+    display: none;
+  }
+}
+
+/* Agents on this computer (2026-10-27) */
+.pf-agents {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+}
+.pf-agent-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 2px 10px;
+  border: 0;
+  margin: 6px 0;
+  padding: 0;
+}
+.pf-agent-tools legend {
+  margin-bottom: 4px;
+}
+.pf-snippet {
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre;
+  user-select: text;
+}
+
+/* Claude's status-line entry (P4, 2026-11-05): the entry, its copy button and whether the file has been written */
+.pf-statusline-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.pf-statusline-row .btn svg {
+  vertical-align: -2px;
+}
+
+/* Connections (upgrade plan 4b, 2026-11-10): what a connection may do, one line each; the scope editor's ticks */
+.sy-may { margin: 0; padding-left: 1.1em; }
+.sy-scope { border: 0; padding: 0; margin: 4px 0; display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.sy-scope legend { padding: 0; width: 100%; }
+.sy-scope-edit { margin-top: 6px; }
+.sy-look { margin-top: 6px; }
+.sy-look pre { white-space: pre-wrap; margin: 4px 0; }
+/* share a setup (addition D): every text a file carries, word for word, before Save and before an import makes anything */
+.sh-shown-list .sh-shown-row {
+  display: contents;
+}
+.sh-shown {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 14em;
+  overflow: auto;
+  font-family: var(--font-mono);
+  color: var(--fg-1);
+}
+.sh-shown-files {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+}
+.sh-shown-files summary {
+  cursor: pointer;
+}
+.sh-fields-wide {
+  display: grid;
+  gap: 6px;
+}
+.sh-fields-wide textarea {
+  width: 100%;
+  resize: vertical;
+}

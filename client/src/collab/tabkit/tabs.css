@@ -1,0 +1,485 @@
+/*
+  The shared project's tabs of package P3 (agents and runs, terminals, previews, administration), on package 3A's
+  language (shared-projects.css: cards, hairlines, small uppercase headings, state words with a dot). Every colour and size
+  is the theme's (docs/THEMES.md) or the type scale's: no literal here. A state is always said in words.
+*/
+.p3-tab {
+  height: 100%;
+}
+.p3-page {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px 16px;
+}
+.p3-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.p3-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: 600 var(--fs-4) var(--font-ui);
+  color: var(--fg-0);
+}
+.p3-head h3 svg {
+  color: var(--accent-text);
+}
+@container (min-width: 980px) {
+  .p3-cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+}
+.p3-refusal .p3-next,
+.p3-detail {
+  color: var(--fg-2);
+}
+.p3-detail {
+  display: block;
+  font-size: var(--fs-1);
+}
+.p3-standing {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+}
+.p3-state {
+  padding: 6px 0;
+}
+.p3-empty p {
+  margin: 0;
+}
+.p3-note,
+.p3-readonly {
+  margin: 6px 0 0;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.p3-readonly {
+  font-style: italic;
+}
+.p3-foot-note {
+  max-width: 60%;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+
+/* lists of cards inside a card: offers, runs, shares, usage */
+.p3-offers,
+.p3-runs,
+.p3-shares,
+.p3-usage,
+.p3-receipts,
+.p3-plain,
+.p3-actions,
+.p3-audit,
+.p3-plan-list,
+.p3-grants ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.p3-offers > li,
+.p3-shares > li,
+.p3-runs > li {
+  padding: 9px 11px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-card);
+  background: var(--dp-raised);
+}
+.p3-offers > li + li,
+.p3-shares > li + li,
+.p3-runs > li + li {
+  margin-top: 8px;
+}
+.p3-shares > li.selected,
+.p3-runs > li.s-outcome-unknown {
+  border-color: var(--line-2);
+  box-shadow: inset 2px 0 0 rgb(var(--th-accent-base-rgb) / 0.7);
+}
+.p3-runs > li.s-outcome-unknown {
+  box-shadow: inset 2px 0 0 rgb(var(--th-status-danger-rgb) / 0.7);
+}
+.p3-row-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+  font-size: var(--fs-2);
+}
+.p3-agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.p3-agent b,
+.p3-label {
+  font-weight: 600;
+  color: var(--fg-0);
+  overflow-wrap: anywhere;
+}
+.p3-brief {
+  min-width: 0;
+  max-width: 48ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-2);
+  font-size: var(--fs-1);
+}
+.p3-when {
+  font-size: var(--fs-1);
+}
+.p3-disclose {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dp-r-ctl);
+  background: transparent;
+  color: var(--fg-2);
+  cursor: pointer;
+}
+.p3-disclose:hover {
+  background: var(--dp-raised-hi);
+  color: var(--fg-0);
+}
+.p3-meaning {
+  margin: 4px 0;
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+}
+.p3-link {
+  color: var(--warn);
+}
+.p3-run-detail {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-0);
+}
+.p3-run-detail h4,
+.p3-grants h4,
+.p3-danger h4,
+.p3-access h4,
+.p3-ret-report h4 {
+  margin: 8px 0 4px;
+  font: 600 var(--fs-0) var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.p3-result,
+.p3-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.p3-result {
+  max-height: 260px;
+  overflow: auto;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+  color: var(--fg-1);
+  font: var(--fs-1) var(--font-mono);
+}
+.p3-unknown {
+  align-items: flex-start;
+  margin: 0 0 8px;
+}
+.p3-unknown p,
+.p3-unknown ul {
+  margin: 0 0 6px;
+}
+.p3-unknown ul {
+  padding-left: 18px;
+}
+
+/* label and value pairs */
+.p3-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 3px 14px;
+  margin: 8px 0 0;
+  font-size: var(--fs-2);
+}
+.p3-facts dt {
+  color: var(--fg-3);
+}
+.p3-facts dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--fg-1);
+  overflow-wrap: anywhere;
+}
+.p3-owner-actions {
+  margin-top: 8px;
+}
+.p3-receipts > li {
+  padding: 6px 0;
+  border-top: 1px solid var(--line-0);
+  font-size: var(--fs-2);
+}
+.p3-receipts > li p {
+  margin: 4px 0;
+  color: var(--fg-1);
+}
+.p3-usage > li + li {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-0);
+}
+
+/* forms */
+.p3-grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0 12px;
+}
+.p3-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0 12px;
+}
+.p3-problems {
+  margin-top: 4px;
+}
+.p3-plan {
+  margin-top: 6px;
+}
+.p3-plan-list > li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 3px 0;
+}
+.p3-offer-card .shp-form,
+.p3-work {
+  max-width: 820px;
+}
+
+/* the Computers tab (2026-12-22) */
+.cmp-form {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-0);
+}
+.cmp-form .shp-fieldset + .shp-fieldset {
+  margin-top: 4px;
+}
+.cmp-what {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  min-width: 0;
+}
+.cmp-fact {
+  display: contents;
+}
+
+/* shares */
+.p3-grants {
+  margin-top: 8px;
+}
+.p3-grants li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  border-top: 1px solid var(--line-0);
+}
+.p3-grants li:first-child {
+  border-top: 0;
+}
+.p3-grants .grow {
+  flex: 1;
+}
+.p3-view-card {
+  min-height: 0;
+}
+.p3-term {
+  display: grid;
+  gap: 6px;
+}
+.p3-term-bar,
+.p3-preview-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: var(--fs-1);
+}
+.p3-term-host {
+  height: clamp(280px, 52vh, 720px);
+  padding: 6px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+  overflow: hidden;
+}
+.p3-term-host.dim {
+  opacity: 0.55;
+}
+.p3-preview {
+  display: grid;
+  gap: 6px;
+}
+.p3-preview-words {
+  color: var(--fg-1);
+}
+.p3-preview-host {
+  position: relative;
+  height: clamp(320px, 60vh, 860px);
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+}
+.p3-desktop-only {
+  margin: 0;
+}
+
+/* administration */
+.p3-actions > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line-0);
+}
+.p3-actions > li:first-child {
+  border-top: 0;
+}
+.p3-actions > li > div {
+  flex: 1;
+  min-width: 0;
+}
+.p3-actions b {
+  font-size: var(--fs-2);
+  color: var(--fg-0);
+}
+.p3-actions p {
+  margin: 2px 0 0;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.p3-actions > li > .btn {
+  flex: none;
+}
+.p3-actions .btn.p3-danger-btn,
+html[data-shell='spatial'] .p3-actions .btn.p3-danger-btn {
+  color: var(--danger);
+}
+.p3-run-detail .tl-row,
+.p3-share .p3-owner-actions {
+  margin-top: 8px;
+}
+.p3-ret-value > .faint {
+  min-width: 6.5em;
+}
+.p3-who-form .select {
+  width: auto;
+  flex: none;
+}
+.p3-transfer {
+  margin-top: 6px;
+}
+.p3-transfer p {
+  color: var(--fg-1);
+}
+.p3-members .shp-devices > li {
+  padding-left: 14px;
+}
+.p3-caps {
+  margin: 2px 0 4px;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.p3-caps summary {
+  cursor: pointer;
+}
+.p3-caps ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.p3-plain > li {
+  padding: 4px 0;
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+}
+.p3-plain > li + li {
+  border-top: 1px solid var(--line-0);
+}
+.p3-retention {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 8px;
+}
+.p3-ret-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+}
+.p3-ret-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.p3-ret-value .input {
+  width: 88px;
+}
+.p3-audit > li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 4px 0;
+  border-top: 1px solid var(--line-0);
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+}
+.p3-audit > li:first-child {
+  border-top: 0;
+}
+.p3-seq {
+  min-width: 3.5em;
+  font: var(--fs-1) var(--font-mono);
+  color: var(--fg-3);
+}
+.p3-who-form .input {
+  max-width: 260px;
+}
+.p3-notes {
+  display: block;
+  margin: 0;
+  padding-left: 26px;
+}
+.p3-danger .p3-effects {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+}
+.p3-effects {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+}
+.p3-effects.quiet {
+  color: var(--fg-2);
+}

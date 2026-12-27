@@ -1,0 +1,951 @@
+/*
+  Stage 5 (WP-5) Approved Layout C — Hybrid Gutter Badges + Collapsible Right Rail + Responsive Inline Fallback.
+  Strictly uses Lattice Aspect theme bridge tokens (docs/THEMES.md, styles/ide-depth.css, styles/theme-tokens.css)
+  and the semantic issue palette (issues/issue-colors.css): zero literal colours, zero literal font sizes on the
+  type scale, zero --th-* definitions. Renders cleanly in both Signal (dark) and Paper (light).
+*/
+
+/* ------------------------------------------------------------------ Layout C split & responsive fallback */
+.ann-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.ann-split.rail-visible {
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+}
+
+@media (min-width: 2200px) {
+  .ann-split.rail-visible {
+    grid-template-columns: minmax(0, 1fr) 368px;
+  }
+}
+
+.ann-split-main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ------------------------------------------------------------------ Dual-column diff table & gutter badges */
+.ann-diff-table {
+  font-family: var(--font-mono);
+  font-size: var(--fs-0);
+  line-height: 1.58;
+  color: var(--th-code-foreground);
+  background: var(--th-code-background);
+  overflow-x: auto;
+}
+
+.ann-diff-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px 40px 40px 18px minmax(0, 1fr) auto;
+  align-items: stretch;
+  border-bottom: 1px solid transparent;
+  transition: background-color var(--ui-hover, 120ms) var(--ui-ease, ease);
+}
+
+.ann-diff-row:hover {
+  background: rgb(var(--th-veil-rgb) / 0.045);
+}
+
+.ann-diff-row.k-add {
+  background: rgb(var(--th-diff-added-rgb) / 0.1);
+  box-shadow: inset 2px 0 0 rgb(var(--th-diff-added-rgb) / 0.68);
+}
+
+.ann-diff-row.k-del {
+  background: rgb(var(--th-diff-removed-rgb) / 0.1);
+  box-shadow: inset 2px 0 0 rgb(var(--th-diff-removed-rgb) / 0.68);
+}
+
+.ann-diff-row.k-more {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 2px 12px;
+  color: var(--fg-3);
+  background: rgb(var(--th-veil-rgb) / 0.025);
+  border-top: 1px solid var(--line-0);
+  border-bottom: 1px solid var(--line-0);
+}
+
+.ann-diff-row.has-ann {
+  background: rgb(var(--id-rgb) / 0.1);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.ann-diff-row.has-blocking {
+  background: rgb(var(--th-status-danger-rgb) / 0.12);
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+
+.ann-diff-row.has-outdated {
+  background: rgb(var(--th-status-warn-rgb) / 0.11);
+  box-shadow: inset 3px 0 0 var(--warn);
+}
+
+.ann-diff-row.has-resolved {
+  background: rgb(var(--th-status-ok-rgb) / 0.08);
+  box-shadow: inset 3px 0 0 var(--ok);
+}
+
+.ann-diff-row.is-selected {
+  background: var(--dp-accent-wash-2);
+  box-shadow: inset 3px 0 0 rgb(var(--id-hi-rgb)), inset 0 0 0 1px rgb(var(--id-rgb) / 0.42);
+}
+
+.ann-plus-btn {
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--accent-text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-1);
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--ui-hover, 120ms) ease, background-color var(--ui-hover, 120ms) ease;
+}
+
+.ann-diff-row:hover .ann-plus-btn,
+.ann-diff-row.has-ann .ann-plus-btn,
+.ann-diff-row.has-blocking .ann-plus-btn,
+.ann-diff-row.has-outdated .ann-plus-btn,
+.ann-diff-row.has-resolved .ann-plus-btn,
+.ann-plus-btn:focus-visible {
+  opacity: 1;
+}
+
+.ann-plus-btn:hover {
+  background: var(--dp-accent-wash-2);
+  color: var(--fg-0);
+}
+
+.ann-plus-btn:focus-visible,
+.ann-gutter-badge:focus-visible,
+.ann-line-tag:focus-visible,
+.ann-provenance-btn:focus-visible,
+.ann-filter-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ann-ln {
+  padding: 0 6px;
+  text-align: right;
+  color: var(--fg-3);
+  font-size: var(--fs-0);
+  user-select: none;
+  border-right: 1px solid var(--line-0);
+  font-variant-numeric: tabular-nums;
+}
+
+.ann-diff-row.k-add .ann-ln.after,
+.ann-diff-row.k-add .ann-sign {
+  color: var(--ok);
+}
+
+.ann-diff-row.k-del .ann-ln.base,
+.ann-diff-row.k-del .ann-sign {
+  color: var(--danger);
+}
+
+.ann-sign {
+  text-align: center;
+  user-select: none;
+  color: var(--fg-3);
+}
+
+.ann-code {
+  padding: 0 8px 0 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+.ann-gutter-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: center;
+  margin: 1px 6px 1px 2px;
+  padding: 1px 7px;
+  border-radius: var(--dp-r-tag);
+  border: 1px solid rgb(var(--id-rgb) / 0.44);
+  background: var(--dp-accent-wash);
+  color: var(--accent-text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-0);
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ann-gutter-badge:hover {
+  background: var(--dp-accent-wash-2);
+  color: var(--fg-0);
+}
+
+.ann-gutter-badge.t-blocking {
+  border-color: rgb(var(--th-status-danger-rgb) / 0.5);
+  background: rgb(var(--th-status-danger-rgb) / 0.14);
+  color: var(--danger);
+}
+
+.ann-gutter-badge.t-outdated {
+  border-color: rgb(var(--th-status-warn-rgb) / 0.5);
+  background: rgb(var(--th-status-warn-rgb) / 0.14);
+  color: var(--warn);
+}
+
+.ann-gutter-badge.t-resolved {
+  border-color: rgb(var(--th-status-ok-rgb) / 0.42);
+  background: rgb(var(--th-status-ok-rgb) / 0.12);
+  color: var(--ok);
+}
+
+.ann-gutter-badge.t-routed {
+  border-color: rgb(var(--is-st-inbox) / 0.45);
+  background: rgb(var(--is-st-inbox) / 0.14);
+  color: rgb(var(--is-st-inbox));
+}
+
+/* Inline thread & composer slot (responsive fallback & collapsed-rail peek) */
+.ann-inline-slot {
+  padding: 8px 12px 10px 44px;
+  background: rgb(var(--th-veil-rgb) / 0.025);
+  border-top: 1px solid var(--line-1);
+  border-bottom: 1px solid var(--line-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ------------------------------------------------------------------ Collapsible right annotation rail */
+.ann-rail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--line-1);
+  background: rgb(var(--th-veil-rgb) / 0.02);
+  overflow: hidden;
+}
+
+.ann-rail-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line-1);
+}
+
+.ann-rail-head h4 {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: var(--fs-1);
+  font-weight: 600;
+  color: var(--fg-0);
+}
+
+.ann-rail-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ann-rail-filters {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line-0);
+  overflow-x: auto;
+}
+
+.ann-filter-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-0);
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: var(--dp-r-tag);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ann-filter-btn:hover {
+  color: var(--fg-0);
+  background: rgb(var(--th-veil-rgb) / 0.05);
+}
+
+.ann-filter-btn[aria-pressed='true'] {
+  background: var(--dp-accent-wash);
+  border-color: rgb(var(--id-rgb) / 0.42);
+  color: var(--fg-0);
+}
+
+.ann-rail-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ann-empty {
+  margin: 6px 2px;
+  font-size: var(--fs-0);
+  line-height: 1.5;
+  color: var(--fg-3);
+}
+
+/* ------------------------------------------------------------------ Shared annotation card */
+.ann-card {
+  border-radius: var(--dp-r-card);
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--accent);
+  background: var(--dp-overlay);
+  box-shadow: var(--dp-lit);
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-ui);
+  color: var(--fg-1);
+}
+
+.ann-card.t-blocking {
+  border-left-color: var(--danger);
+}
+
+.ann-card.t-outdated {
+  border-left-color: var(--warn);
+}
+
+.ann-card.t-resolved {
+  border-left-color: var(--ok);
+  opacity: 0.88;
+}
+
+.ann-card.t-routed {
+  border-left-color: rgb(var(--is-st-inbox));
+}
+
+.ann-card.is-selected {
+  border-color: rgb(var(--id-rgb) / 0.55);
+  box-shadow: var(--dp-lit), 0 0 0 1px rgb(var(--id-rgb) / 0.28);
+}
+
+.ann-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.ann-line-tag {
+  padding: 1px 6px;
+  border-radius: var(--dp-r-tag);
+  border: 1px solid var(--line-2);
+  background: var(--dp-well);
+  color: var(--fg-0);
+  font-family: var(--font-mono);
+  font-size: var(--fs-0);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ann-line-tag:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.ann-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: var(--dp-r-tag);
+  border: 1px solid var(--line-2);
+  background: var(--dp-well);
+  color: var(--fg-1);
+  font-family: var(--font-ui);
+  font-size: var(--fs-0);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ann-pill.t-ok {
+  color: var(--ok);
+  border-color: rgb(var(--th-status-ok-rgb) / 0.42);
+  background: rgb(var(--th-status-ok-rgb) / 0.12);
+}
+
+.ann-pill.t-warn {
+  color: var(--warn);
+  border-color: rgb(var(--th-status-warn-rgb) / 0.45);
+  background: rgb(var(--th-status-warn-rgb) / 0.12);
+}
+
+.ann-pill.t-danger {
+  color: var(--danger);
+  border-color: rgb(var(--th-status-danger-rgb) / 0.45);
+  background: rgb(var(--th-status-danger-rgb) / 0.12);
+}
+
+.ann-pill.t-accent {
+  color: var(--accent-text);
+  border-color: rgb(var(--id-rgb) / 0.42);
+  background: var(--dp-accent-wash);
+}
+
+.ann-pill.t-info {
+  color: var(--info);
+  border-color: rgb(var(--th-status-info-rgb) / 0.4);
+  background: rgb(var(--th-status-info-rgb) / 0.1);
+}
+
+.ann-issue-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border-radius: var(--dp-r-tag);
+  color: rgb(var(--c));
+  background: rgb(var(--c) / 0.13);
+  border: 1px solid rgb(var(--c) / 0.4);
+  font-family: var(--font-ui);
+  font-size: var(--fs-0);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ann-issue-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(var(--c));
+}
+
+.ann-body {
+  margin: 0;
+  font-size: var(--fs-1);
+  line-height: 1.48;
+  color: var(--fg-0);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ann-evidence {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: var(--dp-r-tag);
+  background: var(--dp-well);
+  border: 1px solid var(--line-0);
+  font-size: var(--fs-0);
+  color: var(--fg-2);
+  overflow-wrap: anywhere;
+}
+
+.ann-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-0);
+  color: var(--fg-3);
+}
+
+.ann-meta code {
+  font-family: var(--font-mono);
+  color: var(--fg-2);
+}
+
+.ann-provenance-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: var(--dp-r-tag);
+  border: 1px solid rgb(var(--id-rgb) / 0.4);
+  background: var(--dp-accent-wash);
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-0);
+  cursor: pointer;
+}
+
+.ann-provenance-btn:hover {
+  background: var(--dp-accent-wash-2);
+}
+
+.ann-provenance-dl {
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+  border: 1px solid rgb(var(--id-rgb) / 0.34);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 10px;
+  font-size: var(--fs-0);
+}
+
+.ann-provenance-dl dt {
+  color: var(--fg-3);
+  font-weight: 500;
+}
+
+.ann-provenance-dl dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  color: var(--fg-1);
+  overflow-wrap: anywhere;
+}
+
+.ann-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line-0);
+}
+
+/* ------------------------------------------------------------------ Composer & Re-anchor inline form */
+.ann-composer {
+  border-radius: var(--dp-r-card);
+  border: 1px solid rgb(var(--id-rgb) / 0.46);
+  background: var(--dp-overlay);
+  box-shadow: var(--dp-lit);
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-family: var(--font-ui);
+}
+
+.ann-composer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: var(--fs-1);
+  font-weight: 600;
+  color: var(--fg-0);
+}
+
+.ann-field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px;
+}
+
+.ann-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ann-field label {
+  font-size: var(--fs-0);
+  font-weight: 500;
+  color: var(--fg-2);
+}
+
+.ann-input,
+.ann-select,
+.ann-textarea {
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: var(--dp-r-tag);
+  border: 1px solid var(--line-2);
+  background: var(--dp-well);
+  color: var(--fg-0);
+  font-family: var(--font-ui);
+  font-size: var(--fs-1);
+}
+
+.ann-textarea {
+  min-height: 62px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.ann-composer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------------ Modals (File to Issues & Owner Waiver) */
+.ann-modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgb(var(--th-shade-rgb) / 0.62);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.ann-modal {
+  width: min(560px, 100%);
+  max-height: 86vh;
+  overflow-y: auto;
+  border-radius: var(--dp-r-panel);
+  border: 1px solid var(--dp-edge-top);
+  background: var(--dp-overlay);
+  backdrop-filter: blur(var(--th-blur-overlay));
+  box-shadow: var(--dp-shadow-overlay), var(--dp-lit);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--fg-1);
+}
+
+.ann-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line-1);
+}
+
+.ann-modal-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-3);
+  font-weight: 600;
+  color: var(--fg-0);
+}
+
+.ann-preview-box {
+  padding: 10px 12px;
+  border-radius: var(--dp-r-card);
+  border: 1px solid var(--line-2);
+  background: var(--dp-well);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ann-preview-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ann-preview-pre {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--dp-r-tag);
+  background: var(--th-code-background);
+  border: 1px solid var(--line-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-0);
+  line-height: 1.5;
+  color: var(--fg-2);
+  white-space: pre-wrap;
+  max-height: 170px;
+  overflow-y: auto;
+}
+
+.ann-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------------ CodeMirror 6 annotation gutter & highlights */
+.cm-ann-gutter {
+  width: 24px;
+}
+
+.cm-ann-gutter .cm-gutterElement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+}
+
+.cm-ann-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: var(--dp-r-tag);
+  border: 1px solid rgb(var(--id-rgb) / 0.5);
+  background: var(--dp-accent-wash);
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-0);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cm-ann-marker:hover {
+  background: var(--dp-accent-wash-2);
+  color: var(--fg-0);
+}
+
+.cm-ann-marker.t-blocking {
+  border-color: rgb(var(--th-status-danger-rgb) / 0.55);
+  background: rgb(var(--th-status-danger-rgb) / 0.16);
+  color: var(--danger);
+}
+
+.cm-ann-marker.t-outdated {
+  border-color: rgb(var(--th-status-warn-rgb) / 0.55);
+  background: rgb(var(--th-status-warn-rgb) / 0.16);
+  color: var(--warn);
+}
+
+.cm-ann-marker.t-resolved {
+  border-color: rgb(var(--th-status-ok-rgb) / 0.45);
+  background: rgb(var(--th-status-ok-rgb) / 0.12);
+  color: var(--ok);
+}
+
+.cm-ann-marker.t-routed {
+  border-color: rgb(var(--is-st-inbox) / 0.48);
+  background: rgb(var(--is-st-inbox) / 0.15);
+  color: rgb(var(--is-st-inbox));
+}
+
+.cm-line.cm-ann-line {
+  background: rgb(var(--id-rgb) / 0.09);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.cm-line.cm-ann-line-blocker {
+  background: rgb(var(--th-status-danger-rgb) / 0.12);
+  box-shadow: inset 2px 0 0 var(--danger);
+}
+
+.cm-line.cm-ann-line-outdated {
+  background: rgb(var(--th-status-warn-rgb) / 0.11);
+  box-shadow: inset 2px 0 0 var(--warn);
+}
+
+.cm-line.cm-ann-line-resolved {
+  background: rgb(var(--th-status-ok-rgb) / 0.07);
+  box-shadow: inset 2px 0 0 var(--ok);
+}
+
+.cm-line.cm-ann-line-selected {
+  background: var(--dp-accent-wash-2);
+  box-shadow: inset 3px 0 0 rgb(var(--id-hi-rgb));
+}
+
+/* Editor responsive inline fallback drawer (shown when rail is collapsed or panel is narrow) */
+.ed-ann-inline-drawer {
+  flex: none;
+  max-height: 44%;
+  overflow-y: auto;
+  border-top: 1px solid var(--line-2);
+  background: var(--dp-glass);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ed-ann-inline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-0);
+  color: var(--fg-2);
+}
+
+/* Author identity orb + handle (uses approved --ident hue on orb/mark only, handle in ordinary text) */
+.ann-author-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fg-0);
+  font-family: var(--font-ui);
+  font-size: var(--fs-0);
+  font-weight: 500;
+}
+
+.ann-author-orb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--accent);
+  box-shadow: 0 0 6px -1px rgb(var(--id-rgb) / 0.55);
+}
+
+.ann-author-chip.is-agent .ann-author-orb {
+  background: var(--ident, var(--accent));
+  box-shadow: 0 0 6px -1px var(--ident-line, rgb(var(--id-rgb) / 0.55));
+}
+
+.ann-author-handle {
+  color: var(--fg-0);
+  font-weight: 600;
+}
+
+/* Waiver reason & revoke box */
+.ann-waiver-box {
+  padding: 7px 9px;
+  border-radius: var(--dp-r-tag);
+  border: 1px solid rgb(var(--th-status-ok-rgb) / 0.42);
+  background: rgb(var(--th-status-ok-rgb) / 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-0);
+}
+
+.ann-waiver-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--ok);
+}
+
+.ann-waiver-reason {
+  margin: 0;
+  color: var(--fg-1);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Prominent error banner (works in panels with rail closed, rail, composer, and modals) */
+.ann-error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--dp-r-tag);
+  border: 1px solid rgb(var(--th-status-danger-rgb) / 0.48);
+  background: rgb(var(--th-status-danger-rgb) / 0.12);
+  color: var(--danger);
+  font-size: var(--fs-0);
+  line-height: 1.45;
+}
+
+.ann-identity-hint {
+  margin: 0;
+  padding: 6px 9px;
+  border-radius: var(--dp-r-tag);
+  border: 1px solid rgb(var(--th-status-warn-rgb) / 0.42);
+  background: rgb(var(--th-status-warn-rgb) / 0.1);
+  color: var(--warn);
+  font-size: var(--fs-0);
+  line-height: 1.45;
+}
+
+.ann-held-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--dp-r-tag);
+  border: 1px solid rgb(var(--th-status-warn-rgb) / 0.45);
+  background: rgb(var(--th-status-warn-rgb) / 0.11);
+  color: var(--warn);
+  font-size: var(--fs-0);
+  line-height: 1.45;
+}
+
+.ann-prov-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: var(--fs-0);
+  line-height: 1.5;
+  color: var(--fg-1);
+}
+
+.ann-prov-list code {
+  font-family: var(--font-mono);
+  color: var(--fg-0);
+}
+
+/* Separated section for Other revisions / Outdated notes */
+.ann-other-section {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line-2);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ann-other-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: var(--fs-0);
+  font-weight: 600;
+  color: var(--fg-2);
+}
+
+.ann-other-note {
+  margin: 0;
+  font-size: var(--fs-0);
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+
+/* Reduced motion & forced-colors support */
+[data-motion='off'] .ann-diff-row,
+[data-motion='off'] .ann-plus-btn {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='on']) .ann-diff-row,
+  html:not([data-motion='on']) .ann-plus-btn {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ann-gutter-badge,
+  .cm-ann-marker,
+  .ann-card,
+  .ann-modal {
+    border-color: ButtonText;
+  }
+}

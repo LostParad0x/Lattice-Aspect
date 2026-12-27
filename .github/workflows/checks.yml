@@ -1,0 +1,81 @@
+# The checks on a GitHub-hosted Windows runner: the typecheck, lint with the personal-values scan, the licence
+# allow-list and the tests (upgrade plan 6.4, 2026-11-11). It does not build: `npm run check:isolated` on a PC does that.
+#
+# MANUAL ONLY. It starts only when someone presses "Run workflow" on the Actions tab. The push and pull-request triggers
+# are written below but commented out; turning them on is the owner's decision. One run is about the time the full suite
+# takes on two workers, likely 30 to 60 minutes, plus the install.
+#
+# What it leaves out, and why:
+# - The builds (client, server, desktop): they prove nothing the typecheck does not, and cost minutes.
+# - One test, "the theme audit knows every identity hue" (client/src/rooms/__tests__/transcript.test.ts): it reads
+#   qa/theme-audit.mjs, and qa/ is gitignored, so a clean checkout does not have it. It is deselected by name below, so
+#   the run reports it as skipped. graph.test.ts skips one test by itself when graphify-out/ (also gitignored) is absent.
+# - Nothing else is deselected. Tests that drive Windows itself (job objects, a hidden window for quit-app.ps1, ConPTY,
+#   PowerShell helpers) run here too. Whether they all pass on a hosted runner is not known until it has run: the first
+#   run's failures are to be read, not hidden.
+#
+# What it changes from a plain run, and why:
+# - TEMP and TMP move to a folder under the runner's own temp folder. Hosted Windows runners spell the profile's TEMP
+#   with a Windows short name (a folder part like RUNNER~1), and the app refuses a work folder spelled with one, as on a
+#   user's PC; git also answers with the long spelling, so folders would not compare equal. The checks on a PC do the
+#   same with C:\Temp (scripts/check-fast.mjs).
+# - git keeps CRLF in the working tree (core.autocrlf true), as on the PC the code is written on.
+# - Vitest runs through node directly, so the test-name pattern reaches it with no shell in between.
+name: Checks
+
+on:
+  workflow_dispatch:
+  # Off until the owner turns them on (see above):
+  # push:
+  #   branches: [main]
+  # pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Keep CRLF line endings
+        run: git config --global core.autocrlf true
+
+      # no token left in .git/config, where install scripts and tests could read it
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # the documents ask for Node 22.13 or later; "22" is the newest 22.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: A TEMP with no short name in it
+        shell: pwsh
+        run: |
+          $t = Join-Path $env:RUNNER_TEMP 'aos'
+          New-Item -ItemType Directory -Force -Path $t | Out-Null
+          "TEMP=$t" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "TMP=$t" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint and the personal-values scan
+        run: npm run lint
+
+      - name: Licences
+        run: node scripts/licences.mjs
+
+      - name: Tests
+        timeout-minutes: 70
+        run: node node_modules/vitest/vitest.mjs run --maxWorkers=2 --testNamePattern "^(?!.*the theme audit knows every identity hue)"

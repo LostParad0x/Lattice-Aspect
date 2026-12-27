@@ -1,0 +1,32 @@
+{
+  "format": "agentic-os-issues-import",
+  "version": 1,
+  "project": { "id": "tester-reports", "name": "Tester reports" },
+  "author": "Your first name, or how you want to be credited",
+  "note": "What I found while trying Lattice Aspect. Replace the two example items with your own; keep the lines above as they are. Each item needs a ref (any short id, different for each item) and a title; everything else is optional. In each source line, put the version shown in Settings › About.",
+  "issues": [
+    {
+      "ref": "t-001",
+      "title": "One line that says what went wrong",
+      "type": "bug",
+      "priority": "medium",
+      "status": "inbox",
+      "labels": ["first-run"],
+      "description": "Where you were in the app and what you were trying to do.",
+      "expected": "What you expected to happen.",
+      "actual": "What happened instead, with any message the app showed, word for word.",
+      "repro": "1. Open the app. 2. ... 3. ...",
+      "source": "My test of Lattice Aspect <version from Settings › About>, on Windows 11, on <date>"
+    },
+    {
+      "ref": "t-002",
+      "title": "Something that was hard to understand, or a wish",
+      "type": "improvement",
+      "priority": "low",
+      "status": "inbox",
+      "labels": ["wording"],
+      "description": "What was unclear, and what would have helped.",
+      "source": "My test of Lattice Aspect <version from Settings › About>, on <date>"
+    }
+  ]
+}

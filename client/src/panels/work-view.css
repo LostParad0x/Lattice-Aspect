@@ -1,0 +1,604 @@
+/*
+  The work view and changes (2026-12-01, slice 4 of the agent-work experience; WorkChanges.tsx, changes-work.ts,
+  ConversationTabs.tsx; docs/UI-STANDARD.md, "The work view and changes").
+
+  Adapted from Beautiful UI (https://github.com/slev12397/beautiful-ui, MIT, Copyright (c) 2026 Shane Levine;
+  THIRD_PARTY_NOTICES.md): its harness's main pane with the chat docked beside it in a 400px column, its DiffTable (a card
+  with a titled bar and a hint, a header row, rows tinted danger for a removal and ok for an addition with a filled box at
+  their right while included, and a foot with the plain count at the left and "Apply N changes" at the right, whose digits
+  follow the ticks) and its CodeBlock (one line-number gutter with a hairline, removed and added lines tinted, a 3px bar at
+  their left, hatched for a removal). What changed: no rule, colour, class or icon of its own is used. Every colour is a
+  theme bridge name (docs/THEMES.md, "Colouring a stylesheet"), the corners and faces are the theme's, the type is on the
+  scale (--fs-*), and the motion stops with reduced motion as turn.css does.
+
+  The work view is a column of the conversation panel's own grid (side-panel.css: three tracks, the work, the thread, the
+  side panel), never a dock panel: open, the work takes the first track and the thread eases to --wv-chat in the second
+  (changes-work.ts WORK_CHAT; a test compares them); the side panel's track is 0 while it shows.
+*/
+
+.fr-convo.sp-wide {
+  --wv-chat: 400px;
+}
+.fr-convo.sp-wide.wv-open {
+  grid-template-columns: calc(100% - var(--wv-chat)) var(--wv-chat) 0px;
+}
+.fr-convo.sp-wide > .wv-pane {
+  grid-row: 2;
+  grid-column: 1;
+}
+
+/* the tab bar's quiet offer when the changes arrived while the person typed (as the side panel's) */
+.fr-work-offer {
+  align-self: center;
+  height: 24px;
+  margin-left: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--dp-accent-wash, rgb(var(--id-rgb) / 0.12));
+  box-shadow: inset 0 0 0 1px rgb(var(--id-rgb) / 0.3);
+  color: var(--accent-text, var(--fg-0));
+  font: 500 var(--fs-1) var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  animation: wv-fade 200ms ease-out both;
+  transition: background-color 120ms ease;
+}
+.fr-work-offer:hover {
+  background: rgb(var(--id-rgb) / 0.2);
+}
+.fr-work-offer:focus-visible {
+  box-shadow: var(--sw-focus);
+}
+
+/* ------------------------------------------------------------------ the main pane */
+.wv-pane {
+  --wv-glide: cubic-bezier(0.16, 1, 0.3, 1);
+  --wv-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  margin: 8px 0 8px 8px;
+  overflow: hidden;
+  border-radius: var(--dp-r-card);
+  background: rgb(var(--th-veil-rgb) / 0.025);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+  animation: wv-enter 280ms var(--wv-glide) both;
+}
+.wv-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--line-1);
+}
+.wv-title {
+  flex: none;
+  color: var(--fg-0);
+  font: 600 var(--fs-2) var(--font-ui);
+}
+.wv-sub {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-2);
+  font: 400 var(--fs-1) var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wv-task {
+  min-width: 0;
+  max-width: 50%;
+  height: 26px;
+  font-size: var(--fs-1);
+}
+.wv-head-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.wv-head-keys .sw-icon-btn.wv-key {
+  width: 24px;
+  height: 24px;
+  color: var(--fg-3);
+}
+.wv-head-keys .sw-icon-btn.wv-key:hover {
+  color: var(--fg-0);
+}
+.wv-body {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ------------------------------------------------------------------ the changes as rows (their DiffTable) */
+.wv-card {
+  overflow: hidden;
+  border-radius: var(--dp-r-card);
+  background: var(--dp-raised);
+  box-shadow: inset 0 0 0 1px var(--line-1), inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.05);
+}
+.wv-card-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line-1);
+}
+.wv-card-title {
+  color: var(--fg-0);
+  font: 500 var(--fs-2) var(--font-ui);
+}
+.wv-hint {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-3);
+  font: 400 var(--fs-0) var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wv-cols,
+.wv-row-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 88px;
+  align-items: center;
+  gap: 10px;
+}
+.wv-cols {
+  grid-template-columns: minmax(0, 1fr) 96px 88px 28px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line-1);
+  color: var(--fg-3);
+  font: 500 var(--fs-0) var(--font-ui);
+}
+.wv-col-tick {
+  justify-self: end;
+}
+.wv-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wv-row {
+  border-bottom: 1px solid var(--line-1);
+  transition: background-color 150ms ease;
+  animation: wv-rise 400ms var(--wv-ease, ease) calc(var(--wv-i, 0) * 60ms) both;
+}
+.wv-row:last-child {
+  border-bottom: 0;
+}
+/* a removal tinted in the danger signal and an addition in ok while it is in (ticked, or already applied); others plain */
+.wv-row.k-removed.is-on {
+  background: rgb(var(--th-status-danger-rgb) / 0.1);
+}
+.wv-row.k-added.is-on {
+  background: rgb(var(--th-status-ok-rgb) / 0.1);
+}
+.wv-row-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 10px;
+  padding-right: 14px;
+}
+.wv-row-head {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 0 6px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: filter 150ms ease;
+}
+.wv-row-head:hover {
+  filter: brightness(1.08);
+}
+.wv-row-head:focus-visible {
+  outline: 2px solid rgb(var(--id-rgb) / 0.6);
+  outline-offset: -2px;
+}
+.wv-file {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.wv-name {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--fg-0);
+  font: 500 var(--fs-2) var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+.wv-dir {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-3);
+  font: 400 var(--fs-1) var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wv-row.k-removed.is-on .wv-name {
+  color: var(--danger);
+}
+.wv-row.k-added.is-on .wv-name {
+  color: var(--ok);
+}
+.wv-row:not(.is-on) .wv-name {
+  color: var(--fg-3);
+}
+/* the kind as their category chip: a dot and its word in a quiet pill */
+.wv-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--dp-well);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+  color: var(--fg-2);
+  font: 500 var(--fs-0) var(--font-ui);
+  white-space: nowrap;
+  transition: opacity 200ms ease;
+}
+.wv-row:not(.is-on) .wv-kind {
+  opacity: 0.55;
+}
+.wv-kind-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--fg-3);
+}
+.wv-kind.k-added .wv-kind-dot {
+  background: var(--ok);
+}
+.wv-kind.k-removed .wv-kind-dot {
+  background: var(--danger);
+}
+.wv-kind.k-renamed .wv-kind-dot,
+.wv-kind.k-changed .wv-kind-dot {
+  background: rgb(var(--id-rgb) / 0.8);
+}
+.wv-lines {
+  display: inline-flex;
+  gap: 6px;
+  color: var(--fg-3);
+  font: 400 var(--fs-1) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wv-add {
+  color: var(--ok);
+}
+.wv-del {
+  color: var(--danger);
+}
+/* the tick: their included mark, a small box that fills in the row's tone */
+.wv-tick {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dp-r-ctl);
+  background: transparent;
+  cursor: pointer;
+}
+.wv-tick:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.wv-tick:focus-visible {
+  outline: 2px solid rgb(var(--id-rgb) / 0.6);
+  outline-offset: -2px;
+}
+.wv-box {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--dp-r-tag);
+  background: var(--dp-well);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--fg-3);
+  transform: scale(0.92);
+  transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+.wv-box.t-on,
+.wv-box.t-mixed {
+  background: rgb(var(--id-rgb) / 0.9);
+  box-shadow: none;
+  color: var(--dp-accent-ink);
+  transform: scale(1);
+}
+.wv-row.k-removed .wv-row-line > .wv-tick .wv-box:is(.t-on, .t-mixed) {
+  background: var(--danger);
+  color: var(--ide-panel, var(--bg-1));
+}
+.wv-row.k-added .wv-row-line > .wv-tick .wv-box:is(.t-on, .t-mixed) {
+  background: var(--ok);
+  color: var(--ide-panel, var(--bg-1));
+}
+.wv-tick-slot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--fg-3);
+}
+.sw-icon-btn.wv-tick-slot.wv-open-file:hover {
+  color: var(--fg-0);
+}
+/* a row opens to its diff by its grid row's height, as a turn's fold does */
+.wv-row-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 300ms var(--wv-ease, ease), opacity 300ms var(--wv-ease, ease);
+}
+.wv-row.is-open > .wv-row-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.wv-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ the diff (their CodeBlock) */
+.wv-diff {
+  display: grid;
+  gap: 8px;
+  padding: 2px 14px 12px;
+}
+.wv-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--fg-2);
+  font: 400 var(--fs-1) / 1.5 var(--font-ui);
+}
+.wv-note.err {
+  color: var(--danger);
+}
+.wv-empty {
+  padding: 14px;
+}
+.wv-hunk {
+  overflow: hidden;
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+  transition: opacity 150ms ease;
+}
+.wv-hunk.is-off {
+  opacity: 0.55;
+}
+.wv-hunk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 4px 0 10px;
+  border-bottom: 1px solid var(--line-1);
+  color: var(--fg-3);
+  font: 400 var(--fs-0) var(--font-mono);
+}
+.wv-hunk-tick {
+  width: 24px;
+  height: 24px;
+}
+/* long diffs scroll in their block, with "N more lines" at the foot */
+.wv-code {
+  position: relative;
+  max-height: 360px;
+  padding: 6px 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--fg-1);
+  font: 400 var(--fs-1) / 1.65 var(--font-mono);
+}
+.wv-diff > .wv-code {
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+}
+/* the gutter's hairline */
+.wv-code::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 36px;
+  width: 1px;
+  background: var(--line-1);
+  pointer-events: none;
+}
+.wv-ln {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px 16px minmax(0, 1fr);
+  align-items: start;
+}
+.wv-ln.t-add {
+  background: rgb(var(--th-status-ok-rgb) / 0.1);
+}
+.wv-ln.t-del {
+  background: rgb(var(--th-status-danger-rgb) / 0.1);
+}
+.wv-ln.t-add::before,
+.wv-ln.t-del::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--ok);
+}
+.wv-ln.t-del::before {
+  background: repeating-linear-gradient(45deg, var(--danger) 0, var(--danger) 1.5px, transparent 1.5px, transparent 3px);
+}
+.wv-gut {
+  padding-right: 6px;
+  color: var(--fg-3);
+  font-size: var(--fs-0);
+  text-align: right;
+  user-select: none;
+}
+.wv-ln.t-add .wv-gut,
+.wv-ln.t-add .wv-ln-sign {
+  color: var(--ok);
+}
+.wv-ln.t-del .wv-gut,
+.wv-ln.t-del .wv-ln-sign {
+  color: var(--danger);
+}
+.wv-ln-sign {
+  padding-left: 4px;
+  color: var(--fg-3);
+  user-select: none;
+}
+.wv-ln-text {
+  padding-right: 12px;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wv-ln.t-more .wv-ln-text {
+  grid-column: 2 / -1;
+  color: var(--fg-3);
+  font-family: var(--font-ui);
+}
+.wv-open {
+  justify-self: start;
+}
+
+/* ------------------------------------------------------------------ the foot (their Apply foot) */
+.wv-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 8px 12px 8px 16px;
+  border-top: 1px solid var(--line-1);
+  animation: wv-rise 180ms var(--wv-ease, ease) both;
+}
+.wv-foot-count {
+  flex: none;
+  color: var(--fg-3);
+  font: 400 var(--fs-1) var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.wv-foot-line {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--fg-2);
+  font: 400 var(--fs-1) / 1.45 var(--font-ui);
+}
+.wv-foot-line.err {
+  color: var(--danger);
+}
+.wv-foot-count + .wv-foot-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.btn.primary.wv-apply {
+  flex: none;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+/* the count's digit rolls when it changes */
+.wv-roll-box {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.wv-roll {
+  display: inline-block;
+  animation: wv-roll-up 220ms var(--wv-ease, ease) both;
+}
+.wv-roll[data-dir='down'] {
+  animation-name: wv-roll-down;
+}
+
+/* ------------------------------------------------------------------ motion */
+@keyframes wv-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+@keyframes wv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes wv-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wv-roll-up {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+}
+@keyframes wv-roll-down {
+  from {
+    opacity: 0;
+    transform: translateY(-60%);
+  }
+}
+/* reduced motion (the system's, unless Settings turns motion on; or Settings' own off): no slide, no arrival, no roll; the
+   pane and the thread take their widths at once and a row opens at once */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='on']) :is(.wv-pane, .wv-row, .wv-foot, .wv-roll, .fr-work-offer) {
+    animation: none;
+  }
+  :root:not([data-motion='on']) :is(.wv-row, .wv-row-head, .wv-name, .wv-kind, .wv-box, .wv-row-body, .wv-hunk, .fr-work-offer) {
+    transition: none;
+  }
+}
+:root[data-motion='off'] :is(.wv-pane, .wv-row, .wv-foot, .wv-roll, .fr-work-offer) {
+  animation: none;
+}
+:root[data-motion='off'] :is(.wv-row, .wv-row-head, .wv-name, .wv-kind, .wv-box, .wv-row-body, .wv-hunk, .fr-work-offer) {
+  transition: none;
+}
+@media (forced-colors: active) {
+  .wv-box.t-on,
+  .wv-box.t-mixed {
+    background: Highlight;
+    color: HighlightText;
+  }
+}

@@ -1,0 +1,188 @@
+.managed-conversation { min-width: 0; overflow: hidden; }
+.managed-header { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; padding: 9px 12px; border-bottom: 1px solid var(--line-1); font-size: var(--fs-1); }
+.managed-status { color: var(--accent-text); font-weight: 600; }
+.managed-scope { padding: 5px 12px; color: var(--fg-2); font-size: var(--fs-0); overflow-wrap: anywhere; border-bottom: 1px solid var(--line-1); }
+.managed-transcript, .managed-scroll { flex: 1; min-height: 0; overflow: auto; padding: 12px; overscroll-behavior: contain; }
+.managed-message { padding: 12px 2px 18px; max-width: 100%; }
+.managed-message.user { border-top: 1px solid var(--line-1); }
+.managed-message-meta { display: flex; gap: 12px; color: var(--accent-text); font-size: var(--fs-0); margin-bottom: 7px; }
+.managed-message-meta time { color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.managed-message-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-2); line-height: 1.65; }
+/* An agent's reply as formatting (2026-11-23, components/ReplyMarkdown.tsx): the notes' .md look, with modest headings,
+   code that keeps its lines and scrolls, wide tables that scroll in place, and a copy control on each code block */
+.reply-md { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.reply-md > :first-child, .reply-md > :first-child > :first-child { margin-top: 0; }
+.reply-md .reply-h { margin: 12px 0 4px; color: var(--fg-0); font-size: var(--fs-2); line-height: 1.35; font-weight: 600; }
+.reply-md .reply-h1 { font-size: var(--fs-3); }
+.reply-md table { display: block; max-width: 100%; overflow-x: auto; }
+.reply-md li > p { margin: 2px 0; }
+.reply-md a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.reply-md .md-link-inert { border-bottom: 1px dotted var(--line-3); cursor: help; }
+.reply-code { position: relative; }
+.reply-code pre { margin: 6px 0; white-space: pre; overflow-wrap: normal; }
+.reply-code-copy { position: absolute; top: 5px; right: 5px; display: inline-flex; padding: 3px; border: 1px solid var(--line-1); border-radius: var(--radius-0); background: var(--bg-1); color: var(--fg-2); cursor: pointer; opacity: 0; transition: opacity 0.12s; }
+.reply-code:hover .reply-code-copy, .reply-code-copy:focus-visible { opacity: 1; }
+.reply-code-copy:hover { color: var(--fg-0); }
+.reply-plain { white-space: pre-wrap; }
+.reply-rest { margin-top: 8px; }
+.reply-copy { display: inline-flex; padding: 2px; border: 0; border-radius: 4px; background: none; color: var(--fg-3); cursor: pointer; }
+.reply-copy:hover { color: var(--fg-0); background: rgb(var(--th-veil-rgb) / 0.06); }
+/* A picture or a video one of the app's own tools made for this agent (media_result, 2026-11-23): drawn as Creative Studio
+   draws a result, from its own file route; the path under it opens nothing by itself. */
+.managed-media { display: flex; flex-wrap: wrap; gap: 10px; margin: 2px 0 8px; }
+.managed-media img, .managed-media video { display: block; max-width: min(100%, 520px); max-height: 420px; border-radius: var(--radius-2); border: 1px solid var(--line-1); background: var(--bg-1); }
+.managed-media-missing { color: var(--fg-2); font-size: var(--fs-1); }
+.managed-media-caption { color: var(--fg-2); font-size: var(--fs-1); line-height: 1.55; overflow-wrap: anywhere; }
+.managed-media-caption code { font-size: var(--fs-0); color: var(--fg-3); }
+/* What became of a message's pictures (2026-11-23, shared/picture-note.ts): a quiet line under the message, its eye in the
+   accent when the model saw them. */
+.managed-picture-note { display: flex; align-items: flex-start; gap: 8px; margin: -12px 2px 14px; font-size: var(--fs-0); line-height: 1.5; color: var(--fg-3); overflow-wrap: anywhere; }
+.managed-picture-note > svg { flex: none; margin-top: 2px; }
+.managed-picture-note.seen { color: var(--fg-2); }
+.managed-picture-note.seen > svg { color: var(--accent-text); }
+.managed-waiting, .managed-queued { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line-2); background: var(--accent-wash); font-size: var(--fs-1); }
+.managed-waiting > span, .managed-queued > span { flex: 1; overflow-wrap: anywhere; }
+/* Sends from before the newest turn: history you can open, so no wash and no signal colour (send-records.ts). */
+.managed-earlier { padding: 5px 12px; border-bottom: 1px solid var(--line-2); color: var(--fg-2); font-size: var(--fs-0); }
+.managed-earlier > summary { cursor: pointer; overflow-wrap: anywhere; }
+.managed-earlier[open] { max-height: 35%; overflow: auto; }
+.managed-earlier-send { padding: 5px 0 0 12px; overflow-wrap: anywhere; }
+.managed-earlier-send > summary { cursor: pointer; }
+.managed-earlier-send time { color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.managed-earlier-send pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 160px; overflow: auto; margin: 5px 0; padding: 8px; background: var(--bg-1); line-height: 1.6; }
+.managed-earlier-send p { margin: 5px 0; }
+.managed-form { overflow: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; height: 100%; font-size: var(--fs-1); }
+.managed-form h3, .managed-form h4 { margin: 0; color: var(--fg-0); }
+.managed-form h4:where(:not(.account-route h4, .account-route-native h4)) { margin-top: 9px; padding-top: 10px; border-top: 1px solid var(--line-2); }
+.managed-form label, .managed-request label { display: flex; flex-direction: column; gap: 6px; }
+.managed-form input, .managed-form select, .managed-form textarea, .managed-request input { min-width: 0; width: 100%; }
+.managed-form input:not([type='checkbox']), .managed-form select, .managed-form textarea, .managed-request input { background: var(--sw-field, var(--bg-1)); color: var(--fg-1); border: 1px solid var(--line-2); border-radius: 5px; padding: 8px 10px; font: inherit; }
+.managed-form select option { background: var(--bg-1); color: var(--fg-1); }
+.managed-form input:focus-visible, .managed-form select:focus-visible, .managed-form textarea:focus-visible, .managed-request input:focus-visible { outline: 1px solid var(--accent-strong); outline-offset: 1px; }
+.managed-form .managed-check { display: flex; flex-direction: row; align-items: flex-start; line-height: 1.6; }
+.managed-check input { width: 16px; flex: none; margin-top: 2px; }
+.managed-form pre, .managed-request pre, .managed-record pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; padding: 8px; background: var(--bg-1); font-size: var(--fs-0); line-height: 1.6; }
+.managed-form code, .managed-request code { overflow-wrap: anywhere; font-size: var(--fs-0); }
+.managed-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.managed-request { padding: 12px 0; border-bottom: 1px solid var(--line-2); display: flex; flex-direction: column; gap: 10px; font-size: var(--fs-1); }
+.managed-inline-request { min-height: 150px; max-height: 45%; overflow: auto; padding: 10px 16px 0; border-top: 1px solid var(--line-2); font-size: var(--fs-1); }
+/* A request card inline (components/RequestCard.tsx, 2026-11-25): its rows are taller than the old text boxes, so it takes
+   the room it needs up to 70% of the conversation (at 1080 tall a one-question request fits whole; the transcript keeps
+   at least 72px above it), its decisions sit below its questions, never over them, and only its questions scroll when
+   even that is not enough. Where ::details-content is not known the old rule above holds (the whole area scrolls). */
+.managed-inline-request:has(.rq) { max-height: 70%; }
+@supports selector(::details-content) {
+  .managed-inline-request[open]:has(.rq) { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 8px; }
+  .managed-inline-request:has(.rq)::details-content { display: contents; }
+  .managed-inline-request:has(.rq) > summary { flex: none; }
+  .managed-inline-request .rq-row { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .managed-inline-request .rq { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .managed-inline-request .rq > * { flex: none; }
+  /* rows at their own height: the scrolling area never squeezes the detail (what would run) to fit */
+  .managed-inline-request .rq > .cmp-body { flex: 0 1 auto; min-height: 64px; overflow: auto; overscroll-behavior: contain; grid-auto-rows: max-content; align-content: start; }
+}
+/* (only a request drawn outside the thread competes with the transcript for room; one in the thread is the transcript's own
+   row, and a floor here would make the thread taller than a short conversation) */
+.managed-conversation:has(.managed-inline-request[open]:not(.tp-request) .rq) .managed-transcript { min-height: 72px; }
+/* A waiting agent's buttons stay in view however long the code it wants to run; its summary already gives the title, and the
+   message box gives up its room to the code while the prompt is open. */
+.managed-conversation:has(.managed-inline-request[open]:not(.tp-request)) .managed-composer textarea { height: 30px; min-height: 30px; }
+.managed-inline-request .managed-request { padding: 6px 0 0; border-bottom: 0; gap: 6px; }
+.managed-inline-request .managed-request > strong { display: none; }
+.managed-inline-request pre { max-height: none; }
+.managed-inline-request .managed-actions { position: sticky; bottom: 0; padding: 6px 0; background: var(--bg-1); z-index: 1; }
+/* the request card inline: the summary gives its title, and its binding (policy, turn, digest) is in the Requests panel,
+   so the room goes to the questions (with both, a one-question request scrolled by 31px at 1080 tall) */
+.managed-inline-request .rq-row { padding-top: 6px; padding-bottom: 0; }
+.managed-inline-request .rq-title, .managed-inline-request .rq-binding { display: none; }
+.managed-inline-request .rq-paused { padding-block: 8px; }
+/* The waiting request in the thread (2026-12-01, slice 2: Beautiful UI's harness draws its card in the thread, under the
+   reply): at the reading column's end, at its own height, scrolling with the conversation. It no longer competes with the
+   composer for the dock's room, so the composer keeps its height and nothing above caps or scrolls it; a long command
+   scrolls in place inside its own block (.rq-detail, 320px), so the decisions sit right under it, and the conversation
+   brings them into view, clear of the floating composer, when the request starts waiting (ManagedConversation.tsx). The
+   card's title is its heading again; the binding stays in the Requests panel, as inline before. */
+.tp-column > .managed-inline-request { min-height: 0; max-height: none; overflow: visible; padding: 6px 0 14px; border-top: 0; }
+.tp-column > .managed-inline-request > summary { display: none; }
+.tp-column > .managed-inline-request .rq-row { display: block; padding: 0; }
+.tp-column > .managed-inline-request .rq-title { display: block; }
+.tp-column > .managed-inline-request .rq-detail { max-height: 320px; }
+@supports selector(::details-content) {
+  .tp-column > .managed-inline-request[open]:has(.rq) { display: block; overflow: visible; padding-bottom: 14px; }
+  .tp-column > .managed-inline-request .rq { display: grid; }
+  .tp-column > .managed-inline-request .rq > .cmp-body { min-height: 0; overflow: visible; }
+}
+.managed-record { padding: 10px 0; border-bottom: 1px solid var(--line-1); font-size: var(--fs-1); }
+.managed-record summary { overflow-wrap: anywhere; cursor: pointer; }
+.managed-record summary > span { color: var(--accent-text); font-size: var(--fs-0); }
+.managed-record time { display: block; color: var(--fg-3); font-size: var(--fs-0); margin-top: 5px; }
+.managed-context-ref { padding: 10px 0; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line-1); }
+.managed-composer { flex: none; }
+.managed-composer textarea { display: block; width: 100%; max-height: 180px; min-height: 65px; resize: vertical; background: transparent; border: 0; border-radius: 0; color: var(--fg-1); padding: 6px 2px; font: inherit; line-height: 1.6; box-shadow: none; }
+.managed-composer .ag-composer-bar { flex-wrap: wrap; }
+.managed-form details > summary, .managed-request details > summary { cursor: pointer; color: var(--fg-2); }
+.managed-context { height: 100%; overflow: auto; } .managed-context > .managed-form { height: auto; overflow: visible; }
+.managed-waiting { flex: none; min-width: 0; gap: 5px; }
+.managed-waiting > .managed-waiting-title { flex: 1 1 150px; min-width: 0; max-height: 2lh; overflow: hidden; }
+.managed-waiting-title > span { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The two choices occupy the same width, so switching to Allow cannot hide part of the text. */
+.managed-waiting .managed-waiting-choice { min-width: 9em; justify-content: center; }
+.managed-review .rq { max-width: none; }
+.managed-review .rq-foot { position: sticky; bottom: 0; background: var(--bg-2); z-index: 1; }
+.managed-waiting .btn { flex: none; }
+.managed-waiting > [role="alert"] { flex-basis: 100%; }
+.managed-custody { flex: 0 1 auto; max-height: 45vh; overflow: auto; padding: 4px 12px 8px; background: var(--accent-wash); overflow-wrap: anywhere; }
+.managed-custody .managed-record { margin-top: 6px; }
+.managed-custody p { margin: 8px 0; }
+.managed-custody-facts { display: grid; grid-template-columns: minmax(90px, auto) minmax(0, 1fr); gap: 4px 10px; }
+.managed-custody-facts dd { margin: 0; overflow-wrap: anywhere; }
+.managed-custody-process { padding: 8px 0; overflow-wrap: anywhere; }
+/* A runtime's own job after its turn (2026-10-10): what Agentic OS ended, and what still holds it, each named exactly. */
+.managed-tree { display: flex; flex-direction: column; gap: 5px; margin: 4px 0; }
+.managed-tree > p { margin: 0; font-size: var(--fs-0); }
+.managed-custody-process.ended { border-left: 2px solid color-mix(in srgb, var(--ok) 55%, var(--line-2)); padding-left: 8px; }
+.managed-custody-process.blocker { border-left: 2px solid color-mix(in srgb, var(--warn) 65%, var(--line-2)); padding-left: 8px; }
+.managed-custody-process.blocker .btn { align-self: flex-start; margin-top: 4px; }
+/* Kept processes (2026-11-20): what a turn left running, one row each with its Stop; an unproven one is marked as a signal */
+.managed-kept { flex-direction: column; align-items: stretch; gap: 0; }
+.managed-kept .managed-custody-process.kept { padding: 4px 0; }
+.managed-custody-process.kept { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.managed-custody-process.kept > strong { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.managed-custody-process.kept > div, .managed-custody-process.kept > p { flex-basis: 100%; }
+.managed-custody-process.kept code { font-size: var(--fs-1); }
+.managed-custody-process.kept[data-state='unproven'] { border-left: 2px solid color-mix(in srgb, var(--warn) 65%, var(--line-2)); padding-left: 8px; }
+/* A Local endpoint's server above the composer and in New agent (WP11c, 2026-11-04, LocalServer.tsx): amber only when
+   it does not answer or failed, the accent wash while it starts, a quiet line while it runs. */
+.local-server { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; padding: 7px 12px; border-bottom: 1px solid var(--line-2); font-size: var(--fs-1); }
+.local-server .grow { flex: 1; min-width: 12em; overflow-wrap: anywhere; }
+.local-server.not-running, .local-server.failed { color: var(--warn); }
+.local-server.failed .grow { color: var(--danger); }
+.local-server.starting { background: var(--accent-wash); }
+.local-server.running { color: var(--fg-2); padding: 4px 12px; }
+.local-server.running.short { color: var(--warn); }
+.local-server-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok, currentColor); }
+.local-server-lines { flex-basis: 100%; color: var(--fg-2); }
+.local-server-lines > summary { cursor: pointer; font-size: var(--fs-0); }
+.local-server-lines pre { margin: 4px 0 0; max-height: 12em; overflow: auto; font-size: var(--fs-0); white-space: pre-wrap; overflow-wrap: anywhere; }
+.new-agent .local-server { border: 1px solid var(--line-1); border-radius: var(--sw-radius); }
+/* Package A (2026-11-12): a message on its way shows at once (an echo) until the journal's record replaces it; what
+   became of a send is said on its own row, amber only when it did not go through. A reply still being written
+   (provisional, before the journal has it) looks like any other. */
+.managed-message.echo.e-sending .managed-message-meta .faint { color: var(--fg-3); }
+.managed-message.echo.e-refused, .managed-message.echo.e-lost { border-left: 2px solid color-mix(in srgb, var(--warn) 65%, var(--line-2)); padding-left: 10px; }
+.managed-send-note { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: var(--fs-0); color: var(--fg-3); }
+.managed-send-note.warn { color: var(--warn); }
+.managed-history-note { margin-top: 4px; color: var(--fg-2); font-size: var(--fs-0); line-height: 1.45; overflow-wrap: anywhere; }
+/* what a teammate reported with its reply (a task completed, a review asked for), one quiet line each */
+.managed-did {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--fg-2);
+  font-size: var(--fs-1);
+}
+.managed-did svg {
+  flex: none;
+  color: var(--ok);
+}

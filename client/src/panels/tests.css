@@ -1,0 +1,140 @@
+/* Tests (2026-10-11): reported test runs by task, in the Build inspector's language (ide.css tokens). */
+.tp {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  container-type: inline-size;
+  background: var(--ide-panel, var(--panel-bg));
+}
+.tp-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--ide-line, var(--th-border-hair));
+}
+.tp-head h3 {
+  margin: 0;
+  font: 600 var(--fs-4) var(--font-ui);
+  color: var(--ide-text, var(--fg-0));
+}
+.tp-head-icon {
+  display: grid;
+  place-items: center;
+  color: var(--ide-faint, var(--fg-3));
+}
+.tp-head.v-pass .tp-head-icon {
+  color: var(--ide-green, var(--ok));
+}
+.tp-head.v-fail .tp-head-icon {
+  color: var(--ide-red, var(--danger));
+}
+.tp-sum {
+  font: var(--fs-2) var(--font-ui);
+  color: var(--ide-text-2, var(--fg-1));
+}
+.tp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 14px 18px;
+}
+.tp-task {
+  margin-bottom: 12px;
+  border: 1px solid var(--ide-line, var(--th-border-hair));
+  border-radius: 8px;
+  background: var(--ide-raised, var(--th-solid-raised));
+  overflow: hidden;
+}
+.tp-task.lead {
+  border-color: var(--ide-gold-line, rgb(var(--th-accent-base-rgb) / 0.5));
+}
+.tp-task-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--ide-line, var(--th-border-hair));
+  background: transparent;
+  color: var(--ide-text, var(--fg-0));
+  font: 600 var(--fs-3) var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.tp-task-head:hover .tp-title {
+  color: var(--ide-gold-hi, var(--accent-strong));
+}
+.tp-tid {
+  font: 600 var(--fs-1) var(--font-mono);
+  color: var(--ide-muted, var(--fg-2));
+}
+.tp-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 12px;
+  font: var(--fs-2) var(--font-ui);
+  color: var(--ide-text-2, var(--fg-1));
+}
+.tp-row + .tp-row {
+  border-top: 1px solid var(--ide-line, var(--th-border-hair));
+}
+.tp-icon {
+  display: grid;
+  place-items: center;
+  color: var(--ide-faint, var(--fg-3));
+}
+.tp-row.v-pass .tp-icon,
+.tp-row.v-pass .tp-result {
+  color: var(--ide-green, var(--ok));
+}
+.tp-row.v-fail .tp-icon,
+.tp-row.v-fail .tp-result {
+  color: var(--ide-red, var(--danger));
+}
+.tp-cmd {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--fs-2) var(--font-mono);
+  color: var(--ide-text, var(--fg-0));
+}
+.tp-result {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-1);
+  color: var(--ide-muted, var(--fg-2));
+  white-space: nowrap;
+}
+.tp-empty,
+.tp-note {
+  margin: 10px 4px 0;
+  font: var(--fs-2)/1.55 var(--font-ui);
+  color: var(--ide-muted, var(--fg-2));
+}
+.tp-note {
+  color: var(--ide-faint, var(--fg-3));
+}
+@container (max-width: 520px) {
+  .tp-row {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+  }
+  .tp-by {
+    display: none;
+  }
+}

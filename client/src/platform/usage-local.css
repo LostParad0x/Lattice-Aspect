@@ -1,0 +1,15 @@
+/* A Local row in System › Usage (platform/CrewUsage.tsx, wave 5 P2, 2026-11-05): the amber line when a running server serves
+   less than the window it is set up for. Amber is a signal here, so not .pf-warn, which wears the app's own accent. */
+.pf-local-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--warn);
+}
+.pf-local-warn svg {
+  flex: none;
+  margin-top: 2px;
+}

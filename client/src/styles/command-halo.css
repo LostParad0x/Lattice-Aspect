@@ -1,0 +1,97 @@
+/* =====================================================================
+   What is left of the Halo Command sheet (2026-10-07) once the previous interface was removed (2026-11-10): the 3D
+   map's community labels and callouts (the Graph panel) and the file preview's head and tools.
+   ===================================================================== */
+/* community names inside their spheres (the open view) */
+.core-label.community.inside {
+  margin: 0;
+  max-width: none;
+  font: 500 16px/1 var(--font-ui);
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--fg-0);
+  text-shadow:
+    0 0 8px rgb(var(--th-shade-rgb) / calc(1 * var(--th-shade-k))),
+    0 0 16px rgb(var(--th-shade-rgb) / calc(0.9 * var(--th-shade-k)));
+}
+.core-label.community.inside.focused {
+  color: var(--gold-strong);
+}
+
+/* the concept's card pinned beside a node: the newest change the map draws, joined to its node by a short leader */
+.core-callout {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  will-change: transform;
+}
+.core-callout[hidden] {
+  display: none;
+}
+.core-callout::before {
+  content: '';
+  position: absolute;
+  /* on the node, when the card is raised or lowered clear of a ring's name */
+  top: calc(50% - var(--cdy, 0px));
+  /* the leader runs the gap to the node (longer where the card sits past the node's own ring) */
+  left: calc(-1 * var(--cgap, 22px));
+  width: var(--cgap, 22px);
+  height: 1px;
+  background: linear-gradient(90deg, rgb(var(--id-hi-rgb) / 0.15), rgb(var(--id-hi-rgb) / 0.85));
+  pointer-events: none;
+}
+.core-callout.flip::before {
+  left: auto;
+  right: calc(-1 * var(--cgap, 22px));
+  background: linear-gradient(270deg, rgb(var(--id-hi-rgb) / 0.15), rgb(var(--id-hi-rgb) / 0.85));
+}
+/* a card above or below its node: the leader runs down or up to it */
+.core-callout.up::before,
+.core-callout.down::before {
+  left: 50%;
+  right: auto;
+  width: 1px;
+  height: var(--cgap, 22px);
+}
+.core-callout.up::before {
+  top: auto;
+  bottom: calc(-1 * var(--cgap, 22px));
+  background: linear-gradient(0deg, rgb(var(--id-hi-rgb) / 0.15), rgb(var(--id-hi-rgb) / 0.85));
+}
+.core-callout.down::before {
+  top: calc(-1 * var(--cgap, 22px));
+  background: linear-gradient(180deg, rgb(var(--id-hi-rgb) / 0.15), rgb(var(--id-hi-rgb) / 0.85));
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 14px 14px 10px 16px;
+}
+.panel-head > h2 {
+  flex: none;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fp-tool {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--panel-border);
+  border-radius: 7px;
+  background: rgb(var(--th-solid-panel-rgb) / 0.9);
+  color: var(--fg-1);
+  cursor: pointer;
+}
+.fp-tool:hover {
+  border-color: var(--line-accent);
+  color: var(--fg-0);
+}
+

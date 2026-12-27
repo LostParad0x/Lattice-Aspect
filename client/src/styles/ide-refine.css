@@ -1,0 +1,1250 @@
+/*
+  The refinement layer (2026-11-30, UI package 1). the owner, after the conversation's step card, chips and composer were
+  ported in Lattice's own look: "I want to use more of the UI Notes from that repo across the app. Not just the chat
+  conversations. I liked the direction of everything they were doing there and I think over all it looks more refined."
+
+  What this sheet is for: one standard per kind of control, laid over the earlier layers. The same control had been built
+  many times under different class names (a dozen chip families, a dozen status dots, two switches, five spinners); this
+  sheet gives each kind one shape, size, type, motion and set of states without renaming a class or rewriting a screen.
+  It loads directly after ide-depth.css (main.tsx and the collab harness entries; workspace and panel windows copy the
+  main document's sheets, ownWindows.ts), so the per-feature sheets imported by components still load after it. Its rules
+  sit under the same root ide-depth.css uses (the spatial shell with the frame and an identity on), which outweighs a
+  feature sheet's plain class rules without !important; a feature rule written as strongly as these still wins.
+
+  The standard is adapted from Beautiful UI's foundation and atoms (https://github.com/slev12397/beautiful-ui, MIT,
+  Copyright (c) 2026 Shane Levine; THIRD_PARTY_NOTICES.md; our inventory in docs/research/beautiful-ui-inventory.md,
+  sections 1 to 3). Taken: its house easing cubic-bezier(0.23, 1, 0.32, 1) and durations by purpose (hover 120ms, press
+  150ms, toggle 200ms, expand 300ms, a 160ms entrance with no exit); the press squash (0.96, 0.94 for icon keys); the 1px
+  inner top highlight on filled keys; disabled as half opacity with no response; the dot-in-pill status grammar (a 6px
+  dot and a medium-weight label in a pill); tabular numerals on every number; the switch's 40 by 24 track with a 20px
+  thumb; the segmented control's well and raised thumb; the thin spinner ring; the progress ring; the text shimmer and the
+  skeleton sweep; the centred, colour-not-weight empty state. Not taken: its colours (cool blue neutrals, its blue accent,
+  OKLCH tokens), its fonts (Inter and JetBrains Mono by name), its corner scale (Lattice keeps 14/12/9/6 from the theme),
+  its diagonal page hatch, its sounds, Tailwind and its class names. Every colour is a theme bridge name (docs/THEMES.md,
+  "Colouring a stylesheet"), so the five shipped themes and any theme made in Theme Studio draw it; a test fails when this
+  sheet holds a colour literal, a font family or !important (client/src/__tests__/ide-refine.test.ts).
+
+  Left out on purpose (their job is different): the conversation's tp-* parts (turn.css, already on this standard), the
+  issue colours and counts (ic-*, issue-colors.css), the touch view's finger-sized tv-* keys (touch.css; the touch page
+  does not load this sheet), dockview's tabs, the terminal and the editor, the top bar's ide-chip, the Home ribbon's
+  hm-rb-dot (a control), hl-dot (rules a test pins), the attachment chip (a small file card), the model card's md-tag (an
+  overlay label), the empty dock's tool launcher (sw-empty-*). docs/UI-STANDARD.md lists every family and what it uses.
+
+  Sections: motion tokens; buttons; chips, tags, badges, pills and state words; status dots; switches; segmented
+  controls; fields; spinners; progress; loading; empty states; overlays' entrance; numbers; reduced motion.
+
+  Package 2 (2026-11-30, the same decision) adds, from Beautiful UI's GlideMenu, Search and SidebarNav (inventory section 4):
+  menus' rows and one surface for every popover family; search lists that do not jump; the navigation's counts and dots;
+  the glide (one highlight per list, client/src/ui/glide.ts), keyed on data-glide and drawn only under data-fx; and the
+  styled tooltip every title becomes (client/src/ui/tooltip.ts, .ui-tip). docs/UI-STANDARD.md covers each.
+
+  Package 3 (2026-11-30, the same decision) adds rows and tables, from Beautiful UI's TextRow atom and its TaskRows,
+  RecordsTable and FilterTable (inventory sections 3 and 4): one row standard by kind (settings and label-value rows, a
+  dense fact row, list rows of one and two lines) laid over the existing row families by their class names; the glide on
+  the interactive row lists; one table class, .ui-table; RecordsTable's quiet row boxes where a list already ticks rows;
+  and even digits on every count line.
+*/
+
+/* ==================================================================== motion: the house values */
+html[data-shell='spatial'][data-frame][data-identity],
+html[data-shell='spatial'][data-frame][data-identity] .th-scope {
+  --ui-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ui-hover: 120ms;
+  --ui-press: 150ms;
+  --ui-toggle: 200ms;
+  --ui-expand: 300ms;
+  --ui-enter: 160ms;
+  /* one transition for every control: colours and light at the hover speed, the squash at the press speed */
+  --ui-transition: background-color var(--ui-hover) var(--ui-ease), border-color var(--ui-hover) var(--ui-ease), color var(--ui-hover) var(--ui-ease), box-shadow var(--ui-hover) var(--ui-ease), opacity var(--ui-hover) var(--ui-ease), transform var(--ui-press) var(--ui-ease);
+  /* the depth pass's easing becomes the house curve, so its arrivals settle the same way */
+  --dp-ease: var(--ui-ease);
+  /* rows and tables (UI package 3): Beautiful UI's 44px TextRow and task row, its 32px list row, a denser 36px for a
+     read-only fact, 10px at a row's sides and between its parts (14px in a settings group, its own inset) */
+  --ui-row-ctl: 44px;
+  --ui-row-fact: 36px;
+  --ui-row-1: 32px;
+  --ui-row-2: 44px;
+  --ui-row-pad: 10px;
+  --ui-row-pad-set: 14px;
+  --ui-row-gap: 10px;
+  --ui-table-row: 40px;
+}
+
+html[data-shell='spatial'][data-frame][data-identity] {
+  /* ================================================================== buttons */
+  /* every key and every control that answers the pointer moves the same way */
+  :is(.btn, .sw-icon-btn, .tb-icon, .sw-rail-btn, .ckt-icon-btn, .call-chip-btn, .vc-btn, .sw-menu-item, .seg button, .is-seg button, .cs-chip, .sh-chip, .pz-chip, .src-chip, .is-chip) {
+    transition: var(--ui-transition);
+  }
+  /* press: the key gives under the finger; the smaller the key, the stronger the squash */
+  :is(.btn, .call-chip-btn):active:not(:disabled, [aria-disabled='true']) {
+    transform: scale(0.96);
+    transition: var(--ui-transition);
+  }
+  :is(.btn.icon, .sw-icon-btn, .tb-icon, .sw-rail-btn, .ckt-icon-btn, .vc-btn):active:not(:disabled, [aria-disabled='true']) {
+    transform: scale(0.94);
+    transition: var(--ui-transition);
+  }
+  /* disabled: half strength, no answer to the pointer (hover rules in the earlier layers already skip :disabled) */
+  :is(.btn, .sw-icon-btn, .tb-icon, .sw-rail-btn, .ckt-icon-btn, .call-chip-btn, .vc-btn):is(:disabled, [aria-disabled='true']) {
+    opacity: 0.5;
+    cursor: default;
+    transform: none;
+  }
+  /* a filled key that cannot be pressed stays the same key at half strength, not a different colour */
+  :is(.btn.primary, .btn.gold, .ed-task.btn):disabled {
+    background: var(--dp-accent-fill);
+    box-shadow: none;
+    color: var(--dp-accent-ink);
+    opacity: 0.5;
+  }
+  /* the filled call keys get the same lit top edge the primary key has (ide-depth.css gives it to .btn.primary) */
+  .call-chip-btn:is(.primary, .stop) {
+    box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.35), 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.5 * var(--th-shade-k)));
+  }
+  .call-chip-btn:disabled {
+    opacity: 0.5;
+  }
+  /* focus: the theme's one ring on every family */
+  :is(.btn, .sw-icon-btn, .tb-icon, .sw-rail-btn, .ckt-icon-btn, .call-chip-btn, .vc-btn, .seg button, .is-seg button, .cs-chip, .sh-chip, .pz-chip, .src-chip, .is-chip):focus-visible {
+    outline: none;
+    box-shadow: var(--sw-focus);
+  }
+
+  /* ================================================================== chips, tags, badges, pills, state words */
+  /* the pills: one height, one padding, one gap, one weight, even digits, one line */
+  :is(.fr-chip, .ob-chip, .ag-chip, .ag-cap, .is-chip, .pr-chip, .ib-chip, .ckt-chip, .src-chip, .chip, .ts-tag, .rm-tag, .call-tag, .badge, .sw-badge, .ig-pill, .cs-pill, .ig-chip.attn, .cmp-state, .team-state, .team-run-state, .team-wait, .team-task-status, .ag-turn-state) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-sizing: border-box;
+    height: auto;
+    min-height: 20px;
+    padding: 0 8px;
+    border-radius: var(--radius-pill, 999px);
+    font-size: var(--fs-0);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* the quiet words of the depth pass's fold (ide-depth.css, tags): no pill, the same type */
+  :is(.agent-provider, .perm-tag, .acc-badge, .team-kind, .team-owner, .room-outcome, .team-access, .pj-chip, .ig-chip:not(.attn)) {
+    gap: 5px;
+    font-size: var(--fs-0);
+    font-weight: 500;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  /* the chips that are the size of a control (a filter, a suggestion, the pause): their own height, the same type */
+  :is(.cs-chip, .sh-chip, .pz-chip) {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  /* a chip that is a button: one hover step laid over its own colour (so a state tint keeps its meaning), and a press */
+  :is(.fr-chip, .ob-chip, .ag-chip, .is-chip, .pr-chip, .ib-chip, .ckt-chip, .src-chip, .chip, .ts-tag, .rm-tag, .call-tag, .badge, .sw-badge, .cs-pill, .pj-chip, .cs-chip, .sh-chip, .pz-chip):is(button, a[href], [role='button']) {
+    cursor: pointer;
+    transition: var(--ui-transition);
+  }
+  :is(.fr-chip, .ob-chip, .ag-chip, .is-chip, .pr-chip, .ib-chip, .ckt-chip, .src-chip, .chip, .ts-tag, .rm-tag, .call-tag, .badge, .sw-badge, .cs-pill, .pj-chip, .cs-chip, .sh-chip, .pz-chip):is(button, a[href], [role='button']):hover:not(:disabled) {
+    background-image: linear-gradient(rgb(var(--th-veil-rgb) / 0.07), rgb(var(--th-veil-rgb) / 0.07));
+  }
+  :is(.fr-chip, .ob-chip, .ag-chip, .is-chip, .pr-chip, .ib-chip, .ckt-chip, .src-chip, .chip, .ts-tag, .rm-tag, .call-tag, .badge, .sw-badge, .cs-pill, .pj-chip, .cs-chip, .sh-chip, .pz-chip):is(button, a[href], [role='button']):active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  /* a state word leads with its 6px dot in its own colour (the tints are the earlier layers'); the families that draw
+     their dot as a child keep it, at the same size */
+  :is(.cmp-state, .team-run-state, .team-task-status, .ag-turn-state, .pf-run-state)::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  :is(.pf-run-state, .cv-state, .vc-state, .rm-state) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  :is(.team-state, .team-wait) > i,
+  .rm-state::before {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  /* ================================================================== status dots */
+  :is(.fr-dot, .cv-dot, .vc-dot, .cs-dot, .ide-st-dot, .ide-exec-dot, .fr-local-dot, .mv-bar-dot, .sw-follow-dot) {
+    flex: none;
+    box-sizing: border-box;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+  /* beside text of 13px and more */
+  :is(.ag-dot, .call-state-dot, .local-server-dot, .in-dot, .set-dot) {
+    flex: none;
+    box-sizing: border-box;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+  /* "working now", in each family that already tells it apart: one pulse, the colour unchanged */
+  :is(.ag-dot.s-working, .fr-dot.t-busy, .fr-dot.t-tools, .cv-state.s-working .cv-dot, .vc-state.t-busy .vc-dot, .t-busy .call-state-dot, .ide-st-agents.busy .ide-st-dot, .ide-exec.busy .ide-exec-dot, .ide-exec.run .ide-exec-dot, .fr-local-row.progress .fr-local-dot, .ide-agent-dot.t-busy, .team-wait.w-running > i, .team-state.s-working > i, .team-state.s-running-tools > i) {
+    animation: ui-pulse 1.1s ease-in-out infinite;
+  }
+  /* Creative Studio's busy dot pulsed only under rich motion (creative-studio.css); it keeps that gate (data-fx, below) */
+  .t-busy > .cs-dot {
+    animation: none;
+  }
+
+  /* ================================================================== switches */
+  /* one switch: a 40 by 24 track, a 20px thumb that travels on the house curve, the accent when on */
+  .set-switch,
+  .call-switch {
+    position: relative;
+    box-sizing: border-box;
+    flex: none;
+    width: 40px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill, 999px);
+    background: rgb(var(--th-veil-rgb) / 0.16);
+    cursor: pointer;
+    transition: background-color var(--ui-toggle) var(--ui-ease), box-shadow var(--ui-hover) var(--ui-ease), opacity var(--ui-hover) var(--ui-ease);
+  }
+  .set-switch::before,
+  .call-switch > span {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgb(var(--th-sheen-rgb));
+    box-shadow: 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.4 * var(--th-shade-k)));
+    transform: none;
+    transition: translate var(--ui-toggle) var(--ui-ease), background-color var(--ui-toggle) var(--ui-ease);
+  }
+  .set-switch:is(:hover, .ths-ctl-hover *):not(:disabled, :checked),
+  .call-switch:hover:not(:disabled, .on) {
+    background: rgb(var(--th-veil-rgb) / 0.24);
+  }
+  :is(.set-switch:checked, .call-switch.on),
+  :is(.set-switch:checked, .call-switch.on):hover:not(:disabled) {
+    border: 0;
+    background: var(--dp-accent);
+  }
+  .set-switch:checked::before,
+  .call-switch.on > span {
+    left: 2px;
+    translate: 16px 0;
+    background: var(--dp-accent-ink);
+    box-shadow: 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.4 * var(--th-shade-k)));
+  }
+  :is(.set-switch, .call-switch):focus-visible {
+    outline: none;
+    box-shadow: var(--sw-focus);
+  }
+  :is(.set-switch, .call-switch):disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  /* ================================================================== segmented controls */
+  /* one track (a well), one raised thumb (a ring and a soft shadow), the height of a key of the same size: 2 + 24 + 2 is
+     the 28px button, 2 + 20 + 2 the 24px small one. The thumb fades between choices; it does not slide (see
+     docs/UI-STANDARD.md: a slide needs a moving element the markup does not have) */
+  :is(.seg, .is-seg > div) {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border: 0;
+    border-radius: var(--dp-r-ctl);
+    background: var(--dp-well);
+    box-shadow: inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.06);
+  }
+  :is(.seg, .is-seg > div) button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 0;
+    border-radius: max(0px, calc(var(--dp-r-ctl) - 2px));
+    background: transparent;
+    box-shadow: none;
+    color: var(--fg-2);
+    font-family: var(--font-ui);
+    font-size: var(--fs-1);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--ui-toggle) var(--ui-ease), box-shadow var(--ui-toggle) var(--ui-ease), color var(--ui-hover) var(--ui-ease);
+  }
+  /* the provider picker of a new conversation keeps its taller keys (agents.css .ag-new) */
+  :is(.seg:not(.ag-new .seg), .is-seg > div) button {
+    height: 24px;
+    padding: 0 10px;
+  }
+  .seg.small:not(.ag-new .seg) button {
+    height: 20px;
+    padding: 0 8px;
+    font-size: var(--fs-0);
+  }
+  :is(.seg, .is-seg > div) button:is(:hover, .ths-ctl-hover *):not(:disabled, .on, .active, [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
+    background: rgb(var(--th-veil-rgb) / 0.06);
+    color: var(--fg-0);
+  }
+  :is(.seg, .is-seg > div) button:is(.on, .active, [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
+    border: 0;
+    background: var(--dp-raised-hi);
+    box-shadow: 0 0 0 1px rgb(var(--th-veil-rgb) / 0.1), 0 1px 3px rgb(var(--th-shade-rgb) / calc(0.4 * var(--th-shade-k))), var(--dp-lit);
+    color: var(--fg-0);
+  }
+  :is(.seg, .is-seg > div) button:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  /* ================================================================== fields */
+  /* the same selector as the depth pass's wells (ide-depth.css), so it weighs the same and a feature's own field rule
+     written after it still wins */
+  :is(.input, .textarea, .select, input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), textarea, select) {
+    transition: border-color var(--ui-hover) var(--ui-ease), box-shadow var(--ui-hover) var(--ui-ease), background-color var(--ui-hover) var(--ui-ease), opacity var(--ui-hover) var(--ui-ease);
+  }
+  :is(.input, .textarea, .select, input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), textarea, select):focus {
+    outline: none;
+    border-color: var(--line-3);
+    box-shadow: 0 0 0 3px rgb(var(--id-rgb) / 0.22), inset 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.45 * var(--th-shade-k)));
+  }
+  :is(.input, .textarea, .select, input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), textarea, select):disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  /* one height per size, the height of the key beside it: the canonical classes and fields no feature has classed */
+  :is(.input, .select, input:not([class]):is(:not([type]), [type='text'], [type='search'], [type='email'], [type='url'], [type='number'], [type='password'], [type='tel']), select:not([class], [multiple], [size])) {
+    box-sizing: border-box;
+    min-height: 28px;
+  }
+  ::placeholder {
+    color: var(--fg-3);
+    opacity: 1;
+  }
+  /* a field built as a wrapper (a search box with its icon and clear key, the browser's address bar) is the field: the
+     input inside it is bare, with no border, well, shadow, corner, height or focus ring of its own, and the wrapper
+     shows the focus the way a plain field does. An input row (the palette's, a checklist's add row) is bare the same way
+     and has no ring, being a row. The weight of the :is() of states lets this outweigh the field rules above, at rest and
+     on hover and focus alike. Not here: the composers' textareas (already bare, turn.css and ide-depth.css), and a
+     wrapper whose input is itself the field (Settings' .set-search, the issue title's .is-title-field) */
+  :is(.sw-search-field, .sw-lib-search, .ts-search, .vc-search, .cv-search, .team-mgr-search, .br-address, .sw-palette-input, .tk-add) :is(input, textarea, .input):not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+  :is(.sw-search-field, .sw-lib-search, .ts-search, .vc-search, .cv-search, .team-mgr-search, .br-address, .sw-palette-input, .tk-add) :is(input, textarea, .input):is(:hover, :focus, :focus-visible) {
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+  }
+  :is(.sw-search-field, .sw-lib-search, .ts-search, .vc-search, .cv-search, .team-mgr-search, .br-address):focus-within {
+    border-color: var(--line-3);
+    box-shadow: 0 0 0 3px rgb(var(--id-rgb) / 0.22), inset 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.45 * var(--th-shade-k)));
+  }
+
+  /* ================================================================== spinners */
+  /* one look: a thin ring with one bright arc, 0.8s a turn, at the size each already has */
+  .ag-spinner {
+    box-sizing: border-box;
+    border: 1.5px solid rgb(var(--th-veil-rgb) / 0.16);
+    border-top-color: var(--dp-accent-hi);
+    border-radius: 50%;
+    animation: ag-spin 0.8s linear infinite;
+  }
+  /* the spinning icons (a loader glyph, the refresh arrows) keep their glyph and take the same speed */
+  :is(.src-spin, .cv-spin, .up-spin) {
+    animation-duration: 0.8s;
+    animation-timing-function: linear;
+  }
+
+  /* ================================================================== progress */
+  /* one track (a well with pill ends) and one fill (the meaning colour each already has), the width easing */
+  :is(.fr-usage-bar, .up-bar, .sy-bar, .mcard-bar, .att-progress) {
+    overflow: hidden;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--dp-well);
+    box-shadow: inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.06);
+  }
+  :is(.fr-usage-bar, .up-bar, .sy-bar, .att-progress) > i,
+  .mcard-bar > .mcard-bar-fill {
+    border-radius: inherit;
+    transition: width var(--ui-expand) var(--ui-ease);
+  }
+
+  /* ================================================================== loading */
+  /* a word that says something is on its way carries light across it (the shimmer the conversation's step card uses) */
+  :is(.sw-panel-loading, .sdoc-loading) {
+    background: linear-gradient(90deg, var(--fg-3) 35%, var(--fg-1) 50%, var(--fg-3) 65%) 0 0 / 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: ui-shimmer 1.8s linear infinite;
+  }
+
+  /* ================================================================== empty states and quiet notes */
+  /* a panel with nothing to show: centred, one padding, a note in the muted colour at a comfortable line length. The
+     mark and the title are the theme's: EmptyState's glowing accent orb and its display-face title (ide-depth.css, quiet
+     states), and the display titles of .empty and .cv-empty, stay as they are drawn; only a family with no display title
+     takes the plain title (the main text colour, --fs-2 at medium weight), and only a bare icon with no treatment of its
+     own goes faint */
+  :is(.dp-empty, .empty, div.vc-empty, .rm-empty, .cv-empty, .is-empty, .sw-panel-empty) {
+    padding: 28px 24px;
+    text-align: center;
+    color: var(--fg-2);
+  }
+  :is(.empty, div.vc-empty) {
+    border: 0;
+    background: none;
+  }
+  :is(div.vc-empty, .rm-empty, .is-empty) > :is(b, strong, h2, h3, h4):first-of-type {
+    display: block;
+    margin: 0 0 4px;
+    color: var(--fg-0);
+    font-family: var(--font-ui);
+    font-size: var(--fs-2);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  :is(.dp-empty, .empty, div.vc-empty, .rm-empty, .cv-empty, .is-empty) > p {
+    max-width: 46ch;
+    margin-inline: auto;
+    color: var(--fg-2);
+    font-size: var(--fs-2);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  :is(.empty, div.vc-empty, .rm-empty, .cv-empty, .is-empty, .sw-panel-empty, .fp-empty) > svg {
+    color: var(--fg-3);
+  }
+  /* the one-line notes: one voice */
+  :is(.sw-quiet, .act-empty, .ag-empty, .fr-empty, .tl-empty, .hm-empty, .up-empty, p.vc-empty) {
+    color: var(--fg-3);
+    font-size: var(--fs-2);
+    line-height: 1.5;
+  }
+  :is(.lm-empty, .fp-empty) {
+    color: var(--fg-2);
+  }
+
+  /* ================================================================== numbers: even digits wherever a figure is read */
+  time,
+  :is(.tb-badge, .ide-status, .fr-usage-row, .up-row-fig, .sy-meter-head b, .mcard-progress-line, .cs-fetch-nums) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ================================================================== menus: one row (UI package 2) */
+  /* Beautiful UI's menu anatomy: one row height, the icon at one size in the faint colour, the label at medium weight, a
+     right-aligned hint (a shortcut or a value) in the faint colour with even digits, hairline separators, and a danger
+     item's colour only on its label and icon */
+  .sw-menu {
+    padding: 5px;
+  }
+  .sw-menu-item {
+    height: 28px;
+    gap: 8px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .sw-menu .mi-icon {
+    width: 16px;
+    color: var(--fg-3);
+    transition: color var(--ui-hover) var(--ui-ease);
+  }
+  .sw-menu .mi-icon > svg {
+    width: 14px;
+    height: 14px;
+  }
+  .sw-menu-item:is(:hover, :focus-visible, .focus):not(:disabled) .mi-icon {
+    color: var(--fg-1);
+  }
+  .sw-menu .mi-hint {
+    flex: none;
+    max-width: 45%;
+    margin-left: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--fg-3);
+    font-family: var(--font-ui);
+    font-size: var(--fs-1);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sw-menu .mi-hint + .mi-sub {
+    margin-left: 2px;
+  }
+  .sw-menu .mi-sub {
+    flex: none;
+    margin-left: auto;
+    color: var(--fg-3);
+  }
+  .sw-menu-item.danger {
+    color: var(--fg-1);
+  }
+  .sw-menu-item.danger :is(.mi-label, .mi-icon) {
+    color: color-mix(in srgb, var(--danger), var(--fg-0) 35%);
+  }
+  .sw-menu-sep {
+    height: 1px;
+    margin: 4px 6px;
+    background: var(--line-1);
+  }
+
+  /* ================================================================== popovers: one surface (UI package 2) */
+  /* the other popover families take the menu's surface (the theme's overlay glass, its ring and shadow, the panel corner)
+     and, for the ones that are menus, its padding; their own layout stays. tb-pop carries pz-pop, user-pop and vc-pop */
+  :is(.cv-menu, .act-menu-list, .tb-pop, .ide-tool-pop, .cv-pop, .call-pop, .sw-scale-pop) {
+    border: 1px solid rgb(var(--th-veil-rgb) / 0.1);
+    border-top-color: rgb(var(--th-veil-rgb) / 0.2);
+    border-radius: var(--dp-r-panel);
+    background: var(--dp-overlay);
+    backdrop-filter: var(--dp-overlay-blur);
+    box-shadow: var(--dp-shadow-overlay);
+  }
+  :is(.cv-menu, .act-menu-list, .tb-pop.user-pop) {
+    padding: 5px;
+  }
+
+  /* ================================================================== search lists (UI package 2) */
+  /* Beautiful UI's Search: the results never make the surface jump. The palette's results keep a steady height while a
+     query is typed (it used to collapse to one line between keystrokes), "nothing matches" waits for a query of three
+     letters (ui/search.tsx; shorter, a quiet line asks for more), and the part of a result the query matched reads in the
+     main colour at 600 inside a quieter label */
+  .sw-palette-list {
+    min-height: min(296px, 42vh);
+  }
+  .sw-palette-none.quiet {
+    color: var(--fg-3);
+    font-size: var(--fs-1);
+  }
+  .sw-palette-list.q .sw-palette-item:not(.sel) .pi-label,
+  .sw-picker-list .sw-agent-title .t:has(.ui-hit) {
+    color: var(--fg-2);
+  }
+
+  /* ================================================================== the navigation's counts and dots (UI package 2) */
+  /* the standard's even digits and dot sizes; the colours, glows and the selected place's look are the theme's own */
+  :is(.ide-place-count, .sw-lib-count) {
+    font-variant-numeric: tabular-nums;
+  }
+  .ide-places:not(.ide-ws-list) .ide-place.on::after {
+    flex: none;
+    width: 6px;
+    height: 6px;
+  }
+  .ide-place .fr-live {
+    flex: none;
+    width: 7px;
+    height: 7px;
+  }
+
+  /* ================================================================== rows by kind (UI package 3) */
+  /* Beautiful UI's TextRow and TaskRows (inventory sections 3 and 4): one height per kind and density, one padding and
+     gap, the primary words at 500 in the main colour, the secondary muted, trailing figures faint with even digits and
+     never wrapped, the leading mark at one size. Only height, padding, gaps, type and separators change: what a row holds,
+     its order, its colours of meaning and its selected look stay its family's. docs/UI-STANDARD.md, "Rows by kind". */
+
+  /* settings and label-value rows (TextRow): 44px where a control sits at the right, the label at 500 in the main colour
+     with its note muted under it, the control right-aligned with even digits; the group draws a hairline between rows and
+     none after the last (settings.css, .set-group) */
+  .set-row {
+    min-height: var(--ui-row-ctl);
+    padding-block: 8px;
+    padding-inline: var(--ui-row-pad-set);
+  }
+  .set-row > .ctl {
+    font-variant-numeric: tabular-nums;
+  }
+  .set-group > .set-note {
+    padding-inline: var(--ui-row-pad-set);
+  }
+  /* a read-only fact row takes the denser step */
+  .cap-row {
+    align-items: center;
+    min-height: var(--ui-row-fact);
+    padding-block: 8px;
+  }
+  .cap-row > span:first-child {
+    color: var(--fg-0);
+    font-weight: 500;
+  }
+  .cap-row > :is(.d, .e) {
+    color: var(--fg-2);
+  }
+
+  /* list rows that open or select something (TaskRows' row): 32px for one line, 44px for two, 10px at the sides and 10px
+     between parts */
+  :is(.fr-row, .fb-row, .act-mini-row) {
+    min-height: var(--ui-row-1);
+    padding-block: 6px;
+    padding-inline: var(--ui-row-pad);
+    column-gap: var(--ui-row-gap);
+  }
+  :is(.is-row, .vc-row, .rl-row, .nt-item, .hf-row, .sw-memory-hits button) {
+    min-height: var(--ui-row-2);
+    padding-block: 8px;
+    padding-inline: var(--ui-row-pad);
+    column-gap: var(--ui-row-gap);
+  }
+  .pj-rail-item {
+    min-height: var(--ui-row-2);
+  }
+  /* the primary words: 500 in the main colour, one line with an ellipsis where the family already clips */
+  :is(.vc-title, .nt-item-title, .hf-name b, .sw-memory-hits button b, .fr-row-main, .fb-row-name) {
+    color: var(--fg-0);
+    font-weight: 500;
+  }
+  .vc-row:not(.on).note .vc-title {
+    color: var(--fg-1);
+  }
+  /* the secondary words muted */
+  :is(.vc-folder, .rl-row-title, .nt-item-snip, .hf-meta) {
+    color: var(--fg-2);
+  }
+  /* trailing figures (times, counts, sizes): faint, even digits, never wrapped */
+  :is(.vc-row-meta, .is-when, .rl-row-meta, .nt-item-meta, .fr-row-k, .act-mini-row time, .act-end time, .pj-rail-item .m, .hf-nums, .sw-memory-hits button span) {
+    font-variant-numeric: tabular-nums;
+  }
+  :is(.vc-row-meta, .is-when, .fr-row-k, .act-mini-row time, .act-end time) {
+    flex: none;
+    color: var(--fg-3);
+    white-space: nowrap;
+  }
+  /* the leading mark at one size */
+  :is(.fr-row-ic svg, .fb-row-icon) {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  /* ================================================================== selection where a list has it (UI package 3) */
+  /* Beautiful UI's RecordsTable: a row's box is quiet until the row is hovered, focused or open, or any row is ticked;
+     then every box shows. A ticked row carries the accent wash; the open row keeps its own look over it. The head's
+     "tick every note" box shows the mixed state (VaultChangesPanel.tsx sets it). Vault changes only: the Hugging Face
+     compare boxes and the issue import's boxes stay shown (the list exists to choose from, and neither has a head box),
+     and take the wash */
+  .vc-row.note .vc-check {
+    opacity: 0;
+  }
+  .vc-row.note:is(:hover, :focus-within, .sel, .on) .vc-check,
+  .vc-group:has(.vc-row.on) .vc-row.note .vc-check,
+  .vc-list:focus-visible .vc-row.note.sel .vc-check {
+    opacity: 1;
+  }
+  .vc-row.note.on:not(.sel) {
+    background: var(--dp-accent-wash);
+  }
+  .hf-item:has(> .hf-cmp-pick input:checked),
+  .ib-row:has(> .ib-row-head > input:checked) {
+    background: var(--dp-accent-wash);
+  }
+
+  /* ================================================================== counts (UI package 3) */
+  /* a list's count line reads muted with even digits */
+  :is(.is-count, .tk-sub, .vc-count, .vc-faint, .fb-list-meta, .is-col-count, .hf-cap, .ib-meta, .ib-chip, .rl-ov-head) {
+    font-variant-numeric: tabular-nums;
+  }
+  .tk-sub > .faint {
+    color: var(--fg-2);
+  }
+
+  /* ================================================================== tables: one standard (UI package 3) */
+  /* Beautiful UI's RecordsTable and FilterTable: the head in the faint colour at the smallest size and 500 (uppercase only
+     where the family already was), cells 10px 12px with one minimum height, hairlines between rows only (no vertical rule,
+     no zebra), the row's hover fill on the house curve, figures right-aligned with even digits (.num), a text cell clipped
+     with its full words in its title where it asks (.ui-clip), a selected row in the accent wash. The head stays put only
+     where the table scrolls in its own container (.ui-table-scroll), on an opaque surface so rows pass under it. Each
+     table keeps its own class and what it draws on top (a chosen row's sheen, a clash's tint, its column widths) */
+  .ui-table {
+    border-collapse: collapse;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-table :is(th, td) {
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--line-0);
+  }
+  .ui-table tbody > tr > * {
+    height: var(--ui-table-row);
+  }
+  .ui-table thead th {
+    color: var(--fg-3);
+    font-size: var(--fs-0);
+    font-weight: 500;
+    vertical-align: bottom;
+    border-bottom-color: var(--line-1);
+    white-space: nowrap;
+  }
+  .ui-table tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .ui-table tbody tr:hover > * {
+    background-color: var(--bg-hover);
+  }
+  .ui-table tbody tr:is(.sel, [aria-selected='true']) > * {
+    background-color: var(--dp-accent-wash);
+  }
+  .ui-table :is(th, td).num {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .ui-table td.ui-clip {
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ui-table-scroll > .ui-table thead th {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: var(--ide-panel);
+  }
+  /* the usage table keeps its tight cells in a narrow card (usage-page.css, the same container query) */
+  @container up (max-width: 460px) {
+    .up-table.ui-table :is(th, td) {
+      padding: 7px 5px;
+    }
+    .up-table.ui-table th:first-child {
+      padding-left: 10px;
+    }
+  }
+}
+
+/* ==================================================================== overlays: one short entrance, no exit */
+html[data-shell='spatial'][data-frame][data-identity][data-fx] {
+  :is(.sw-menu, .modal, .toast) {
+    animation: ui-pop-in var(--ui-enter) var(--ui-ease) both;
+  }
+  .t-busy > .cs-dot {
+    animation: ui-pulse 1.1s ease-in-out infinite;
+  }
+  /* a menu opens from the pointer, at its top left (Menu.tsx places it by left and top) */
+  .sw-menu {
+    transform-origin: top left;
+  }
+  /* the other popovers enter the same way (UI package 2), each from the corner it hangs from */
+  :is(.cv-menu, .act-menu-list, .tb-pop, .ide-tool-pop:not(.dragging), .cv-pop, .call-pop, .sw-scale-pop) {
+    animation: ui-pop-in var(--ui-enter) var(--ui-ease) both;
+  }
+  :is(.tb-pop, .act-menu-list) {
+    transform-origin: top right;
+  }
+  .call-pop {
+    transform-origin: bottom right;
+  }
+  .ide-tool-pop {
+    transform-origin: bottom left;
+  }
+  :is(.cv-menu, .cv-pop, .sw-scale-pop) {
+    transform-origin: top left;
+  }
+
+  /* ================================================================== the glide: one highlight per list (ui/glide.ts) */
+  /* Beautiful UI's GlideMenu: a list marked data-glide gets one layer behind its rows that glides to the row under the
+     pointer or with keyboard focus (top and height over 220ms on the house curve, fading in and out over 150ms) instead of
+     each row switching its own fill. Only here, with motion allowed: without data-fx (Motion off, or the system's reduce)
+     the layer is not drawn and every row keeps its own hover fill, which is also the fallback before the script runs. The
+     list isolates so the layer (z-index -1) sits over the list's own surface and under its rows. */
+  [data-glide] {
+    isolation: isolate;
+  }
+  :is(.sw-palette-list, .ide-places, .set-cats, .sw-picker-list, .sw-agents-rows)[data-glide] {
+    position: relative;
+  }
+  [data-glide] > .ui-glide {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-radius: var(--dp-r-ctl);
+    background: var(--dp-raised-hi);
+    opacity: 0;
+    pointer-events: none;
+    transition: top 220ms var(--ui-ease), left 220ms var(--ui-ease), width 220ms var(--ui-ease), height 220ms var(--ui-ease), opacity 150ms ease;
+  }
+  [data-glide] > .ui-glide[data-on] {
+    opacity: 1;
+  }
+  /* a highlight that was hidden appears at its row and fades in; it does not fly in from where it was */
+  [data-glide] > .ui-glide[data-jump] {
+    transition: opacity 150ms ease;
+  }
+  /* each family's highlight is its own row's hover (or selection) look, and the row's own fill gives way to it; the
+     selected and disabled looks stay on the rows */
+  .ui-glide.g-menu {
+    background: var(--dp-raised-hi);
+  }
+  .sw-menu[data-glide] .sw-menu-item:is(:hover, :focus-visible, .focus):not(:disabled) {
+    background-color: transparent;
+  }
+  .ui-glide.g-palette {
+    background: rgb(var(--id-rgb) / 0.16);
+    box-shadow: inset 0 0 0 1px rgb(var(--id-rgb) / 0.3);
+  }
+  .sw-palette-list[data-glide] .sw-palette-item.sel {
+    background: transparent;
+    box-shadow: none;
+  }
+  .ui-glide.g-place {
+    background: rgb(var(--th-veil-rgb) / 0.055);
+  }
+  .ide-places[data-glide] > .ide-place:hover:not(:disabled) {
+    background-color: transparent;
+  }
+  .ui-glide.g-set {
+    background: rgb(var(--th-veil-rgb) / 0.04);
+  }
+  .set-cats[data-glide] > .set-cat:hover:not([aria-current='page']) {
+    background-color: transparent;
+  }
+  .ui-glide.g-pick {
+    background: rgb(var(--th-veil-rgb) / 0.035);
+  }
+  :is(.sw-picker-list[data-glide] .sw-agent-main, .sw-agents-rows[data-glide] .sw-agent):hover {
+    background-color: transparent;
+  }
+
+  /* the row lists (UI package 3): one highlight in the row hover's own fill; each list's open or selected row keeps its
+     look, and the folder browser's highlight rests on the keyboard's row in that row's own accent look, as the palette's */
+  :is(.is-rows, .vc-list, .rl-list, .tl-scroll, .pj-rail nav, .hf-list, .sw-memory-hits, .act-session, .fr-rows, .fb-list)[data-glide] {
+    position: relative;
+  }
+  .ui-glide.g-row {
+    background: var(--bg-hover);
+  }
+  .is-rows[data-glide] .is-row:hover:not(.sel),
+  .vc-list[data-glide] .vc-row:hover:not(.sel, .on),
+  .rl-list[data-glide] .rl-row:hover:not(.sel),
+  .tl-scroll[data-glide] .nt-item:hover:not(.sel),
+  .pj-rail nav[data-glide] .pj-rail-item:hover:not(.on),
+  .hf-list[data-glide] .hf-row:is(:hover, :focus-visible),
+  .sw-memory-hits[data-glide] button:hover:not(.on),
+  .act-session[data-glide] .act-mini-row:hover,
+  .fr-rows[data-glide] .fr-row:hover {
+    background: transparent;
+  }
+  .ui-glide.g-browse {
+    background: rgb(var(--hz-accent-rgb) / var(--th-control-selected, 0.14));
+    box-shadow: inset 0 0 0 1px rgb(var(--hz-accent-rgb) / 0.4);
+  }
+  .fb-list[data-glide] .fb-row:is(:hover, .highlighted) {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  /* a box that shows when its row is reached fades in at the hover speed; a table row's fill eases the same way */
+  .vc-row.note .vc-check {
+    transition: opacity var(--ui-hover) var(--ui-ease);
+  }
+  .ui-table tbody tr > * {
+    transition: background-color var(--ui-hover) var(--ui-ease);
+  }
+}
+
+/* ==================================================================== shared parts (client/src/ui) */
+/* ProgressRing: a small ring whose arc is the progress, in the colour of the text around it */
+.ui-ring {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  vertical-align: middle;
+}
+.ui-ring > svg {
+  display: block;
+  rotate: -90deg;
+  overflow: visible;
+}
+.ui-ring-track {
+  fill: none;
+  stroke: rgb(var(--th-veil-rgb) / 0.12);
+}
+.ui-ring-arc {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--ui-expand, 300ms) var(--ui-ease, ease-out);
+}
+.ui-ring-num {
+  position: absolute;
+  color: var(--fg-0);
+  font-size: var(--fs-0);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+/* Skeleton: a placeholder block or text line with light sweeping across it */
+.ui-skeleton {
+  display: block;
+  border-radius: var(--dp-r-tag, 6px);
+  background-color: rgb(var(--th-veil-rgb) / 0.07);
+  background-image: linear-gradient(90deg, transparent 25%, rgb(var(--th-sheen-rgb) / 0.07) 50%, transparent 75%);
+  background-size: 200% 100%;
+  animation: ui-sweep 1.4s linear infinite;
+}
+.ui-skeleton.text {
+  height: 0.8em;
+  margin-block: 0.35em;
+  border-radius: var(--radius-pill, 999px);
+}
+/* the shimmer as a class of its own, for a loading word anywhere (.tp-shimmer, turn.css, is the conversation's copy) */
+.ui-shimmer {
+  background: linear-gradient(90deg, var(--fg-2) 35%, var(--fg-0) 50%, var(--fg-2) 65%) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ui-shimmer 1.8s linear infinite;
+}
+/* Decisions and questions (2026-12-01, slice 2; docs/UI-STANDARD.md): the four small parts a decision card writes its
+   sentence and its foot with. EntityChip: a monogram disc and a name in a soft field pill, set in running text. */
+.ui-entity {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  margin: 0 2px;
+  padding: 1px 8px 1px 3px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--dp-well, rgb(var(--th-veil-rgb) / 0.05));
+  box-shadow: inset 0 0 0 1px var(--line-1);
+  vertical-align: middle;
+  line-height: 1.4;
+}
+.ui-entity-disc {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgb(var(--id-rgb) / 0.22);
+  color: var(--accent-text, var(--fg-0));
+  font-size: var(--fs-0);
+  font-weight: 600;
+  line-height: 1;
+}
+.ui-entity-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--fg-0);
+  font-size: var(--fs-1);
+  font-weight: 500;
+}
+/* ValuePill: one value in a sentence, tinted, with a hairline ring of its own tint */
+.ui-value {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 2px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill, 999px);
+  background: rgb(var(--th-veil-rgb) / 0.06);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+  color: var(--fg-1);
+  font-size: var(--fs-1);
+  font-weight: 500;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.ui-value.t-accent {
+  background: var(--dp-accent-wash, rgb(var(--id-rgb) / 0.12));
+  box-shadow: inset 0 0 0 1px rgb(var(--id-rgb) / 0.3);
+  color: var(--accent-text, var(--fg-0));
+}
+.ui-value.t-ok {
+  background: var(--ok-wash, rgb(var(--th-status-ok-rgb) / 0.12));
+  box-shadow: inset 0 0 0 1px rgb(var(--th-status-ok-rgb) / 0.3);
+  color: var(--ok);
+}
+.ui-value.t-warn {
+  background: var(--warn-wash, rgb(var(--th-status-warn-rgb) / 0.12));
+  box-shadow: inset 0 0 0 1px rgb(var(--th-status-warn-rgb) / 0.3);
+  color: var(--warn);
+}
+.ui-value.t-danger {
+  background: var(--danger-wash, rgb(var(--th-status-danger-rgb) / 0.12));
+  box-shadow: inset 0 0 0 1px rgb(var(--th-status-danger-rgb) / 0.3);
+  color: var(--danger);
+}
+/* Meter: three short bars, as many lit as the level, the signal's colour on the lit ones, the words beside them */
+.ui-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--fg-1);
+  font-size: var(--fs-1);
+  font-weight: 500;
+}
+.ui-meter-bars {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+.ui-meter-bars > i {
+  width: 3px;
+  height: 10px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--line-3);
+  transition: background-color var(--ui-expand, 300ms) var(--ui-ease, ease-out);
+}
+.ui-meter-bars > i.on {
+  background: var(--fg-1);
+}
+.ui-meter.t-ok .ui-meter-bars > i.on {
+  background: var(--ok);
+}
+.ui-meter.t-info .ui-meter-bars > i.on {
+  background: var(--info);
+}
+.ui-meter.t-warn .ui-meter-bars > i.on {
+  background: var(--warn);
+}
+.ui-meter.t-danger .ui-meter-bars > i.on {
+  background: var(--danger);
+}
+.ui-meter-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* StepRing: a step's number in a small ring; its state only changes the ring's colour */
+.ui-step-ring {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border-radius: var(--radius-pill, 999px);
+  box-shadow: inset 0 0 0 1.5px var(--line-3);
+  color: var(--fg-1);
+  font-size: var(--fs-0);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: box-shadow var(--ui-toggle, 200ms) var(--ui-ease, ease-out), color var(--ui-toggle, 200ms) var(--ui-ease, ease-out), background-color var(--ui-toggle, 200ms) var(--ui-ease, ease-out);
+}
+.ui-step-ring.s-current {
+  box-shadow: inset 0 0 0 1.5px rgb(var(--id-rgb) / 0.8);
+  color: var(--accent-text, var(--fg-0));
+}
+.ui-step-ring.s-ok {
+  box-shadow: inset 0 0 0 1.5px var(--ok);
+  background: var(--ok-wash, rgb(var(--th-status-ok-rgb) / 0.12));
+  color: var(--ok);
+}
+.ui-step-ring.s-warn {
+  box-shadow: inset 0 0 0 1.5px var(--warn);
+  background: var(--warn-wash, rgb(var(--th-status-warn-rgb) / 0.12));
+  color: var(--warn);
+}
+.ui-step-ring.s-done {
+  box-shadow: inset 0 0 0 1.5px var(--fg-2);
+  color: var(--fg-0);
+}
+
+/* the glide's layer (ui/glide.ts) is drawn only inside a glide list while motion is allowed (above) */
+.ui-glide {
+  display: none;
+}
+/* a search's matched words (ui/search.tsx): the main colour at 600 inside a quieter label, no fill */
+mark.ui-hit {
+  padding: 0;
+  background: none;
+  color: var(--fg-0);
+  font-weight: 600;
+}
+/* Tooltips (ui/tooltip.ts): every title, drawn on the theme's overlay surface and ring, the smallest size at normal
+   weight (500 read heavy over a four-line sentence, the coordinator's check, 2026-11-30), tight
+   padding and the control corner; above its element by default, kept inside the window. Line breaks in a title are kept
+   and a long one (a path, a command) wraps anywhere rather than overflowing. It never takes the pointer. The fallbacks are
+   for a page without the depth layer's names (the frame or identity switched off). */
+.ui-tip {
+  position: fixed;
+  z-index: 5000;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 4px 8px;
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.12);
+  border-radius: var(--dp-r-ctl, var(--th-shape-control));
+  background: var(--dp-overlay, rgb(var(--th-solid-overlay-rgb)));
+  backdrop-filter: var(--dp-overlay-blur, none);
+  box-shadow: var(--dp-shadow-overlay, 0 8px 24px rgb(var(--th-shade-rgb) / 0.45));
+  color: var(--fg-0);
+  font-family: var(--font-ui);
+  font-size: var(--fs-0);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  user-select: none;
+}
+.ui-tip[hidden] {
+  display: none;
+}
+/* the short pop-in, only where the app allows motion */
+html[data-fx] .ui-tip[data-in] {
+  animation: ui-pop-in 140ms var(--ui-ease, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+.ui-tip[data-side='above'] {
+  transform-origin: 50% 100%;
+}
+.ui-tip[data-side='below'] {
+  transform-origin: 50% 0;
+}
+
+/* ==================================================================== keyframes */
+@keyframes ui-pulse {
+  50% {
+    opacity: 0.4;
+    scale: 0.8;
+  }
+}
+@keyframes ui-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@keyframes ui-sweep {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@keyframes ui-pop-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+/* ==================================================================== reduced motion */
+/* The app's convention (turn.css, ide-depth.css): Settings' Motion off, or the system's reduce unless Settings turns
+   motion on. No squash, no entrance, no pulse, no shimmer, no sweep, no thumb travel, no spin; every state still changes,
+   at once. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-shell='spatial'][data-frame][data-identity]:not([data-motion='on']) {
+    :is(.btn, .sw-icon-btn, .tb-icon, .sw-rail-btn, .ckt-icon-btn, .call-chip-btn, .vc-btn, .sw-menu-item, .seg button, .is-seg button, .cs-chip, .sh-chip, .pz-chip, .src-chip, .is-chip, .fr-chip, .ob-chip, .ag-chip, .pr-chip, .ib-chip, .ckt-chip, .chip, .ts-tag, .rm-tag, .call-tag, .badge, .sw-badge, .cs-pill, .pj-chip, .set-switch, .call-switch, .input, .textarea, .select, input, textarea, select),
+    .set-switch::before,
+    .call-switch > span,
+    :is(.fr-usage-bar, .up-bar, .sy-bar, .att-progress) > i,
+    .mcard-bar > .mcard-bar-fill {
+      transition: none;
+    }
+    :is(.btn, .sw-icon-btn, .tb-icon, .sw-rail-btn, .ckt-icon-btn, .call-chip-btn, .vc-btn, .cs-chip, .sh-chip, .pz-chip, .src-chip, .is-chip, .fr-chip, .ob-chip, .ag-chip, .pr-chip, .ib-chip, .ckt-chip, .chip, .ts-tag, .rm-tag, .call-tag, .badge, .sw-badge, .cs-pill, .pj-chip):active {
+      transform: none;
+    }
+    :is(.ag-dot.s-working, .fr-dot.t-busy, .fr-dot.t-tools, .cv-state.s-working .cv-dot, .t-busy > .cs-dot, .vc-state.t-busy .vc-dot, .t-busy .call-state-dot, .ide-st-agents.busy .ide-st-dot, .ide-exec.busy .ide-exec-dot, .ide-exec.run .ide-exec-dot, .fr-local-row.progress .fr-local-dot, .ide-agent-dot.t-busy, .team-wait.w-running > i, .team-state.s-working > i, .team-state.s-running-tools > i),
+    :is(.ag-spinner, .src-spin, .cv-spin, .up-spin, .sw-menu, .modal, .toast) {
+      animation: none;
+    }
+    :is(.sw-panel-loading, .sdoc-loading) {
+      animation: none;
+      background: none;
+      color: var(--fg-3);
+    }
+  }
+  :root:not([data-motion='on']) :is(.ui-ring-arc, .ui-meter-bars > i, .ui-step-ring) {
+    transition: none;
+  }
+  :root:not([data-motion='on']) .ui-skeleton {
+    animation: none;
+    background-image: none;
+  }
+  :root:not([data-motion='on']) .ui-shimmer {
+    animation: none;
+    background: none;
+    color: var(--fg-1);
+  }
+}
+html[data-shell='spatial'][data-frame][data-identity][data-motion='off'] {
+  :is(.btn, .sw-icon-btn, .tb-icon, .sw-rail-btn, .ckt-icon-btn, .call-chip-btn, .vc-btn, .sw-menu-item, .seg button, .is-seg button, .cs-chip, .sh-chip, .pz-chip, .src-chip, .is-chip, .fr-chip, .ob-chip, .ag-chip, .pr-chip, .ib-chip, .ckt-chip, .chip, .ts-tag, .rm-tag, .call-tag, .badge, .sw-badge, .cs-pill, .pj-chip, .set-switch, .call-switch, .input, .textarea, .select, input, textarea, select),
+  .set-switch::before,
+  .call-switch > span,
+  :is(.fr-usage-bar, .up-bar, .sy-bar, .att-progress) > i,
+  .mcard-bar > .mcard-bar-fill {
+    transition: none;
+  }
+  :is(.btn, .sw-icon-btn, .tb-icon, .sw-rail-btn, .ckt-icon-btn, .call-chip-btn, .vc-btn, .cs-chip, .sh-chip, .pz-chip, .src-chip, .is-chip, .fr-chip, .ob-chip, .ag-chip, .pr-chip, .ib-chip, .ckt-chip, .chip, .ts-tag, .rm-tag, .call-tag, .badge, .sw-badge, .cs-pill, .pj-chip):active {
+    transform: none;
+  }
+  :is(.ag-dot.s-working, .fr-dot.t-busy, .fr-dot.t-tools, .cv-state.s-working .cv-dot, .t-busy > .cs-dot, .vc-state.t-busy .vc-dot, .t-busy .call-state-dot, .ide-st-agents.busy .ide-st-dot, .ide-exec.busy .ide-exec-dot, .ide-exec.run .ide-exec-dot, .fr-local-row.progress .fr-local-dot, .ide-agent-dot.t-busy, .team-wait.w-running > i, .team-state.s-working > i, .team-state.s-running-tools > i),
+  :is(.ag-spinner, .src-spin, .cv-spin, .up-spin, .sw-menu, .modal, .toast) {
+    animation: none;
+  }
+  :is(.sw-panel-loading, .sdoc-loading) {
+    animation: none;
+    background: none;
+    color: var(--fg-3);
+  }
+}
+:root[data-motion='off'] :is(.ui-ring-arc, .ui-meter-bars > i, .ui-step-ring) {
+  transition: none;
+}
+:root[data-motion='off'] .ui-skeleton {
+  animation: none;
+  background-image: none;
+}
+:root[data-motion='off'] .ui-shimmer {
+  animation: none;
+  background: none;
+  color: var(--fg-1);
+}
+@media (forced-colors: active) {
+  :is(.sw-panel-loading, .sdoc-loading, .ui-shimmer) {
+    background: none;
+    color: CanvasText;
+  }
+  .ui-tip {
+    border-color: CanvasText;
+  }
+  .ui-meter-bars > i {
+    background: GrayText;
+  }
+  .ui-meter-bars > i.on {
+    background: CanvasText;
+  }
+  :is(.ui-entity, .ui-value, .ui-step-ring) {
+    border: 1px solid CanvasText;
+  }
+}

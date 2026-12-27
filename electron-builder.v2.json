@@ -1,0 +1,30 @@
+{
+  "appId": "app.lattice-aspect",
+  "productName": "Lattice Aspect",
+  "executableName": "Lattice Aspect",
+  "directories": { "app": "app-stage-v2", "output": "release/v2", "buildResources": "desktop/assets" },
+  "files": ["app-dist/**/*", "desktop/assets/*", "package.json", "!node_modules/**/*", "!native-bin/**/*"],
+  "extraResources": [{ "from": "app-stage-v2/native-bin", "to": "native-bin", "filter": ["**/*"] }, { "from": "LICENSE", "to": "LICENSE" }, { "from": "THIRD_PARTY_NOTICES.md", "to": "THIRD_PARTY_NOTICES.md" }],
+  "afterAllArtifactBuild": "desktop/beta-download.mjs",
+  "asar": true,
+  "npmRebuild": false,
+  "win": {
+    "target": [{ "target": "nsis", "arch": ["x64"] }],
+    "icon": "desktop/assets/icon.ico",
+    "requestedExecutionLevel": "asInvoker",
+    "signExecutable": false
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowElevation": false,
+    "allowToChangeInstallationDirectory": false,
+    "include": "desktop/installer-v2.nsh",
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Lattice Aspect",
+    "runAfterFinish": false,
+    "deleteAppDataOnUninstall": false,
+    "artifactName": "Lattice-Aspect-Setup-${version}.${ext}"
+  }
+}

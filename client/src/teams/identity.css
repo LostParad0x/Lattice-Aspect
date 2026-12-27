@@ -1,0 +1,11 @@
+/* Agent identity (2026-10-10): one hue and one shape per agent, on marks and thin rules only. Handles, roles and
+   provider names keep ordinary text colours; the provider keeps its own clay (Claude) or pearl (Codex) dot. */
+.agent-mark { flex: none; display: inline-block; vertical-align: -1px; overflow: visible; }
+.agent-label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.agent-label.compact { gap: 5px; }
+.agent-handle { color: var(--fg-0); font-weight: 600; white-space: nowrap; }
+.agent-role { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-2); font-size: var(--fs-0); }
+.agent-provider { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 0 6px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--fg-2); font-size: var(--fs-0); line-height: 15px; letter-spacing: 0.02em; white-space: nowrap; }
+.agent-provider i { width: 6px; height: 6px; border-radius: 50%; background: var(--fg-3); }
+.agent-provider.p-claude i { background: var(--claude-sphere, var(--claude)); }
+.agent-provider.p-codex i { background: var(--codex-sphere, var(--codex)); }

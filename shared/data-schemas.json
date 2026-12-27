@@ -1,0 +1,8 @@
+{
+ "about": "The stored schemas this build reads (Issues and Releases, package A2; shared/build-identity.ts). Each store that keeps data/<store>/schema.json ({ store, version, minReader, ignoredByOlder }) adds one line here, \"<store>\": <the reader version this build implements>, in the same change that makes the store. release.mjs copies it into each build's manifest as dataSchemas, and before a rollback refuses a build that cannot read a store it names, or one that does not name a store which older builds may not ignore. issues: server/issues/store.ts ISSUES_SCHEMA_VERSION (a test holds the two equal). collab (Shared projects, 2026-11-22): server/collab/engine/data-schema.ts COLLAB_SCHEMA_VERSION, declared by package 1B before its store exists (package 1C writes data/collab/schema.json with ignoredByOlder: true, so a build from before Shared projects leaves the folder alone); a test holds the two equal. lattice: server/db/data-schema.ts LATTICE_SCHEMA_VERSION (7), declared with minReader: 1 and ignoredByOlder: true while only additive/shadow tables exist (keeping PRAGMA user_version = 4 so predecessors reads: 5 and reads: 6 open OFF-mode shadow folders cleanly), floor 5 for legacy SQLite-only features, floor 6 (LATTICE_AUTHORITY_MIN_READER, PRAGMA user_version = 6) for authoritative SQLite stores (agents_sqlite / rooms_sqlite), and floor 7 (lazy migration 007, PRAGMA user_version = 7) ONLY when revision_annotation_provenance is written; a test holds the two equal.",
+ "stores": {
+  "issues": 1,
+  "collab": 1,
+  "lattice": 7
+ }
+}

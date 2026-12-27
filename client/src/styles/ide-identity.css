@@ -1,0 +1,910 @@
+/*
+  Agentic OS's own identity, on trial (2026-10-28). the owner, on the Harbor Echo response layer (ide-horizon.css,
+  response-layer.ts): "This is better and I like the motion effects. I still want the Agentic OS to have its own Visual
+  identity". The motion and light engine stays; each candidate below gives the app its own accent, motif, material, type
+  and mark, and the motif reads real state (identity.ts, IdentityMotif.tsx: <html data-crew>, --crew-busy, data-heat on
+  the panel holding a working agent, the roster's own state classes).
+  - constellation: the crew as a living network. Starlight on smoked glass; the dock's gaps and the roster are traces
+    joining nodes, and a working agent's pulse travels them in its own colour. Outfit. The A drawn as joined stars.
+  - ember: activity as heat. Copper on brushed dark metal; a working agent's panel and row breathe an ember underglow,
+    idle ones cool to graphite; the primary action has a molten core. Segoe UI Variable Display. A machined A, molten bar.
+  - signal: live signal traces. Rose phosphor on matte black glass; the crew's running trace across the top bar, a
+    waveform per agent, an oscilloscope line under the panel in use. JetBrains Mono. The A as one trace.
+  Chosen with ?identity=constellation|ember|signal (?identity=off returns to the current look). Every rule is scoped to
+  html[data-identity], so without a choice nothing here applies. Motion only under data-fx; decoration hidden in forced
+  colours. One file to review or remove.
+*/
+@property --heat {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.85;
+}
+@property --core {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.85;
+}
+
+/* ================================================================== every identity: the one warm accent, re-pointed */
+html[data-shell='spatial'][data-identity],
+html[data-shell='spatial'][data-identity] .th-scope {
+  /* the accent is the theme's (2026-11-20): an identity is now a motif, the decoration, and no longer a palette */
+  --id-rgb: var(--th-accent-base-rgb);
+  --id-2-rgb: var(--th-accent-alt-rgb);
+  --id-hi-rgb: var(--th-accent-hi-rgb);
+  --id-lo-rgb: var(--th-accent-lo-rgb);
+  /* the plates and faces every motif starts from: the theme's own surfaces, flat */
+  --hz-plate-face: linear-gradient(180deg, rgb(var(--th-sheen-rgb) / 0.03), rgb(var(--th-sheen-rgb) / 0) 26px), linear-gradient(180deg, var(--th-solid-panel), var(--th-solid-nav));
+  --hz-plate-edge: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.06), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.85 * var(--th-shade-k))), 0 18px 34px -26px rgb(var(--th-shade-rgb) / var(--th-shade-k));
+  --hz-face: linear-gradient(180deg, var(--th-solid-panel), var(--th-solid-nav));
+  --hz-face-hi: linear-gradient(180deg, var(--th-solid-raised), var(--th-solid-panel));
+  --hz-bevel: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.05), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.75 * var(--th-shade-k)));
+  --hz-accent-rgb: var(--id-rgb);
+  --hz-accent-2-rgb: var(--id-2-rgb);
+  --hz-accent-hi-rgb: var(--id-hi-rgb);
+  --hz-gold: rgb(var(--id-rgb));
+  --hz-gold-2: rgb(var(--id-2-rgb));
+  --hz-gold-hi: rgb(var(--id-hi-rgb));
+  --hz-gold-line: rgb(var(--id-rgb) / 0.58);
+  --hz-gold-glow: rgb(var(--id-rgb) / 0.38);
+  --ide-gold: rgb(var(--id-rgb));
+  --ide-gold-hi: rgb(var(--id-hi-rgb));
+  --ide-gold-lo: rgb(var(--id-lo-rgb));
+  --ide-gold-line: rgb(var(--id-rgb) / 0.5);
+  --ide-gold-fill: linear-gradient(180deg, rgb(var(--id-2-rgb)), rgb(var(--id-rgb)));
+  --accent: rgb(var(--id-rgb));
+  --accent-strong: rgb(var(--id-hi-rgb));
+  --accent-text: rgb(var(--id-2-rgb));
+  --accent-dim: rgb(var(--id-lo-rgb));
+  --accent-deep: color-mix(in srgb, rgb(var(--id-rgb)) 16%, #0c0c0c);
+  --accent-ink: #121212;
+  --accent-glow: 0 0 0 1px rgb(var(--id-rgb) / 0.42);
+  --accent-grad: linear-gradient(180deg, rgb(var(--id-2-rgb)), rgb(var(--id-rgb)));
+  --signal: rgb(var(--id-hi-rgb));
+  --sel-border: rgb(var(--id-rgb) / 0.62);
+  --sel-glow: inset 0 0 0 1px rgb(var(--id-rgb) / 0.2);
+  --line-accent: rgb(var(--id-rgb) / 0.6);
+  --lit-edge: rgb(var(--id-rgb) / 0.4);
+  --panel-border-strong: rgb(var(--id-rgb) / 0.5);
+  --sw-focus: 0 0 0 1px rgb(var(--id-hi-rgb)), 0 0 0 4px rgb(var(--id-hi-rgb) / 0.24);
+}
+/* the few tints the base sheets write as literals */
+html[data-shell='spatial'][data-identity] .dockview-theme-aos {
+  --dv-drag-over-background-color: rgb(var(--id-rgb) / 0.1);
+  --dv-drag-over-border-color: rgb(var(--id-rgb) / 0.7);
+  --dv-drag-over-border: 1px solid rgb(var(--id-rgb) / 0.7);
+  --dv-edge-dock-indicator-color: rgb(var(--id-rgb) / 0.85);
+  --dv-active-sash-color: rgb(var(--id-rgb) / 0.6);
+}
+html[data-shell='spatial'][data-identity] .ide-exec.busy {
+  border-color: rgb(var(--id-rgb) / 0.34);
+  color: rgb(var(--id-hi-rgb));
+}
+html[data-shell='spatial'][data-identity] .ide-exec.busy .ide-exec-dot,
+html[data-shell='spatial'][data-identity] .ide-exec.run .ide-exec-dot,
+html[data-shell='spatial'][data-identity] .ide-agent-dot.t-busy,
+html[data-shell='spatial'][data-identity] .ide-st-agents.busy .ide-st-dot {
+  background: rgb(var(--id-rgb));
+  box-shadow: 0 0 0 3px rgb(var(--id-rgb) / 0.18);
+  animation-name: id-pulse;
+}
+html[data-shell='spatial'][data-identity] .room-request.assignment {
+  border-color: rgb(var(--id-rgb) / 0.32) !important;
+}
+html[data-shell='spatial'][data-identity] :is(.room-reply.flash, .room-review-go.btn:hover, .room-path:hover, .ig-opt.on.d-review) {
+  background: rgb(var(--id-rgb) / 0.1);
+}
+html[data-shell='spatial'][data-identity] :is(.room-review-card, .ig-file.sel) {
+  background: linear-gradient(100deg, rgb(var(--id-rgb) / 0.12), rgb(var(--id-rgb) / 0.03));
+}
+html[data-shell='spatial'][data-identity] .room-composer.ag-composer:focus-within {
+  border-color: rgb(var(--id-rgb) / 0.45);
+  box-shadow: 0 0 0 3px rgb(var(--id-rgb) / 0.08);
+}
+@keyframes id-pulse {
+  50% {
+    box-shadow: 0 0 0 5px rgb(var(--id-rgb) / 0.05);
+  }
+}
+/* the motif layers drawn by IdentityMotif.tsx */
+.id-network,
+.id-trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.id-trace {
+  z-index: -1;
+}
+
+/* ================================================================== constellation */
+html[data-shell='spatial'][data-identity='constellation'] {
+  /* starlight: paler and whiter than gold, still warm */
+  --hz-display: 'Outfit Variable', 'Outfit', var(--font-ui);
+  --hz-data: 'Outfit Variable', 'Outfit', var(--font-ui);
+  /* smoked glass: the network and the stars behind show faintly through the panels */
+  --hz-plate-face: linear-gradient(180deg, rgb(var(--th-solid-raised-rgb) / 0.62), rgb(var(--th-solid-nav-rgb) / 0.7) 34%, rgb(var(--th-solid-nav-rgb) / 0.76));
+  --hz-plate-edge: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.08), inset 0 -1px 0 rgb(var(--th-shade-rgb) / calc(0.5 * var(--th-shade-k))), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k))), 0 26px 46px -30px rgb(var(--th-shade-rgb) / calc(0.95 * var(--th-shade-k)));
+  --hz-face: linear-gradient(180deg, rgb(var(--th-solid-raised-hi-rgb) / 0.72), rgb(var(--th-solid-panel-rgb) / 0.78));
+  --hz-face-hi: linear-gradient(180deg, rgb(var(--th-solid-raised-hi-rgb) / 0.78), rgb(var(--th-solid-raised-rgb) / 0.82));
+  --hz-overlay: var(--th-solid-overlay);
+  --ide-text-2: var(--th-text-secondary);
+}
+/* the night: finer, varied starlight, a faint band of the galaxy low across the room */
+html[data-shell='spatial'][data-identity='constellation'] .sw-shell:has(.dv-groupview) > .hz-deep {
+  background:
+    radial-gradient(circle at 13% 22%, rgb(var(--id-hi-rgb) / 0.5) 0 0.5px, transparent 1.3px) 0 0 / 173px 157px,
+    radial-gradient(circle at 67% 71%, rgb(var(--id-hi-rgb) / 0.34) 0 0.5px, transparent 1.2px) 0 0 / 211px 193px,
+    radial-gradient(circle at 41% 9%, rgb(var(--id-hi-rgb) / 0.62) 0 0.6px, transparent 1.4px) 0 0 / 263px 241px,
+    radial-gradient(circle at 82% 37%, rgb(var(--id-rgb) / 0.75) 0 0.7px, transparent 1.7px) 0 0 / 389px 353px,
+    radial-gradient(circle at 29% 83%, rgb(var(--id-hi-rgb) / 0.8) 0 0.9px, transparent 2px) 0 0 / 457px 419px,
+    radial-gradient(circle at 91% 54%, rgb(var(--id-hi-rgb) / 0.28) 0 0.5px, transparent 1.1px) 0 0 / 131px 149px,
+    radial-gradient(circle at 57% 31%, rgb(var(--id-hi-rgb) / 0.22) 0 0.4px, transparent 1px) 0 0 / 97px 89px,
+    radial-gradient(circle at 7% 63%, rgb(var(--id-rgb) / 0.7) 0 0.8px, transparent 1.9px) 0 0 / 523px 467px,
+    radial-gradient(1500px 420px at 62% 108%, rgb(var(--id-rgb) / 0.045), transparent 70%),
+    radial-gradient(1100px 600px at 8% -12%, rgb(var(--th-sheen-rgb) / 0.025), transparent 60%),
+    linear-gradient(180deg, var(--ide-bg), var(--hz-canvas));
+}
+html[data-shell='spatial'][data-identity='constellation'] .hz-room-light {
+  background: radial-gradient(720px circle at 50% 50%, rgb(var(--id-rgb) / 0.065), rgb(var(--id-rgb) / 0.02) 38%, transparent 64%);
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-top.sw-top {
+  background: linear-gradient(180deg, rgb(var(--th-solid-nav-rgb) / 0.72), rgb(var(--th-surface-stage-rgb) / 0.66));
+  backdrop-filter: blur(18px) saturate(1.1);
+}
+/* the brand's keyline: a fine trace leaving the mark, a star at each end */
+html[data-shell='spatial'][data-identity='constellation'] .ide-top.sw-top::after {
+  left: 16px;
+  width: 210px;
+  height: 5px;
+  bottom: -3px;
+  background:
+    radial-gradient(circle at 2.5px 2.5px, rgb(var(--id-hi-rgb)) 0 1.1px, rgb(var(--id-hi-rgb) / 0.35) 1.8px, transparent 2.6px) 0 0 / 5px 5px no-repeat,
+    radial-gradient(circle at 2.5px 2.5px, rgb(var(--id-hi-rgb) / 0.8) 0 0.8px, transparent 2.2px) 100% 0 / 5px 5px no-repeat,
+    linear-gradient(90deg, rgb(var(--id-rgb) / 0.7), rgb(var(--id-rgb) / 0.12)) 0 2px / 100% 1px no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 0 4px rgb(var(--id-rgb) / 0.4));
+}
+/* the name keeps its own capitals (Lattice Aspect), so no motif sets it in upper case */
+html[data-shell='spatial'][data-identity='constellation'] .ide-brand-text b {
+  font: 500 var(--fs-3) var(--hz-display);
+  letter-spacing: 0.12em;
+  color: var(--fg-0);
+}
+/* the network through the gaps sits on the night, under everything */
+html[data-shell='spatial'][data-identity='constellation'] .id-network {
+  z-index: 0;
+}
+
+/* navigation: the places on a fine trace, the current one a star on it */
+html[data-shell='spatial'][data-identity='constellation'] .ide-places::before {
+  width: 5px;
+  background: linear-gradient(180deg, rgb(var(--id-rgb) / 0), rgb(var(--id-rgb) / 0.22) 8%, rgb(var(--id-rgb) / 0.22) 92%, rgb(var(--id-rgb) / 0)) 2px 0 / 1px 100% no-repeat;
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-place.on {
+  background: linear-gradient(90deg, rgb(var(--id-rgb) / 0.075), rgb(var(--id-rgb) / 0.02) 70%, transparent);
+  color: rgb(var(--id-hi-rgb));
+  text-shadow: 0 0 14px rgb(var(--id-rgb) / 0.4);
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-place.on svg {
+  color: rgb(var(--id-hi-rgb));
+  filter: drop-shadow(0 0 5px rgb(var(--id-rgb) / 0.55));
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-place.on::before {
+  top: 50%;
+  bottom: auto;
+  left: -10.5px;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(var(--id-hi-rgb)) 0 1.5px, rgb(var(--id-rgb) / 0.55) 2.2px, transparent 3.5px);
+  box-shadow: 0 0 10px 2px rgb(var(--id-rgb) / 0.32);
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-nav.collapsed .ide-place.on::before {
+  left: -6px;
+}
+html[data-shell='spatial'][data-fx][data-identity='constellation'] .ide-place.on::before {
+  animation: id-c-node-in 520ms var(--hz-spring) both;
+}
+@keyframes id-c-node-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+html[data-shell='spatial'][data-identity='constellation'] :is(.ide-place, .sw-tab) {
+  font-family: var(--hz-display);
+  font-size: var(--fs-3);
+  letter-spacing: 0.012em;
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-nav-title {
+  font-weight: 500;
+  letter-spacing: 0.24em;
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-ws-tile {
+  border-color: rgb(var(--id-rgb) / 0.4);
+  background: radial-gradient(circle at 50% 30%, rgb(var(--id-rgb) / 0.14), transparent 70%), linear-gradient(180deg, rgb(var(--th-solid-raised-hi-rgb) / 0.8), rgb(var(--th-solid-nav-rgb) / 0.8));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.08), 0 0 16px -6px rgb(var(--id-rgb) / 0.5);
+  color: rgb(var(--id-hi-rgb));
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-ws-text b {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* the roster: the crew as nodes on one trace; a working agent's node burns in its own colour and passes a pulse on */
+html[data-shell='spatial'][data-identity='constellation'] .ide-roster {
+  position: relative;
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-roster::before {
+  content: '';
+  position: absolute;
+  top: 19px;
+  bottom: 19px;
+  left: 19.5px;
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(var(--id-rgb) / 0.34), rgb(var(--id-rgb) / 0.18) 50%, rgb(var(--id-rgb) / 0.34));
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-agent-tile {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  margin: 0 3px;
+  border: 1px solid color-mix(in srgb, var(--ident, #9a9792) 62%, transparent); /* identity: the slot colour's fallback */
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--ident, #9a9792) 24%, var(--ide-nav)), var(--ide-bg) 74%); /* identity: the slot colour's fallback */
+  box-shadow: 0 0 0 3px rgb(var(--th-solid-nav-rgb) / 0.92), 0 0 10px -3px color-mix(in srgb, var(--ident, #9a9792) 60%, transparent); /* identity: the slot colour's fallback */
+  color: var(--ident, #cfcfcf); /* identity: the slot colour's fallback */
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-agent-tile :is(.agent-mark, .agent-mark *) {
+  fill: var(--ident, #cfcfcf); /* identity: the slot colour's fallback */
+  stroke: var(--ident, #cfcfcf); /* identity: the slot colour's fallback */
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-agent-tile .agent-mark {
+  width: 11px;
+  height: 11px;
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-agent-tile > svg:not(.agent-mark) {
+  width: 13px;
+  height: 13px;
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-agent:has(.ide-agent-dot.t-busy) .ide-agent-tile {
+  border-color: var(--ident, rgb(var(--id-rgb)));
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--ident, rgb(var(--id-rgb))) 46%, var(--ide-nav)), var(--ide-bg) 78%);
+  box-shadow: 0 0 0 3px rgb(var(--th-solid-nav-rgb) / 0.92), 0 0 16px 1px color-mix(in srgb, var(--ident, rgb(var(--id-rgb))) 55%, transparent);
+  color: rgb(var(--id-hi-rgb));
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-agent:has(.ide-agent-dot.t-busy) .ide-agent-tile :is(.agent-mark, .agent-mark *) {
+  fill: rgb(var(--id-hi-rgb));
+  stroke: rgb(var(--id-hi-rgb));
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-agent:has(.ide-agent-dot:is(.t-off, .t-bad)) .ide-agent-tile {
+  opacity: 0.6;
+}
+/* waiting for the owner: a ring around the node, in the signal amber */
+html[data-shell='spatial'][data-identity='constellation'] .ide-agent:has(.ide-agent-dot.t-waits) .ide-agent-tile::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 1px solid rgb(var(--th-status-warn-rgb) / 0.7);
+  border-radius: 50%;
+  pointer-events: none;
+}
+html[data-shell='spatial'][data-fx][data-identity='constellation'] .ide-agent:has(.ide-agent-dot.t-waits) .ide-agent-tile::after {
+  animation: id-c-ring 2.2s ease-out infinite;
+}
+@keyframes id-c-ring {
+  from {
+    opacity: 1;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+/* the pulse a working agent sends along the trace to the next node (from the last one, back up to the one before) */
+html[data-shell='spatial'][data-identity='constellation'] .ide-agent::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: 19px;
+  left: 17.5px;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background: rgb(var(--id-hi-rgb));
+  box-shadow: 0 0 6px 2px var(--ident, rgb(var(--id-rgb))), 0 0 14px 3px color-mix(in srgb, var(--ident, rgb(var(--id-rgb))) 45%, transparent);
+}
+html[data-shell='spatial'][data-fx][data-identity='constellation'] .ide-agent:has(.ide-agent-dot.t-busy):not(:last-child)::after {
+  animation: id-c-travel 2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+html[data-shell='spatial'][data-fx][data-identity='constellation'] .ide-agent:has(.ide-agent-dot.t-busy):last-child:not(:first-child)::after {
+  animation: id-c-travel-up 2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes id-c-travel {
+  0%,
+  12% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  24% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+@keyframes id-c-travel-up {
+  0%,
+  12% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  24% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-agent-dot {
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-agent-dot.t-busy {
+  background: rgb(var(--id-hi-rgb));
+  box-shadow: 0 0 8px 2px rgb(var(--id-rgb) / 0.55);
+  animation: none;
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-agent.on .ide-agent-main,
+html[data-shell='spatial'][data-identity='constellation'] .ide-agent-main:hover {
+  box-shadow: none;
+  background: linear-gradient(90deg, rgb(var(--id-rgb) / 0.06), transparent 80%);
+}
+
+/* panels: smoked glass; the one in use carries a star at its chamfer; a working agent's panel takes its colour */
+html[data-shell='spatial'][data-identity='constellation'] .dockview-theme-aos .dv-groupview:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+  background: var(--hz-plate-face);
+}
+html[data-shell='spatial'][data-identity='constellation'] .dockview-theme-aos .dv-groupview.dv-active-group:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']),
+html[data-shell='spatial'][data-identity='constellation'] .dockview-theme-aos .dv-groupview.dv-active-group {
+  background:
+    radial-gradient(circle at calc(100% - 13px) 0.5px, rgb(var(--id-hi-rgb)) 0 1.2px, rgb(var(--id-rgb) / 0.4) 2px, transparent 4px),
+    radial-gradient(circle at calc(100% - 0.5px) 13px, rgb(var(--id-hi-rgb)) 0 1.2px, rgb(var(--id-rgb) / 0.4) 2px, transparent 4px),
+    linear-gradient(225deg, transparent calc(50% - 0.6px), rgb(var(--id-rgb) / 0.85) calc(50% - 0.6px), rgb(var(--id-rgb) / 0.85) calc(50% + 0.6px), transparent calc(50% + 0.6px)) top right / 13px 13px no-repeat,
+    var(--hz-plate-face);
+}
+html[data-shell='spatial'][data-identity='constellation'] .dockview-theme-aos .dv-groupview[data-heat] {
+  --hz-edge: color-mix(in srgb, var(--heat-ident, rgb(var(--id-rgb))) 42%, transparent);
+  border-color: color-mix(in srgb, var(--heat-ident, rgb(var(--id-rgb))) 42%, transparent);
+}
+html[data-shell='spatial'][data-identity='constellation'] .dockview-theme-aos .dv-active-group .dv-tab.dv-active-tab::before {
+  background: linear-gradient(90deg, rgb(var(--id-rgb) / 0.1), rgb(var(--id-hi-rgb) / 0.9) 30%, rgb(var(--id-rgb) / 0.5) 80%, rgb(var(--id-rgb) / 0.1));
+  box-shadow: 0 -1px 10px 1px rgb(var(--id-rgb) / 0.28);
+}
+html[data-shell='spatial'][data-identity='constellation'] .sw-ph-title,
+html[data-shell='spatial'][data-identity='constellation'] .empty h4,
+html[data-shell='spatial'][data-identity='constellation'] .sw-onboard h1 {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+html[data-shell='spatial'][data-identity='constellation'] .ide-status {
+  background: linear-gradient(180deg, rgb(var(--th-solid-nav-rgb) / 0.86), rgb(var(--th-surface-stage-rgb) / 0.9));
+  font-size: var(--fs-1);
+  letter-spacing: 0.03em;
+}
+
+/* buttons: smoked graphite; the primary frosted starlight, a star resting on its top edge */
+html[data-shell='spatial'][data-identity='constellation'] .btn {
+  border-color: rgb(var(--th-veil-rgb) / 0.11);
+  color: var(--fg-1);
+}
+html[data-shell='spatial'][data-identity='constellation'] :is(.btn.primary, .btn.gold, .ed-task.btn) {
+  border-color: rgb(var(--th-veil-rgb) / 0.12);
+  background:
+    radial-gradient(circle at 9px 1.5px, rgb(var(--id-hi-rgb)) 0 1.1px, rgb(var(--id-hi-rgb) / 0.5) 1.8px, transparent 3.6px),
+    radial-gradient(circle at calc(100% - 9px) 1.5px, rgb(var(--id-hi-rgb)) 0 1.1px, rgb(var(--id-hi-rgb) / 0.5) 1.8px, transparent 3.6px),
+    linear-gradient(90deg, transparent 9px, rgb(var(--id-hi-rgb) / 0.75) 9px, rgb(var(--id-rgb) / 0.35) 50%, rgb(var(--id-hi-rgb) / 0.75) calc(100% - 9px), transparent calc(100% - 9px)) 0 1px / 100% 1px no-repeat,
+    radial-gradient(120% 90% at 50% -30%, rgb(var(--id-rgb) / 0.16), transparent 70%),
+    linear-gradient(180deg, rgb(var(--th-solid-raised-hi-rgb) / 0.8), rgb(var(--th-solid-nav-rgb) / 0.85));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.05), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k))), 0 -6px 16px -10px rgb(var(--id-rgb) / 0.5);
+  background-repeat: no-repeat;
+  color: rgb(var(--id-hi-rgb));
+  text-shadow: 0 0 10px rgb(var(--id-rgb) / 0.35);
+}
+html[data-shell='spatial'][data-identity='constellation'] :is(.btn.primary, .btn.gold, .ed-task.btn):hover:not(:disabled) {
+  border-color: rgb(var(--id-rgb) / 0.24);
+  background:
+    radial-gradient(circle at 9px 1.5px, rgb(var(--th-sheen-rgb)) 0 1.3px, rgb(var(--id-hi-rgb) / 0.65) 2.1px, transparent 4.4px),
+    radial-gradient(circle at calc(100% - 9px) 1.5px, rgb(var(--th-sheen-rgb)) 0 1.3px, rgb(var(--id-hi-rgb) / 0.65) 2.1px, transparent 4.4px),
+    linear-gradient(90deg, transparent 9px, rgb(var(--id-hi-rgb)) 9px, rgb(var(--id-rgb) / 0.6) 50%, rgb(var(--id-hi-rgb)) calc(100% - 9px), transparent calc(100% - 9px)) 0 1px / 100% 1px no-repeat,
+    radial-gradient(120% 100% at 50% -30%, rgb(var(--id-rgb) / 0.24), transparent 72%),
+    linear-gradient(180deg, rgb(var(--th-solid-raised-hi-rgb) / 0.85), rgb(var(--th-solid-nav-rgb) / 0.88));
+  background-repeat: no-repeat;
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.06), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k))), 0 -8px 22px -10px rgb(var(--id-rgb) / 0.65);
+  color: var(--fg-0);
+}
+html[data-shell='spatial'][data-identity='constellation'] .btn[aria-pressed='true'] {
+  box-shadow: inset 0 -2px 0 rgb(var(--id-rgb) / 0.85);
+  color: rgb(var(--id-hi-rgb));
+}
+
+/* ================================================================== ember */
+html[data-shell='spatial'][data-identity='ember'] {
+  /* copper running to ember: redder and hotter than gold */
+  --hz-display: 'Segoe UI Variable Display', 'Segoe UI', var(--font-ui);
+  --hz-data: 'Cascadia Mono', 'Cascadia Code', Consolas, ui-monospace, monospace;
+  /* brushed dark metal: fine horizontal grain in light and dark streaks over graphite */
+  --id-brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.75' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.12 0 0 0 -0.043'/%3E%3C/filter%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.9' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.2 0 0 0 0.085'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23a)'/%3E%3Crect width='320' height='320' filter='url(%23b)'/%3E%3C/svg%3E");
+  --hz-plate-face: var(--id-brush), radial-gradient(900px 300px at 20% -14%, rgb(var(--th-sheen-rgb) / 0.045), transparent 66%), linear-gradient(180deg, var(--th-solid-raised) 0%, var(--th-solid-panel) 44%, var(--th-solid-nav) 100%);
+  --hz-plate-edge: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.09), inset 0 -1px 0 rgb(var(--th-shade-rgb) / calc(0.6 * var(--th-shade-k))), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.65 * var(--th-shade-k))), 0 22px 40px -28px rgb(var(--th-shade-rgb) / calc(0.95 * var(--th-shade-k)));
+  --hz-face: var(--id-brush), linear-gradient(180deg, var(--th-solid-raised-hi), var(--th-solid-panel));
+  --hz-face-hi: var(--id-brush), linear-gradient(180deg, var(--th-solid-raised-hi), var(--th-solid-raised));
+  --hz-bevel: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.09), inset 0 -1px 0 rgb(var(--th-shade-rgb) / calc(0.4 * var(--th-shade-k))), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.6 * var(--th-shade-k)));
+}
+/* the room: dark metal, warmed from below as the crew works */
+html[data-shell='spatial'][data-identity='ember'] .sw-shell:has(.dv-groupview) > .hz-deep {
+  background:
+    radial-gradient(1800px 520px at 50% 114%, rgb(var(--id-rgb) / calc(0.045 + 0.04 * min(var(--crew-busy, 0), 3))), transparent 72%),
+    radial-gradient(1200px 700px at 12% -10%, rgb(var(--th-sheen-rgb) / 0.02), transparent 60%),
+    linear-gradient(180deg, var(--ide-bg), var(--hz-canvas));
+}
+html[data-shell='spatial'][data-identity='ember'] .hz-room-light {
+  background: radial-gradient(720px circle at 50% 50%, rgb(var(--id-hi-rgb) / 0.06), rgb(var(--id-hi-rgb) / 0.018) 38%, transparent 64%);
+}
+html[data-shell='spatial'][data-identity='ember'] .ide-top.sw-top {
+  background: var(--id-brush), linear-gradient(180deg, var(--ide-panel), var(--ide-nav));
+  backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.06), inset 0 -1px 0 rgb(var(--th-shade-rgb) / calc(0.6 * var(--th-shade-k))), 0 14px 26px -22px rgb(var(--th-shade-rgb) / calc(0.95 * var(--th-shade-k)));
+}
+/* the keyline: a hot seam cooling as it runs */
+html[data-shell='spatial'][data-identity='ember'] .ide-top.sw-top::after {
+  width: 190px;
+  background: linear-gradient(90deg, color-mix(in srgb, rgb(var(--id-hi-rgb)), rgb(var(--th-sheen-rgb)) 65%), rgb(var(--id-hi-rgb)) 14%, rgb(var(--id-rgb) / 0.75) 40%, rgb(var(--id-rgb) / 0));
+  box-shadow: 0 0 10px rgb(var(--id-2-rgb) / 0.55);
+}
+html[data-shell='spatial'][data-identity='ember'] .ide-brand-text b {
+  font: 800 var(--fs-4) var(--hz-display);
+  letter-spacing: 0.005em;
+  color: var(--fg-0);
+}
+html[data-shell='spatial'][data-identity='ember'] .ide-nav-title {
+  font: 600 var(--fs-0) var(--hz-data);
+  letter-spacing: 0.2em;
+  color: var(--fg-3);
+}
+html[data-shell='spatial'][data-identity='ember'] :is(.sw-ph-title, .ide-ws-text b, .ide-tool-pop-head b, .empty h4, .sw-onboard h1) {
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+/* navigation: the spine a machined channel with a copper edge; the current place, a molten guide */
+html[data-shell='spatial'][data-identity='ember'] .ide-places::before {
+  background: linear-gradient(90deg, rgb(var(--id-rgb) / 0.38), var(--ide-bg) 1px, rgb(var(--th-sheen-rgb) / 0.06) 3px, var(--ide-bg));
+}
+html[data-shell='spatial'][data-identity='ember'] .ide-place.on {
+  background: radial-gradient(46% 130% at 0% 50%, rgb(var(--id-rgb) / 0.2), transparent 72%), var(--id-brush), linear-gradient(90deg, rgb(var(--th-veil-rgb) / 0.07), rgb(var(--th-veil-rgb) / 0.02) 70%, transparent);
+  color: color-mix(in srgb, rgb(var(--id-hi-rgb)), var(--fg-0) 25%);
+}
+html[data-shell='spatial'][data-identity='ember'] .ide-place.on::before {
+  width: 2px;
+  left: -10.5px;
+  background: linear-gradient(transparent, rgb(var(--id-2-rgb)) 16%, color-mix(in srgb, rgb(var(--id-hi-rgb)), rgb(var(--th-sheen-rgb)) 70%) 50%, rgb(var(--id-2-rgb)) 84%, transparent);
+  box-shadow: 0 0 6px 1px rgb(var(--id-2-rgb) / 0.7), 2px 0 16px 3px rgb(var(--id-rgb) / 0.35);
+}
+html[data-shell='spatial'][data-identity='ember'] .ide-ws-tile {
+  border-color: rgb(var(--th-veil-rgb) / 0.14);
+  background: radial-gradient(90% 60% at 50% 115%, rgb(var(--id-rgb) / 0.38), transparent 72%), var(--id-brush), linear-gradient(180deg, var(--ide-raised-2), var(--ide-panel));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.1), inset 0 -1px 0 rgb(var(--id-hi-rgb) / 0.55), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.6 * var(--th-shade-k)));
+  color: color-mix(in srgb, rgb(var(--id-hi-rgb)), var(--fg-0) 30%);
+}
+
+/* the roster: idle agents on cool metal tiles; a working one's row breathes an ember underglow, its dot a live coal */
+html[data-shell='spatial'][data-identity='ember'] .ide-agent-tile {
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.12);
+  border-radius: 2px;
+  background: var(--id-brush), linear-gradient(180deg, var(--ide-raised-2), var(--ide-panel));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.09), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.6 * var(--th-shade-k)));
+  color: var(--ident, #cfcfcf); /* identity: the slot colour's fallback */
+}
+html[data-shell='spatial'][data-identity='ember'] .ide-agent-tile :is(.agent-mark, .agent-mark *) {
+  fill: var(--ident, #cfcfcf); /* identity: the slot colour's fallback */
+  stroke: var(--ident, #cfcfcf); /* identity: the slot colour's fallback */
+}
+html[data-shell='spatial'][data-identity='ember'] .ide-agent:has(.ide-agent-dot.t-busy) .ide-agent-main {
+  background: radial-gradient(60% 110% at 14% 130%, rgb(var(--id-rgb) / calc(0.32 * var(--heat))), transparent 72%), linear-gradient(90deg, rgb(var(--th-veil-rgb) / 0.03), transparent);
+  box-shadow: none;
+}
+html[data-shell='spatial'][data-identity='ember'] .ide-agent:has(.ide-agent-dot.t-busy) .ide-agent-tile {
+  border-color: rgb(var(--id-hi-rgb) / calc(0.35 + 0.3 * var(--heat)));
+  background: radial-gradient(100% 70% at 50% 118%, rgb(var(--id-rgb) / calc(0.65 * var(--heat))), transparent 72%), var(--id-brush), linear-gradient(180deg, var(--ide-raised-2), var(--ide-panel));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.1), 0 6px 16px -4px rgb(var(--id-rgb) / calc(0.75 * var(--heat)));
+}
+html[data-shell='spatial'][data-fx][data-identity='ember'] .ide-agent:has(.ide-agent-dot.t-busy) {
+  animation: id-e-breathe 3.2s ease-in-out infinite alternate;
+}
+html[data-shell='spatial'][data-identity='ember'] .ide-agent-dot.t-busy {
+  background: radial-gradient(circle at 40% 35%, color-mix(in srgb, rgb(var(--id-hi-rgb)), rgb(var(--th-sheen-rgb)) 75%), rgb(var(--id-2-rgb)) 45%, rgb(var(--id-lo-rgb)));
+  box-shadow: 0 0 calc(4px + 5px * var(--heat)) 1px rgb(var(--id-rgb) / 0.75);
+  animation: none;
+}
+html[data-shell='spatial'][data-identity='ember'] .ide-agent:has(.ide-agent-dot:is(.t-ok, .t-off)) .ide-agent-tile {
+  filter: saturate(0.55);
+}
+@keyframes id-e-breathe {
+  from {
+    --heat: 0.5;
+  }
+  to {
+    --heat: 1;
+  }
+}
+
+/* panels: brushed plates; the panel holding a working agent glows from beneath, waiting ones hold a steady amber rim */
+html[data-shell='spatial'][data-identity='ember'] .dockview-theme-aos .dv-groupview:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+  background: var(--hz-plate-face);
+}
+html[data-shell='spatial'][data-identity='ember'] .dockview-theme-aos .dv-groupview.dv-active-group:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+  background:
+    linear-gradient(225deg, transparent calc(50% - 0.6px), rgb(var(--id-2-rgb)) calc(50% - 0.6px), rgb(var(--id-2-rgb)) calc(50% + 0.6px), transparent calc(50% + 0.6px)) top right / 13px 13px no-repeat,
+    var(--hz-plate-face);
+}
+html[data-shell='spatial'][data-identity='ember'] .dockview-theme-aos .dv-groupview[data-heat='busy'] {
+  --hz-edge: rgb(var(--id-2-rgb) / calc(0.18 + 0.3 * var(--heat)));
+  border-color: rgb(var(--id-2-rgb) / calc(0.18 + 0.3 * var(--heat)));
+  background: radial-gradient(140% 52% at 50% 116%, rgb(var(--id-rgb) / calc(0.2 * var(--heat))), transparent 72%), var(--hz-plate-face);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.08), inset 0 -1px 0 rgb(var(--id-hi-rgb) / calc(0.8 * var(--heat))), inset 0 -22px 34px -26px rgb(var(--id-rgb) / calc(0.7 * var(--heat))), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.6 * var(--th-shade-k))), 0 22px 48px -22px rgb(var(--id-rgb) / calc(0.5 * var(--heat)));
+}
+html[data-shell='spatial'][data-identity='ember'] .dockview-theme-aos .dv-groupview.dv-active-group[data-heat='busy'] {
+  background:
+    linear-gradient(225deg, transparent calc(50% - 0.6px), rgb(var(--id-2-rgb)) calc(50% - 0.6px), rgb(var(--id-2-rgb)) calc(50% + 0.6px), transparent calc(50% + 0.6px)) top right / 13px 13px no-repeat,
+    radial-gradient(140% 52% at 50% 116%, rgb(var(--id-rgb) / calc(0.2 * var(--heat))), transparent 72%),
+    var(--hz-plate-face);
+}
+html[data-shell='spatial'][data-fx][data-identity='ember'] .dockview-theme-aos .dv-groupview[data-heat='busy'] {
+  animation: id-e-breathe 3.6s ease-in-out infinite alternate;
+}
+html[data-shell='spatial'][data-identity='ember'] .dockview-theme-aos .dv-groupview[data-heat='waits'] {
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.08), inset 0 -1px 0 rgb(var(--th-status-warn-rgb) / 0.75), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.6 * var(--th-shade-k))), 0 18px 36px -24px rgb(var(--th-status-warn-rgb) / 0.35);
+}
+/* the open tab's underline: a seam with a white-hot core */
+html[data-shell='spatial'][data-identity='ember'] .dockview-theme-aos .dv-active-group .dv-tab.dv-active-tab::before {
+  height: 2px;
+  background: linear-gradient(90deg, rgb(var(--id-rgb) / 0.15), rgb(var(--id-2-rgb)) 22%, color-mix(in srgb, rgb(var(--id-hi-rgb)), rgb(var(--th-sheen-rgb)) 70%) 50%, rgb(var(--id-2-rgb)) 78%, rgb(var(--id-rgb) / 0.15));
+  box-shadow: 0 -1px 10px 1px rgb(var(--id-rgb) / 0.5);
+}
+html[data-shell='spatial'][data-identity='ember'] .ide-status {
+  background: var(--id-brush), linear-gradient(180deg, var(--ide-nav), var(--ide-bg));
+}
+html[data-shell='spatial'][data-identity='ember'] .ide-exec.busy {
+  background: radial-gradient(80% 120% at 50% 140%, rgb(var(--id-rgb) / 0.35), transparent 70%), var(--hz-face);
+  box-shadow: var(--hz-bevel), inset 0 -1px 0 rgb(var(--id-hi-rgb) / 0.7);
+}
+
+/* buttons: metal keys; the primary carries a molten core along its base */
+html[data-shell='spatial'][data-identity='ember'] :is(.btn.primary, .btn.gold, .ed-task.btn) {
+  border-color: rgb(var(--th-veil-rgb) / 0.13);
+  background: radial-gradient(70% 120% at 50% 140%, rgb(var(--id-rgb) / calc(0.5 * var(--core))), transparent 70%), var(--id-brush), linear-gradient(180deg, var(--ide-raised-2), var(--ide-panel));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.1), inset 0 -1px 0 rgb(var(--id-hi-rgb) / calc(0.95 * var(--core))), inset 0 -5px 8px -4px rgb(var(--id-rgb) / calc(0.8 * var(--core))), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k))), 0 9px 18px -10px rgb(var(--id-rgb) / calc(0.65 * var(--core)));
+  color: color-mix(in srgb, rgb(var(--id-hi-rgb)), var(--fg-0) 40%);
+  transition: --core 240ms ease, border-color 140ms ease, color 140ms ease, transform 380ms var(--hz-spring);
+}
+html[data-shell='spatial'][data-identity='ember'] :is(.btn.primary, .btn.gold, .ed-task.btn):hover:not(:disabled) {
+  --core: 1.3;
+  border-color: rgb(var(--id-hi-rgb) / 0.4);
+  background: radial-gradient(70% 120% at 50% 140%, rgb(var(--id-rgb) / calc(0.5 * var(--core))), transparent 70%), var(--id-brush), linear-gradient(180deg, var(--ide-raised-2), var(--ide-raised));
+  color: color-mix(in srgb, rgb(var(--id-hi-rgb)), var(--fg-0) 70%);
+  animation: none;
+}
+html[data-shell='spatial'][data-fx][data-identity='ember'] :is(.btn.primary, .btn.gold, .ed-task.btn):not(:disabled) {
+  animation: id-e-core 2.8s ease-in-out infinite alternate;
+}
+@keyframes id-e-core {
+  from {
+    --core: 0.68;
+  }
+  to {
+    --core: 1;
+  }
+}
+html[data-shell='spatial'][data-identity='ember'] .btn[aria-pressed='true'] {
+  border-color: rgb(var(--th-veil-rgb) / 0.16);
+  box-shadow: inset 0 -2px 0 rgb(var(--id-2-rgb)), 0 4px 10px -6px rgb(var(--id-rgb) / 0.6);
+  color: color-mix(in srgb, rgb(var(--id-hi-rgb)), var(--fg-0) 30%);
+}
+
+/* ================================================================== signal */
+html[data-shell='spatial'][data-identity='signal'] {
+  /* violet phosphor (the owner, 2026-10-28) */
+  --hz-display: 'JetBrains Mono Variable', 'JetBrains Mono', 'Cascadia Mono', ui-monospace, monospace;
+  --hz-data: 'JetBrains Mono Variable', 'JetBrains Mono', 'Cascadia Mono', ui-monospace, monospace;
+  /* the traces, as masks (white = drawn): an agent's line idle, working, waiting and still; the panel scope idle and live */
+  --wave-idle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='14'%3E%3Cfilter id='g'%3E%3CfeGaussianBlur stdDeviation='0.9'/%3E%3C/filter%3E%3Cg fill='none' stroke='%23fff' stroke-linejoin='round'%3E%3Cpath filter='url(%23g)' stroke-width='2.6' stroke-opacity='0.5' d='M0 7H22L23.5 5.2 25 8.6 26 7H38'/%3E%3Cpath stroke-width='1.2' d='M0 7H22L23.5 5.2 25 8.6 26 7H38'/%3E%3C/g%3E%3C/svg%3E");
+  --wave-busy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='14'%3E%3Cfilter id='g'%3E%3CfeGaussianBlur stdDeviation='0.9'/%3E%3C/filter%3E%3Cg fill='none' stroke='%23fff' stroke-linejoin='round'%3E%3Cpath filter='url(%23g)' stroke-width='2.6' stroke-opacity='0.55' d='M0 7H3L4.5 3.5 6 10.5 7.5 5 9 8.5 10.5 7H14L15.5 1.5 17 12.5 18.5 4.5 20 9 21.5 7H25L26.5 5 28 9.5 29.5 6 31 7.5 32.5 7H38'/%3E%3Cpath stroke-width='1.2' d='M0 7H3L4.5 3.5 6 10.5 7.5 5 9 8.5 10.5 7H14L15.5 1.5 17 12.5 18.5 4.5 20 9 21.5 7H25L26.5 5 28 9.5 29.5 6 31 7.5 32.5 7H38'/%3E%3C/g%3E%3C/svg%3E");
+  --wave-ping: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='14'%3E%3Cfilter id='g'%3E%3CfeGaussianBlur stdDeviation='0.9'/%3E%3C/filter%3E%3Cg fill='none' stroke='%23fff' stroke-linejoin='round'%3E%3Cpath filter='url(%23g)' stroke-width='2.6' stroke-opacity='0.55' d='M0 7H14L15 2 16.2 12 17.2 7H19L20 3.5 21 10 22 7H38'/%3E%3Cpath stroke-width='1.2' d='M0 7H14L15 2 16.2 12 17.2 7H19L20 3.5 21 10 22 7H38'/%3E%3C/g%3E%3C/svg%3E");
+  --wave-flat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='14'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.2' d='M0 7H38'/%3E%3C/svg%3E");
+  --scope-idle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='12'%3E%3Cfilter id='g'%3E%3CfeGaussianBlur stdDeviation='0.9'/%3E%3C/filter%3E%3Cg fill='none' stroke='%23fff' stroke-linejoin='round'%3E%3Cpath filter='url(%23g)' stroke-width='2.6' stroke-opacity='0.5' d='M0 11H98L100 9.6 102 11H106L108 3.5 110.5 12 112.5 9.8 114 11H180'/%3E%3Cpath stroke-width='1.1' d='M0 11H98L100 9.6 102 11H106L108 3.5 110.5 12 112.5 9.8 114 11H180'/%3E%3C/g%3E%3C/svg%3E");
+  --scope-busy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='12'%3E%3Cfilter id='g'%3E%3CfeGaussianBlur stdDeviation='0.9'/%3E%3C/filter%3E%3Cg fill='none' stroke='%23fff' stroke-linejoin='round'%3E%3Cpath filter='url(%23g)' stroke-width='2.6' stroke-opacity='0.5' d='M0 11H6L8 6 10 11 14 9 17 11 20 4 23 11 27 8 30 11H36L38 2 41 11 44 7 47 11 53 10 56 5 59 11H66L68 8 70 11 76 6 79 11H84L87 1.5 90 11 93 7.5 96 11H104L107 6 110 11 113 9 116 11 122 3.5 125 11 130 8 133 11H140L143 6.5 146 11 152 10 155 4 158 11H164L166 8.5 169 11 175 9 178 11H180'/%3E%3Cpath stroke-width='1.1' d='M0 11H6L8 6 10 11 14 9 17 11 20 4 23 11 27 8 30 11H36L38 2 41 11 44 7 47 11 53 10 56 5 59 11H66L68 8 70 11 76 6 79 11H84L87 1.5 90 11 93 7.5 96 11H104L107 6 110 11 113 9 116 11 122 3.5 125 11 130 8 133 11H140L143 6.5 146 11 152 10 155 4 158 11H164L166 8.5 169 11 175 9 178 11H180'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* the room: matte black with a faint graticule, the grid of an instrument's screen */
+html[data-shell='spatial'][data-identity='signal'] .sw-shell:has(.dv-groupview) > .hz-deep {
+  background:
+    radial-gradient(circle, rgb(var(--th-veil-rgb) / 0.075) 0 0.6px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgb(var(--th-veil-rgb) / 0.022) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(180deg, rgb(var(--th-veil-rgb) / 0.022) 1px, transparent 1px) 0 0 / 120px 120px,
+    radial-gradient(1200px 600px at 50% -20%, rgb(var(--id-rgb) / 0.03), transparent 65%),
+    var(--hz-canvas);
+}
+html[data-shell='spatial'][data-identity='signal'] .hz-room-light {
+  background: radial-gradient(720px circle at 50% 50%, rgb(var(--id-rgb) / 0.05), rgb(var(--id-rgb) / 0.014) 38%, transparent 64%);
+}
+/* the top bar: matte black, carrying the crew's running trace between its controls (SignalTrace) */
+html[data-shell='spatial'][data-identity='signal'] .ide-top.sw-top {
+  isolation: isolate;
+  background: linear-gradient(180deg, var(--ide-nav), var(--ide-bg));
+  backdrop-filter: none;
+  border-bottom-color: rgb(var(--th-veil-rgb) / 0.08);
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-top.sw-top::after {
+  display: none;
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-top :is(.ide-chip, .ide-exec, .ide-search.sw-search) {
+  background: var(--ide-bg);
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-brand-text b {
+  font: 600 var(--fs-4) var(--hz-display);
+  letter-spacing: 0.04em;
+  color: var(--fg-0);
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-nav-title {
+  font: 600 var(--fs-0) var(--hz-data);
+  letter-spacing: 0.16em;
+}
+html[data-shell='spatial'][data-identity='signal'] :is(.sw-ph-title, .ide-ws-text b, .ide-tool-pop-head b, .empty h4) {
+  font-size: var(--fs-3);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+html[data-shell='spatial'][data-identity='signal'] .sw-tab {
+  font: 500 var(--fs-1) var(--hz-data);
+  letter-spacing: 0;
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-status {
+  background: var(--ide-bg);
+}
+
+/* navigation: the current place glows as phosphor does, with a little bloom */
+html[data-shell='spatial'][data-identity='signal'] .ide-places::before {
+  background: linear-gradient(90deg, rgb(var(--id-rgb) / 0.25), var(--ide-bg) 1px, rgb(var(--th-sheen-rgb) / 0.04) 3px, var(--ide-bg));
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-place.on {
+  background: linear-gradient(90deg, rgb(var(--id-rgb) / 0.09), rgb(var(--id-rgb) / 0.02) 70%, transparent);
+  color: rgb(var(--id-hi-rgb));
+  text-shadow: 0 0 10px rgb(var(--id-rgb) / 0.55);
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-place.on svg {
+  color: rgb(var(--id-2-rgb));
+  filter: drop-shadow(0 0 4px rgb(var(--id-rgb) / 0.7));
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-place.on::before {
+  background: linear-gradient(transparent, rgb(var(--id-rgb)) 16%, color-mix(in srgb, rgb(var(--id-hi-rgb)), rgb(var(--th-sheen-rgb)) 60%) 50%, rgb(var(--id-rgb)) 84%, transparent);
+  box-shadow: 1px 0 3px rgb(var(--id-2-rgb)), 2px 0 12px 3px rgb(var(--id-rgb) / 0.45);
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-ws-tile {
+  border-color: rgb(var(--id-rgb) / 0.45);
+  background: var(--ide-bg);
+  box-shadow: inset 0 0 12px -4px rgb(var(--id-rgb) / 0.5), 0 0 14px -6px rgb(var(--id-rgb) / 0.5);
+  color: color-mix(in srgb, rgb(var(--id-2-rgb)), rgb(var(--id-hi-rgb)) 35%);
+}
+
+/* the roster: each agent's own trace in its own colour, busy, idle, waiting (amber) or stopped (red) */
+html[data-shell='spatial'][data-identity='signal'] .ide-agent-main {
+  padding-right: 48px;
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-agent-tile {
+  border: 1px solid color-mix(in srgb, var(--ident, #9a9792) 48%, transparent); /* identity: the slot colour's fallback */
+  border-radius: 2px;
+  background: var(--ide-bg);
+  box-shadow: inset 0 0 10px -3px color-mix(in srgb, var(--ident, #9a9792) 45%, transparent); /* identity: the slot colour's fallback */
+  color: var(--ident, #cfcfcf); /* identity: the slot colour's fallback */
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-agent-tile :is(.agent-mark, .agent-mark *) {
+  fill: var(--ident, #cfcfcf); /* identity: the slot colour's fallback */
+  stroke: var(--ident, #cfcfcf); /* identity: the slot colour's fallback */
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-agent-dot {
+  right: 6px;
+  width: 34px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 0;
+  background: var(--ident, rgb(var(--id-rgb)));
+  box-shadow: none;
+  opacity: 0.6;
+  animation: none;
+  -webkit-mask: var(--wave-idle) repeat-x 0 50% / 38px 14px;
+  mask: var(--wave-idle) repeat-x 0 50% / 38px 14px;
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-agent-dot.t-busy {
+  background: var(--ident, rgb(var(--id-rgb)));
+  opacity: 1;
+  -webkit-mask-image: var(--wave-busy);
+  mask-image: var(--wave-busy);
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-agent-dot.t-waits {
+  opacity: 1;
+  background: var(--ide-amber);
+  -webkit-mask-image: var(--wave-ping);
+  mask-image: var(--wave-ping);
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-agent-dot:is(.t-bad, .t-off) {
+  -webkit-mask-image: var(--wave-flat);
+  mask-image: var(--wave-flat);
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-agent-dot.t-bad {
+  background: var(--ide-red);
+  opacity: 0.85;
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-agent-dot.t-off {
+  opacity: 0.3;
+}
+/* Signal's endless motion (the agents' waves, the line under a panel) is stepped: about 15 moves a second while nothing
+   works and about 25 while something does, never one at every frame (2026-11-10). Something that is always on screen and
+   changes at every frame keeps the whole window being drawn at the display's rate: on a stand-in at 3440 wide the old
+   mark's trace alone was 4 to 5 CPU seconds a minute in the GPU process (qa/gpu-cost.mjs). The mark itself is still
+   since 2026-11-21 (the Lattice Aspect mark, brand/LatticeMark.tsx). */
+html[data-shell='spatial'][data-fx][data-identity='signal'] .ide-agent-dot {
+  animation: id-s-wave 5s steps(75, end) infinite;
+}
+html[data-shell='spatial'][data-fx][data-identity='signal'] .ide-agent-dot.t-busy {
+  animation-duration: 0.95s;
+  animation-timing-function: steps(24, end);
+}
+html[data-shell='spatial'][data-fx][data-identity='signal'] .ide-agent-dot.t-waits {
+  animation-duration: 2.4s;
+  animation-timing-function: steps(36, end);
+}
+html[data-shell='spatial'][data-fx][data-identity='signal'] .ide-agent-dot:is(.t-bad, .t-off) {
+  animation: none;
+}
+@keyframes id-s-wave {
+  to {
+    -webkit-mask-position: -38px 50%;
+    mask-position: -38px 50%;
+  }
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-agent:has(.ide-agent-dot.t-busy) .ide-agent-tile {
+  border-color: var(--ident, rgb(var(--id-2-rgb)));
+  box-shadow: inset 0 0 12px -2px color-mix(in srgb, var(--ident, rgb(var(--id-2-rgb))) 60%, transparent), 0 0 12px -4px var(--ident, rgb(var(--id-2-rgb)));
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-agent.on .ide-agent-main {
+  box-shadow: inset 2px 0 0 rgb(var(--id-rgb)), -2px 0 10px -4px rgb(var(--id-rgb) / 0.8);
+}
+
+/* panels: matte black glass; under the panel in use, an oscilloscope line that runs with the crew; a working agent's
+   panel carries its own line in its own colour */
+html[data-shell='spatial'][data-identity='signal'] .dockview-theme-aos .dv-groupview:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+  background: var(--hz-plate-face);
+}
+html[data-shell='spatial'][data-identity='signal'] .dockview-theme-aos .dv-groupview.dv-active-group:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+  background:
+    linear-gradient(225deg, transparent calc(50% - 0.6px), rgb(var(--id-2-rgb)) calc(50% - 0.6px), rgb(var(--id-2-rgb)) calc(50% + 0.6px), transparent calc(50% + 0.6px)) top right / 13px 13px no-repeat,
+    var(--hz-plate-face);
+}
+html[data-shell='spatial'][data-identity='signal'] .dockview-theme-aos .dv-tabs-and-actions-container {
+  position: relative;
+  background: linear-gradient(180deg, rgb(var(--th-sheen-rgb) / 0.02), rgb(var(--th-sheen-rgb) / 0));
+}
+html[data-shell='spatial'][data-identity='signal'] .dockview-theme-aos :is(.dv-groupview.dv-active-group, .dv-groupview[data-heat]) .dv-tabs-and-actions-container::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  pointer-events: none;
+  background: rgb(var(--id-rgb));
+  opacity: 0.7;
+  -webkit-mask: var(--scope-idle) repeat-x 0 100% / 180px 12px;
+  mask: var(--scope-idle) repeat-x 0 100% / 180px 12px;
+}
+html[data-shell='spatial'][data-identity='signal'][data-crew='busy'] .dockview-theme-aos .dv-groupview.dv-active-group .dv-tabs-and-actions-container::after,
+html[data-shell='spatial'][data-identity='signal'] .dockview-theme-aos .dv-groupview[data-heat='busy'] .dv-tabs-and-actions-container::after {
+  -webkit-mask-image: var(--scope-busy);
+  mask-image: var(--scope-busy);
+}
+html[data-shell='spatial'][data-identity='signal'] .dockview-theme-aos .dv-groupview[data-heat]:not(.dv-active-group) .dv-tabs-and-actions-container::after {
+  background: var(--heat-ident, rgb(var(--id-rgb)));
+  opacity: 0.85;
+}
+html[data-shell='spatial'][data-identity='signal'] .dockview-theme-aos .dv-groupview[data-heat='waits']:not(.dv-active-group) .dv-tabs-and-actions-container::after {
+  background: var(--ide-amber);
+}
+html[data-shell='spatial'][data-fx][data-identity='signal'] .dockview-theme-aos :is(.dv-groupview.dv-active-group, .dv-groupview[data-heat]) .dv-tabs-and-actions-container::after {
+  animation: id-s-scope 7s steps(126, end) infinite;
+}
+html[data-shell='spatial'][data-fx][data-identity='signal'][data-crew='busy'] .dockview-theme-aos .dv-groupview.dv-active-group .dv-tabs-and-actions-container::after,
+html[data-shell='spatial'][data-fx][data-identity='signal'] .dockview-theme-aos .dv-groupview[data-heat='busy'] .dv-tabs-and-actions-container::after {
+  animation-duration: 1.8s;
+  animation-timing-function: steps(45, end);
+}
+@keyframes id-s-scope {
+  to {
+    -webkit-mask-position: -180px 100%;
+    mask-position: -180px 100%;
+  }
+}
+html[data-shell='spatial'][data-identity='signal'] .dockview-theme-aos .dv-groupview[data-heat] {
+  --hz-edge: color-mix(in srgb, var(--heat-ident, rgb(var(--id-rgb))) 34%, transparent);
+  border-color: color-mix(in srgb, var(--heat-ident, rgb(var(--id-rgb))) 34%, transparent);
+}
+html[data-shell='spatial'][data-identity='signal'] .dockview-theme-aos .dv-active-group .dv-tab.dv-active-tab::before {
+  box-shadow: 0 -1px 8px 1px rgb(var(--id-rgb) / 0.55);
+}
+html[data-shell='spatial'][data-identity='signal'] .dv-active-group .dv-active-tab .sw-tab-icon,
+html[data-shell='spatial'][data-identity='signal'] .sw-ph > svg {
+  filter: drop-shadow(0 0 3px rgb(var(--id-rgb) / 0.6));
+}
+
+/* buttons: matte keys; the primary a lit channel, a phosphor bar down its leading edge and glowing text */
+html[data-shell='spatial'][data-identity='signal'] .btn {
+  border-color: rgb(var(--th-veil-rgb) / 0.1);
+}
+html[data-shell='spatial'][data-identity='signal'] :is(.btn.primary, .btn.gold, .ed-task.btn) {
+  border-color: rgb(var(--th-veil-rgb) / 0.12);
+  background: linear-gradient(90deg, rgb(var(--id-rgb) / 0.14), rgb(var(--id-rgb) / 0.02) 46%), linear-gradient(180deg, var(--ide-panel), var(--ide-bg));
+  box-shadow: inset 2px 0 0 rgb(var(--id-rgb)), inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.05), -1px 0 10px -3px rgb(var(--id-rgb) / 0.75), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.75 * var(--th-shade-k)));
+  color: color-mix(in srgb, rgb(var(--id-hi-rgb)), var(--fg-0) 25%);
+  text-shadow: 0 0 8px rgb(var(--id-rgb) / 0.6);
+}
+html[data-shell='spatial'][data-identity='signal'] :is(.btn.primary, .btn.gold, .ed-task.btn):hover:not(:disabled) {
+  border-color: rgb(var(--id-rgb) / 0.4);
+  background: linear-gradient(90deg, rgb(var(--id-rgb) / 0.22), rgb(var(--id-rgb) / 0.04) 60%), linear-gradient(180deg, var(--ide-panel), var(--ide-nav));
+  box-shadow: inset 2px 0 0 color-mix(in srgb, rgb(var(--id-2-rgb)), rgb(var(--id-hi-rgb)) 35%), inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.06), -2px 0 16px -3px rgb(var(--id-rgb) / 0.9), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.75 * var(--th-shade-k)));
+  color: color-mix(in srgb, rgb(var(--id-hi-rgb)), var(--fg-0) 75%);
+}
+html[data-shell='spatial'][data-identity='signal'] .btn[aria-pressed='true'] {
+  border-color: rgb(var(--th-veil-rgb) / 0.14);
+  box-shadow: inset 0 -2px 0 rgb(var(--id-rgb)), 0 4px 10px -6px rgb(var(--id-rgb) / 0.7);
+  color: rgb(var(--id-hi-rgb));
+}
+html[data-shell='spatial'][data-identity='signal'] .ide-exec.busy {
+  text-shadow: 0 0 8px rgb(var(--id-rgb) / 0.55);
+}
+
+/* high contrast: the motifs step aside with the rest of the decoration */
+@media (forced-colors: active) {
+  .id-network,
+  .id-trace,
+  html[data-identity] .ide-roster::before,
+  html[data-identity] .ide-agent::after,
+  html[data-identity] .ide-agent-tile::after,
+  html[data-identity] .dv-tabs-and-actions-container::after {
+    display: none;
+  }
+  html[data-identity='signal'] .ide-agent-dot {
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    -webkit-mask: none;
+    mask: none;
+  }
+}

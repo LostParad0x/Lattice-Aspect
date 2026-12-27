@@ -1,0 +1,9 @@
+{
+  "name": "Git for Windows",
+  "version": "2.56.1",
+  "file": "Git-2.56.1-64-bit.exe",
+  "bytes": 66870448,
+  "sha256": "c330c72e10b408cc39994bfefdb63542b0d93d21699325c3e0bd874af8a5a559",
+  "publisher": "Johannes Schindelin",
+  "source": "https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.1"
+}

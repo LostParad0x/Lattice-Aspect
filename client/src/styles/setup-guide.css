@@ -1,0 +1,300 @@
+/*
+  The setup guide (upgrade plan, addition B; client/src/guide/SetupGuide.tsx). Its band is one more glass card of the first
+  screen (start-here.css: .sh-card, .sh-tile, .sh-says, .sh-choice, .hm-go), across the width above the four starting points,
+  with its actions together in the last column when space allows. Its two dialogs are a starter dialog's glass (.sh-starter in
+  start-here.css), the conversation wider: the app's greeting and the guide's messages on the left on glass, the person's on
+  the right in the accent's tint, each step a glass card of its own. Violet only for the app's own controls; amber (--warn)
+  only as a signal (a guide that cannot run now, a step waiting for the person); the agent's hue only on its orb.
+*/
+
+/* ================================================================== the band on the first screen */
+/* .sh-card.sh-guide: over the card's own column (start-here.css loads after this sheet) */
+.sh-card.sh-guide {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 26px;
+}
+.sh-guide-lead {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.sh-guide .sh-acts {
+  margin-top: 0;
+  padding-top: 0;
+  justify-content: flex-end;
+}
+.sh-guide-choices {
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+}
+.sh-guide-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.sh-guide-who > span {
+  display: grid;
+  gap: 2px;
+}
+.sh-guide-who b {
+  font: 600 var(--fs-3) var(--sh-display, var(--font-ui));
+  color: var(--fg-0);
+}
+.sh-guide-who .faint {
+  font-size: var(--fs-1);
+}
+/* no tool yet: what to install, one line each */
+.sh-guide-install {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.sh-guide-install code {
+  user-select: all;
+}
+.sh-guide-install li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px;
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+.sh-guide-install b {
+  color: var(--fg-0);
+  font-weight: 600;
+}
+@media (max-width: 1299px) {
+  .sh-card.sh-guide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sh-guide .sh-acts {
+    justify-content: flex-start;
+  }
+}
+@media (min-width: 1300px) {
+  .sh-guide .sh-guide-acts {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* ================================================================== the dialogs: a starter dialog's glass, the conversation wider */
+html[data-shell][data-frame][data-identity] .modal:has(.sh-starter.sh-guide-chat),
+html[data-shell] .modal:has(.sh-starter.sh-guide-chat),
+.modal:has(.sh-starter.sh-guide-chat) {
+  width: min(1080px, 94vw);
+}
+.modal:has(.sh-starter.sh-guide-chat) .modal-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.sh-guide-start .seg {
+  justify-self: start;
+}
+.sh-guide-chat {
+  display: flex;
+  flex-direction: column;
+  height: min(70vh, 860px);
+}
+.sh-guide-chat > * {
+  flex: none;
+}
+.sh-guide-chat > .sh-guide-transcript {
+  flex: 1 1 auto;
+}
+/* each message and card keeps its own height: the transcript scrolls, nothing in it is squeezed */
+.sh-guide-transcript > * {
+  flex: none;
+}
+/* a wide screen at its own scale (start-here.css's 2500 px step): the conversation larger, so it reads from a normal distance */
+@media (min-width: 2500px) {
+  html[data-shell][data-frame][data-identity] .modal:has(.sh-starter.sh-guide-chat),
+  html[data-shell] .modal:has(.sh-starter.sh-guide-chat),
+  .modal:has(.sh-starter.sh-guide-chat) {
+    width: min(1480px, 60vw);
+  }
+  .sh-guide-chat {
+    height: min(76vh, 1120px);
+  }
+  .sh-guide-chat .sh-guide-text,
+  .sh-guide-chat .sh-guide-why,
+  .sh-guide-chat .sh-guide-result,
+  .sh-guide-chat .sh-guide-composer textarea {
+    font-size: var(--fs-4);
+  }
+  .sh-guide-chat .sh-guide-writes,
+  .sh-guide-chat .sh-guide-meta,
+  .sh-guide-chat .sh-guide-reach {
+    font-size: var(--fs-2);
+  }
+}
+.sh-guide-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.sh-guide-chat-head b {
+  color: var(--fg-0);
+}
+.sh-guide-reach {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--hz-accent-rgb) / 0.3);
+  background: rgb(var(--hz-accent-rgb) / 0.1);
+  color: var(--accent-text);
+  font-size: var(--fs-0);
+  white-space: nowrap;
+}
+.sh-guide-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 4px 4px 0;
+  scrollbar-width: thin;
+}
+.sh-guide-msg {
+  max-width: min(78ch, 86%);
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.08);
+  background: var(--dp-raised);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.1);
+}
+.sh-guide-msg.you {
+  align-self: flex-end;
+  border-color: rgb(var(--hz-accent-rgb) / 0.32);
+  background: rgb(var(--hz-accent-rgb) / 0.14);
+}
+.sh-guide-meta {
+  margin-bottom: 4px;
+  color: var(--fg-3);
+  font-size: var(--fs-0);
+}
+.sh-guide-meta time {
+  margin-left: 6px;
+}
+.sh-guide-text {
+  color: var(--fg-1);
+  font: var(--fs-2) / 1.55 var(--font-ui);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sh-guide-busy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+/* ================================================================== a step the guide proposed */
+.sh-guide-step {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  max-width: min(84ch, 92%);
+  padding: 13px 15px;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--hz-accent-rgb) / 0.34);
+  background-color: var(--dp-raised);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.14), 0 24px 48px -30px rgb(var(--th-shade-rgb) / calc(0.85 * var(--th-shade-k)));
+}
+.sh-guide-step::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 80px;
+  background: radial-gradient(120% 100% at 50% -50%, rgb(var(--hz-accent-rgb) / 0.16), transparent 70%);
+  pointer-events: none;
+}
+.sh-guide-step > * {
+  position: relative;
+}
+.sh-guide-step:not(.st-proposed) {
+  border-color: rgb(var(--th-veil-rgb) / 0.1);
+}
+.sh-guide-step-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sh-guide-step-head b {
+  color: var(--fg-0);
+  font-size: var(--fs-3);
+}
+.sh-guide-state {
+  margin-left: auto;
+  font-size: var(--fs-0);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.sh-guide-state.st-proposed {
+  color: var(--warn);
+}
+.sh-guide-why,
+.sh-guide-result {
+  margin: 0;
+  color: var(--fg-1);
+  font-size: var(--fs-2);
+  line-height: 1.5;
+}
+.sh-guide-writes {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  color: var(--fg-1);
+  font-size: var(--fs-1);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sh-guide-shown > summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  font-size: var(--fs-1);
+}
+.sh-guide-step-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ================================================================== the steps as buttons, and the composer */
+.sh-guide-buttons {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--fr-ctl-r, 10px);
+  background: rgb(var(--th-veil-rgb) / 0.03);
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.07);
+}
+.sh-guide-buttons.prominent {
+  border-color: rgb(var(--hz-accent-rgb) / 0.3);
+  background: rgb(var(--hz-accent-rgb) / 0.08);
+}
+.sh-guide-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* the conversation's own width, not the agents panel's reading column (agents.css centres .ag-composer at 860 px) */
+.sh-guide-chat .ag-composer.sh-guide-composer {
+  margin: 0;
+}
+.sh-guide-composer textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px;
+}

@@ -1,0 +1,941 @@
+/*
+  Depth, light and response (2026-10-28). the owner, after three rejected looks (gold frames, soft rounded, flat with a new
+  font): "I want to expand on what we did with Harbor Echo's UI. I like the 3D/Hologram style buttons, subtle panel
+  movements, glow accents and lighting effects", and "it doesn't need to be an exact port". So Harbor Echo's techniques,
+  tuned to this app's own identity (graphite, one warm gold, Inter, the existing layout):
+  - materials: machined graphite plates lit from above with a black contact edge, hard 2px corners, hairlines; the
+    focused panel takes a small chamfer with a gold edge; the top bar is glass over a deep, faintly starred canvas;
+  - buttons: a graphite face with a bevel; the primary action is a gold line and gold text, never a gold fill;
+  - light (with motion on, response-layer.ts): a room light follows the pointer through the gaps, the panel under it is
+    lit and its edge catches the light, and buttons carry a face light, a sheen, a press that tips toward the point of
+    contact and a ripple from it;
+  - movement: small cards turn toward the pointer and lift; the dock settles in when a workspace opens; menus rise in.
+  Motion follows the app's Motion setting (data-fx, set by response-layer.ts); without it everything stays still and
+  every surface keeps its static depth. Loaded last, scoped to the spatial shell, one file to review or remove.
+*/
+@property --plate-lit {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+html[data-shell='spatial'] {
+  /* graphite with no blue and no brown: equal R, G and B */
+  --hz-canvas: #070707;
+  --hz-base: #0c0c0c;
+  --hz-band: #111111;
+  --hz-raised: #181818;
+  --hz-raised-2: #1e1e1e;
+  --hz-hair-faint: rgba(255, 255, 255, 0.06);
+  --hz-hair: rgba(255, 255, 255, 0.1);
+  --hz-hair-strong: rgba(255, 255, 255, 0.17);
+  /* the one warm accent, as lines, text and glow (the -rgb channels let ide-identity.css re-point every tint at once) */
+  --hz-accent-rgb: 207 169 98;
+  --hz-accent-2-rgb: 226 194 127;
+  --hz-accent-hi-rgb: 242 216 152;
+  --hz-gold: #cfa962;
+  --hz-gold-2: #e2c27f;
+  --hz-gold-hi: #f2d898;
+  --hz-gold-line: rgb(var(--hz-accent-rgb) / 0.58);
+  --hz-gold-glow: rgb(var(--hz-accent-rgb) / 0.38);
+  --hz-ease: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --hz-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --hz-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --hz-display: 'Bahnschrift SemiCondensed', 'Bahnschrift', 'Segoe UI Variable Display', var(--font-ui);
+  --hz-data: ui-monospace, 'Cascadia Code', 'Cascadia Mono', Consolas, monospace;
+  /* materials */
+  --hz-plate-face: radial-gradient(900px 360px at 18% -12%, rgba(255, 255, 255, 0.035), transparent 66%), linear-gradient(180deg, #181818 0%, #111111 46%, #0c0c0c 100%);
+  --hz-plate-edge: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.55), 0 1px 0 rgba(0, 0, 0, 0.6), 0 22px 40px -28px rgba(0, 0, 0, 0.95);
+  --hz-face: linear-gradient(180deg, #1f1f1f, #121212);
+  --hz-face-hi: linear-gradient(180deg, #252525, #161616);
+  --hz-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 0 rgba(0, 0, 0, 0.55);
+  --hz-channel: #090909;
+  --hz-channel-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+  --hz-overlay: #141414;
+
+  /* the shell's own tokens, re-pointed: neutral graphite, gold never as a wash */
+  --ide-bg: #070707;
+  --ide-top: #0d0d0d;
+  --ide-nav: #0c0c0c;
+  --ide-panel: #111111;
+  --ide-panel-2: #141414;
+  --ide-editor: #0d0d0d;
+  --ide-term: #0b0b0b;
+  --ide-raised: #181818;
+  --ide-raised-2: #1e1e1e;
+  --ide-line: rgba(255, 255, 255, 0.065);
+  --ide-line-2: rgba(255, 255, 255, 0.1);
+  --ide-line-3: rgba(255, 255, 255, 0.17);
+  --ide-text: #efefef;
+  --ide-text-2: #cfcfcf;
+  --ide-muted: #b3b3b3;
+  --ide-faint: #9c9c9c;
+  --ide-gold-wash: rgba(255, 255, 255, 0.06);
+  --ide-gold-wash-2: rgba(255, 255, 255, 0.09);
+  --ide-radius: 2px;
+  --accent-wash: rgba(255, 255, 255, 0.06);
+  --accent-wash-strong: rgba(255, 255, 255, 0.09);
+  --bg-selected: rgba(255, 255, 255, 0.06);
+  --sel-bg: rgba(255, 255, 255, 0.06);
+  --fg-0: #f0f0f0;
+  --fg-1: #cfcfcf;
+  --fg-2: #b3b3b3;
+  --fg-3: #9c9c9c;
+  --panel-bg: var(--ide-panel);
+  --card-bg: var(--ide-raised);
+  --sw-raised: var(--ide-raised);
+  --sw-header: var(--ide-panel);
+  --sw-radius: 2px;
+  --radius-0: 2px;
+  --radius-1: 2px;
+  --radius-2: 2px;
+  --radius-3: 3px;
+  --sw-gap: 10px;
+  --sw-focus: 0 0 0 1px var(--hz-gold-hi), 0 0 0 4px rgb(var(--hz-accent-hi-rgb) / 0.24);
+  --font-display: var(--hz-display);
+  background: var(--hz-canvas);
+}
+html[data-shell='spatial'] body {
+  background: var(--hz-canvas);
+}
+html[data-shell='spatial'] * {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--th-veil-rgb) / 0.14) transparent;
+}
+
+/* ------------------------------------------------------------------ the canvas: deep graphite, a faint star field, the room light */
+html[data-shell='spatial'] .ide-shell .sw-body:has(.dv-groupview),
+html[data-shell='spatial'] .ide-shell .sw-dockview:has(.dv-groupview) {
+  background: transparent;
+}
+.hz-deep {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* with panels open the deep covers the backdrop scene: graphite with stars in white and, one in a few, gold */
+html[data-shell='spatial'] .sw-shell:has(.dv-groupview) > .hz-deep {
+  background:
+    radial-gradient(circle at 13% 22%, rgb(var(--th-sheen-rgb) / 0.42) 0 0.5px, transparent 1.3px) 0 0 / 173px 157px,
+    radial-gradient(circle at 67% 71%, rgb(var(--th-sheen-rgb) / 0.3) 0 0.5px, transparent 1.2px) 0 0 / 211px 193px,
+    radial-gradient(circle at 41% 9%, rgb(var(--th-sheen-rgb) / 0.5) 0 0.6px, transparent 1.4px) 0 0 / 263px 241px,
+    radial-gradient(circle at 82% 37%, rgb(var(--hz-accent-hi-rgb) / 0.6) 0 0.6px, transparent 1.5px) 0 0 / 389px 353px,
+    radial-gradient(circle at 29% 83%, rgb(var(--th-sheen-rgb) / 0.62) 0 0.8px, transparent 1.8px) 0 0 / 457px 419px,
+    radial-gradient(circle at 91% 54%, rgb(var(--th-sheen-rgb) / 0.24) 0 0.5px, transparent 1.1px) 0 0 / 131px 149px,
+    radial-gradient(circle at 7% 63%, rgb(var(--hz-accent-hi-rgb) / 0.5) 0 0.7px, transparent 1.6px) 0 0 / 523px 467px,
+    radial-gradient(1200px 700px at 12% -10%, rgb(var(--th-sheen-rgb) / 0.025), transparent 60%),
+    linear-gradient(180deg, var(--ide-bg), var(--ide-bg));
+}
+/* the room light: a wide, faint disc whose centre follows the pointer by transform, so moving it repaints nothing */
+.hz-room-light {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1440px;
+  height: 1440px;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(720px circle at 50% 50%, rgb(var(--th-sheen-rgb) / 0.07), rgb(var(--th-sheen-rgb) / 0.022) 38%, transparent 64%);
+  transform: translate3d(calc(var(--room-x, 50vw) - 720px), calc(var(--room-y, 50vh) - 720px), 0);
+  will-change: transform;
+}
+html[data-fx][data-pointer='in'] .hz-room-light {
+  opacity: 1;
+}
+html[data-fx] .hz-room-light {
+  transition: opacity 600ms ease;
+}
+
+/* ------------------------------------------------------------------ the frame: glass top bar, plate navigation, status band */
+html[data-shell='spatial'] .ide-top.sw-top {
+  background: linear-gradient(180deg, rgb(var(--th-solid-panel-rgb) / 0.8), rgb(var(--th-solid-nav-rgb) / 0.74));
+  backdrop-filter: blur(16px) saturate(1.25);
+  border-bottom: 1px solid var(--hz-hair);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.05), 0 14px 26px -22px rgb(var(--th-shade-rgb) / calc(0.95 * var(--th-shade-k)));
+}
+/* the gold keyline under the brand */
+html[data-shell='spatial'] .ide-top.sw-top::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 14px;
+  width: 168px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--hz-gold), rgb(var(--hz-accent-rgb) / 0));
+  box-shadow: 0 0 8px rgb(var(--hz-accent-rgb) / 0.35);
+  transform-origin: left;
+}
+html[data-shell='spatial'] .ide-brand-text b {
+  font: 600 var(--fs-4) var(--hz-display);
+  letter-spacing: 0.02em;
+}
+html[data-shell='spatial'] .ide-search.sw-search {
+  border: 1px solid var(--hz-hair);
+  border-radius: 2px;
+  background: rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k)));
+  box-shadow: var(--hz-channel-shadow), 0 1px 0 rgb(var(--th-sheen-rgb) / 0.03);
+  color: var(--ide-faint);
+  transition: border-color 140ms ease, color 140ms ease;
+}
+html[data-shell='spatial'] .ide-search.sw-search:hover {
+  border-color: var(--hz-hair-strong);
+  color: var(--ide-text-2);
+}
+html[data-shell='spatial'] .ide-search kbd {
+  border: 1px solid var(--hz-hair);
+  border-radius: 2px;
+  background: var(--hz-face);
+  box-shadow: var(--hz-bevel);
+  color: var(--ide-text-2);
+  font: 600 var(--fs-0) var(--hz-data);
+}
+html[data-shell='spatial'] .ide-chip,
+html[data-shell='spatial'] .ide-exec {
+  border: 1px solid var(--hz-hair);
+  border-radius: 2px;
+  background: var(--hz-face);
+  box-shadow: var(--hz-bevel);
+}
+html[data-shell='spatial'] button.ide-chip:hover {
+  border-color: var(--hz-hair-strong);
+}
+html[data-shell='spatial'] .ide-top .tb-icon,
+html[data-shell='spatial'] .sw-icon-btn {
+  border-radius: 2px;
+}
+
+/* the navigation is a plate */
+html[data-shell='spatial'] .ide-nav.sw-rail {
+  --hz-edge: var(--line-1);
+  position: relative;
+  margin: var(--sw-gap) 0 var(--sw-gap) var(--sw-gap);
+  border: 1px solid var(--hz-hair-faint);
+  border-radius: 2px;
+  background: var(--hz-plate-face);
+  box-shadow: var(--hz-plate-edge);
+}
+html[data-shell='spatial'] .ide-shell .sw-dock {
+  padding: var(--sw-gap);
+}
+html[data-shell='spatial'] .ide-nav-title {
+  font: 600 var(--fs-0) var(--hz-data);
+  letter-spacing: 0.14em;
+  color: var(--ide-faint);
+}
+html[data-shell='spatial'] .ide-nav-sec + .ide-nav-sec,
+html[data-shell='spatial'] .ide-nav .ide-nav-foot {
+  border-top-color: var(--hz-hair-faint);
+}
+
+/* the status band, its values in the data face */
+html[data-shell='spatial'] .ide-status {
+  background: linear-gradient(180deg, var(--ide-nav), var(--ide-bg));
+  border-top: 1px solid var(--hz-hair-faint);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.03);
+  font: var(--fs-1) var(--hz-data);
+  letter-spacing: 0.01em;
+}
+
+/* ------------------------------------------------------------------ the workspace card and the places */
+html[data-shell='spatial'] .ide-ws-card {
+  position: relative;
+  border: 1px solid var(--hz-hair);
+  border-radius: 2px;
+  background: var(--hz-face);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.07), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.6 * var(--th-shade-k))), 0 12px 24px -18px rgb(var(--th-shade-rgb) / calc(0.95 * var(--th-shade-k)));
+  transition: border-color 220ms ease, box-shadow 320ms ease;
+}
+html[data-shell='spatial'] .ide-ws-card:hover {
+  border-color: var(--hz-hair-strong);
+  background: var(--hz-face-hi);
+}
+html[data-shell='spatial'] .ide-ws-tile {
+  border: 1px solid var(--hz-gold-line);
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--ide-raised), var(--ide-nav));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.08), 0 0 14px -4px var(--hz-gold-glow);
+  color: var(--hz-gold-2);
+}
+html[data-shell='spatial'] .ide-ws-text b {
+  font: 600 var(--fs-4) var(--hz-display);
+  letter-spacing: 0.015em;
+}
+html[data-shell='spatial'] .ide-places {
+  position: relative;
+  gap: 2px;
+  padding-left: 10px;
+}
+/* the spine: a recessed channel beside the places, with a fine gold edge */
+html[data-shell='spatial'] .ide-places::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: 5px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(var(--hz-accent-rgb) / 0.3), var(--ide-bg) 1px, rgb(var(--th-veil-rgb) / 0.05) 3px, var(--ide-bg));
+}
+html[data-shell='spatial'] .ide-place {
+  position: relative;
+  height: 32px;
+  border: 0;
+  border-radius: 2px;
+  background-color: transparent;
+  color: var(--ide-text-2);
+  transition: background-color 220ms ease, color 140ms ease;
+}
+html[data-shell='spatial'] .ide-place:hover {
+  background-color: rgb(var(--th-veil-rgb) / 0.04);
+  color: var(--ide-text);
+}
+html[data-shell='spatial'] .ide-place.on {
+  border: 0;
+  background: linear-gradient(90deg, rgb(var(--th-veil-rgb) / 0.075), rgb(var(--th-veil-rgb) / 0.025) 70%, transparent);
+  color: var(--hz-gold-hi);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.04);
+}
+html[data-shell='spatial'] .ide-place.on svg {
+  color: var(--hz-gold-2);
+  filter: drop-shadow(0 0 5px rgb(var(--hz-accent-rgb) / 0.45));
+}
+/* the guide: a bright line on the spine level with the current place */
+html[data-shell='spatial'] .ide-place.on::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: -10px;
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--hz-gold-2) 16%, rgb(var(--th-sheen-rgb)) 50%, var(--hz-gold-2) 84%, transparent);
+  box-shadow: 1px 0 3px var(--hz-gold-hi), 2px 0 12px 3px var(--hz-gold-glow);
+}
+html[data-shell='spatial'] .ide-nav.collapsed .ide-places {
+  padding-left: 0;
+}
+html[data-shell='spatial'] .ide-nav.collapsed .ide-places::before {
+  display: none;
+}
+html[data-shell='spatial'] .ide-nav.collapsed .ide-place.on::before {
+  left: -6px;
+}
+html[data-shell='spatial'] .ide-agent-main {
+  border-radius: 2px;
+}
+html[data-shell='spatial'] .ide-agent.on .ide-agent-main {
+  background: rgb(var(--th-veil-rgb) / 0.06);
+  box-shadow: inset 2px 0 0 var(--hz-gold);
+}
+
+/* the foot's Add a tool is a button like the others */
+html[data-shell='spatial'] .ide-nav .ide-nav-foot .ide-add-tool:not(.icon) {
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.13);
+  border-radius: 2px;
+  background: var(--hz-face);
+  box-shadow: var(--hz-bevel);
+  color: var(--ide-text);
+  font-weight: 600;
+  transition: border-color 140ms ease, color 140ms ease, transform 380ms var(--hz-spring);
+}
+html[data-shell='spatial'] .ide-nav .ide-nav-foot .ide-add-tool:hover:not(:disabled),
+html[data-shell='spatial'] .ide-nav .ide-nav-foot .ide-add-tool.on {
+  border-color: var(--hz-gold-line);
+  background: var(--hz-face-hi);
+  color: var(--hz-gold-hi);
+}
+html[data-shell='spatial'] .ide-nav .ide-nav-foot .sw-rail-btn.icon {
+  border-radius: 2px;
+}
+
+/* ------------------------------------------------------------------ panels: plates in the deep */
+html[data-shell='spatial'] .dockview-theme-aos {
+  --dv-border-radius: 2px;
+  --dv-tab-border-radius: 0px;
+  --dv-group-view-background-color: var(--ide-panel);
+  --dv-tabs-and-actions-container-background-color: transparent;
+  --dv-activegroup-visiblepanel-tab-background-color: transparent;
+  --dv-inactivegroup-visiblepanel-tab-background-color: transparent;
+  --dv-active-sash-color: rgb(var(--hz-accent-rgb) / 0.6);
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview {
+  --hz-edge: var(--line-1);
+  position: relative;
+  border: 1px solid var(--hz-hair-faint);
+  border-radius: 2px;
+  background: var(--hz-plate-face);
+  box-shadow: var(--hz-plate-edge);
+}
+/* the panel in use: a stronger hairline and a chamfered corner with a gold edge (the clip keeps the shadows) */
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview.dv-active-group {
+  --hz-edge: rgb(var(--th-veil-rgb) / 0.11);
+  border-color: var(--hz-hair);
+  background:
+    linear-gradient(225deg, transparent calc(50% - 0.6px), var(--hz-gold-2) calc(50% - 0.6px), var(--hz-gold-2) calc(50% + 0.6px), transparent calc(50% + 0.6px)) top right / 13px 13px no-repeat,
+    var(--hz-plate-face);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.075), inset 0 -1px 0 rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k))), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.6 * var(--th-shade-k))), 0 22px 40px -26px rgb(var(--th-shade-rgb) / calc(0.95 * var(--th-shade-k)));
+  clip-path: polygon(-60px -60px, calc(100% - 74px) -60px, calc(100% + 60px) 74px, calc(100% + 60px) calc(100% + 60px), -60px calc(100% + 60px));
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-content-container,
+html[data-shell='spatial'] .sw-panel {
+  background: transparent;
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-tabs-and-actions-container {
+  background: linear-gradient(180deg, rgb(var(--th-sheen-rgb) / 0.03), rgb(var(--th-sheen-rgb) / 0.008));
+  border-bottom: 1px solid var(--hz-hair-faint);
+  box-shadow: 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.45 * var(--th-shade-k)));
+  padding: 0 6px 0 0;
+}
+/* tabs: quiet text on the plate; the open tab lifts a little and carries a glowing gold underline */
+html[data-shell='spatial'] .dockview-theme-aos .dv-tab {
+  position: relative;
+  margin: 0;
+  padding: 0 8px 0 14px;
+  border-radius: 0;
+  color: var(--ide-muted);
+  transition: color 140ms ease, background-color 220ms ease;
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-tab:hover {
+  background-color: rgb(var(--th-veil-rgb) / 0.03);
+  color: var(--ide-text-2);
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-tab.dv-active-tab,
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview:not(.dv-active-group) .dv-tab.dv-active-tab {
+  background: linear-gradient(180deg, rgb(var(--th-veil-rgb) / 0.055), rgb(var(--th-veil-rgb) / 0.01));
+  box-shadow: inset 1px 0 0 rgb(var(--th-veil-rgb) / 0.04), inset -1px 0 0 rgb(var(--th-veil-rgb) / 0.04);
+  color: var(--ide-text);
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-tab.dv-active-tab::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: rgb(var(--th-veil-rgb) / 0.22);
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-active-group .dv-tab.dv-active-tab::before {
+  background: linear-gradient(90deg, rgb(var(--hz-accent-rgb) / 0.2), var(--hz-gold-2) 22%, var(--hz-gold-hi) 55%, var(--hz-gold-2) 85%, rgb(var(--hz-accent-rgb) / 0.2));
+  box-shadow: 0 -1px 8px 1px var(--hz-gold-glow);
+}
+html[data-shell='spatial'] .dv-active-group .dv-active-tab .sw-tab-icon {
+  color: var(--hz-gold-2);
+}
+html[data-shell='spatial'] .dv-groupview:not(.dv-active-group) .dv-active-tab .sw-tab-icon {
+  color: var(--ide-text-2);
+}
+html[data-shell='spatial'] .sw-tab {
+  font: 500 var(--fs-3) var(--font-ui);
+}
+/* the editor group's boxed file tabs take the same plain treatment */
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) .dv-tabs-and-actions-container {
+  background: linear-gradient(180deg, rgb(var(--th-sheen-rgb) / 0.03), rgb(var(--th-sheen-rgb) / 0.008));
+  padding: 0 6px 0 0;
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-tab:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+  margin: 0;
+  padding: 0 8px 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-tab.dv-active-tab:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']),
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview:not(.dv-active-group) .dv-tab.dv-active-tab:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+  background: linear-gradient(180deg, rgb(var(--th-veil-rgb) / 0.055), rgb(var(--th-veil-rgb) / 0.01));
+  box-shadow: inset 1px 0 0 rgb(var(--th-veil-rgb) / 0.04), inset -1px 0 0 rgb(var(--th-veil-rgb) / 0.04);
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+  background: linear-gradient(180deg, var(--ide-panel), var(--ide-editor) 120px);
+}
+html[data-shell='spatial'] .dockview-theme-aos .dv-groupview.dv-active-group:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+  background:
+    linear-gradient(225deg, transparent calc(50% - 0.6px), var(--hz-gold-2) calc(50% - 0.6px), var(--hz-gold-2) calc(50% + 0.6px), transparent calc(50% + 0.6px)) top right / 13px 13px no-repeat,
+    linear-gradient(180deg, var(--ide-panel), var(--ide-editor) 120px);
+}
+html[data-shell='spatial'] .sw-head-add .sw-icon-btn {
+  border-radius: 2px;
+}
+/* panel headers inside tools: display titles on a hairline */
+html[data-shell='spatial'] .sw-ph {
+  height: 40px;
+  background: transparent;
+  border-bottom-color: var(--hz-hair-faint);
+}
+html[data-shell='spatial'] .sw-ph-title {
+  font: 600 var(--fs-4) var(--hz-display);
+  letter-spacing: 0.015em;
+}
+html[data-shell='spatial'] .sw-ph > svg {
+  color: var(--hz-gold-2);
+}
+html[data-shell='spatial'] .sw-context {
+  background: rgb(var(--th-shade-rgb) / calc(0.18 * var(--th-shade-k)));
+  border-bottom-color: var(--hz-hair-faint);
+}
+
+/* ------------------------------------------------------------------ buttons: graphite faces, the primary a gold line */
+html[data-shell='spatial'] .btn {
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.13);
+  border-radius: 2px;
+  background: var(--hz-face);
+  box-shadow: var(--hz-bevel);
+  color: var(--fg-1);
+  font-weight: 600;
+  filter: none;
+  transition: border-color 140ms ease, color 140ms ease, box-shadow 220ms ease, transform 380ms var(--hz-spring);
+}
+html[data-shell='spatial'] .btn:hover:not(:disabled) {
+  border-color: rgb(var(--th-veil-rgb) / 0.26);
+  background: var(--hz-face-hi);
+  color: var(--fg-0);
+}
+html[data-shell='spatial'] .btn:active:not(:disabled) {
+  box-shadow: inset 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k)));
+  transform: translateY(1px);
+  transition-duration: 70ms;
+}
+html[data-shell='spatial'] .btn.primary,
+html[data-shell='spatial'] .btn.gold,
+html[data-shell='spatial'] .ed-task.btn {
+  border-color: rgb(var(--hz-accent-rgb) / 0.66);
+  background: var(--hz-face);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.085), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k))), 0 0 0 0 transparent;
+  color: var(--hz-gold-hi);
+  font-weight: 600;
+  filter: none;
+}
+html[data-shell='spatial'] .btn.primary:hover:not(:disabled),
+html[data-shell='spatial'] .btn.gold:hover:not(:disabled),
+html[data-shell='spatial'] .ed-task.btn:hover:not(:disabled) {
+  border-color: var(--hz-gold-2);
+  background: linear-gradient(rgb(var(--th-veil-rgb) / 0.05), rgb(var(--th-veil-rgb) / 0.05)), var(--hz-face);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.1), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k))), 0 6px 20px -8px rgb(var(--hz-accent-rgb) / 0.5);
+  color: color-mix(in srgb, var(--fg-0) 75%, rgb(var(--id-hi-rgb)));
+  filter: none;
+}
+html[data-shell='spatial'] .btn.primary svg,
+html[data-shell='spatial'] .btn.gold svg {
+  color: currentColor;
+}
+html[data-shell='spatial'] .btn.ghost {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ide-text-2);
+}
+html[data-shell='spatial'] .btn.ghost:hover:not(:disabled) {
+  border-color: var(--hz-hair);
+  background: var(--dp-raised);
+  color: var(--ide-text);
+}
+html[data-shell='spatial'] .btn.danger {
+  border-color: rgb(var(--th-veil-rgb) / 0.24);
+  color: color-mix(in srgb, var(--danger), var(--fg-0) 35%);
+}
+html[data-shell='spatial'] .btn.danger:hover:not(:disabled) {
+  border-color: rgb(var(--th-status-danger-rgb) / 0.75);
+  background: var(--hz-face-hi);
+  color: color-mix(in srgb, var(--danger), var(--fg-0) 60%);
+}
+html[data-shell='spatial'] .btn[aria-pressed='true'] {
+  border-color: rgb(var(--hz-accent-rgb) / 0.6);
+  box-shadow: inset 0 -2px 0 var(--hz-gold);
+  color: var(--hz-gold-hi);
+}
+html[data-shell='spatial'] .btn:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+  filter: none;
+}
+
+/* ------------------------------------------------------------------ fields: recessed channels */
+html[data-shell='spatial'] .input,
+html[data-shell='spatial'] .textarea,
+html[data-shell='spatial'] .select,
+html[data-shell='spatial'] .managed-form input:not([type='checkbox']):not([type='radio']):not([type='range']),
+html[data-shell='spatial'] .managed-form select,
+html[data-shell='spatial'] .managed-form textarea,
+html[data-shell='spatial'] .sw-agents-provider,
+html[data-shell='spatial'] .sw-search-field,
+html[data-shell='spatial'] .sw-lib-search {
+  border: 1px solid var(--hz-hair);
+  border-radius: 2px;
+  background-color: var(--hz-channel);
+  box-shadow: var(--hz-channel-shadow), 0 1px 0 rgb(var(--th-sheen-rgb) / 0.025);
+  color: var(--ide-text);
+  transition: border-color 140ms ease, box-shadow 220ms ease;
+}
+html[data-shell='spatial'] .input:hover,
+html[data-shell='spatial'] .textarea:hover,
+html[data-shell='spatial'] .select:hover,
+html[data-shell='spatial'] .managed-form input:hover,
+html[data-shell='spatial'] .managed-form select:hover,
+html[data-shell='spatial'] .managed-form textarea:hover,
+html[data-shell='spatial'] .sw-search-field:hover {
+  border-color: var(--hz-hair-strong);
+}
+html[data-shell='spatial'] .input:focus,
+html[data-shell='spatial'] .textarea:focus,
+html[data-shell='spatial'] .select:focus,
+html[data-shell='spatial'] .managed-form input:focus,
+html[data-shell='spatial'] .managed-form select:focus,
+html[data-shell='spatial'] .managed-form textarea:focus,
+html[data-shell='spatial'] .sw-search-field:focus-within,
+html[data-shell='spatial'] .sw-lib-search:focus-within {
+  outline: none;
+  border-color: var(--hz-gold-line);
+  box-shadow: var(--hz-channel-shadow), 0 0 0 3px rgb(var(--hz-accent-hi-rgb) / 0.14);
+}
+html[data-shell='spatial'] .seg {
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--hz-hair);
+  border-radius: 2px;
+  background: var(--hz-channel);
+  box-shadow: var(--hz-channel-shadow);
+}
+html[data-shell='spatial'] .seg button {
+  border: 0;
+  border-radius: 1px;
+  color: var(--ide-muted);
+}
+html[data-shell='spatial'] .seg button[aria-pressed='true'],
+html[data-shell='spatial'] .seg button[aria-selected='true'] {
+  background: var(--hz-face-hi);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.07), inset 0 -1px 0 var(--hz-gold), 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.5 * var(--th-shade-k)));
+  color: var(--hz-gold-hi);
+}
+
+/* an empty list or first step: a recessed, hatched tray (the previous interface's navy wash left out) */
+html[data-shell='spatial'] .empty {
+  border: 1px dashed rgb(var(--th-veil-rgb) / 0.12);
+  border-radius: 2px;
+  background: repeating-linear-gradient(135deg, transparent 0 10px, rgb(var(--th-veil-rgb) / 0.014) 10px 20px), linear-gradient(180deg, rgb(var(--th-shade-rgb) / calc(0.25 * var(--th-shade-k))), rgb(var(--th-shade-rgb) / calc(0.12 * var(--th-shade-k))));
+}
+html[data-shell='spatial'] .empty h4 {
+  font-family: var(--hz-display);
+  font-size: var(--fs-4);
+  letter-spacing: 0.015em;
+}
+html[data-shell='spatial'] .sw-onboard-card,
+html[data-shell='spatial'] .sw-empty-tool,
+html[data-shell='spatial'] .sw-empty-card {
+  border: 1px solid var(--hz-hair);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgb(var(--th-solid-raised-rgb) / 0.94), rgb(var(--th-solid-nav-rgb) / 0.94));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.07), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.6 * var(--th-shade-k))), 0 18px 36px -24px rgb(var(--th-shade-rgb) / calc(0.95 * var(--th-shade-k)));
+  backdrop-filter: blur(14px);
+  transition: border-color 320ms ease, box-shadow 320ms ease;
+}
+html[data-shell='spatial'] .sw-empty-card {
+  --hz-edge: rgb(var(--th-veil-rgb) / 0.1);
+  position: relative;
+  background: linear-gradient(180deg, rgb(var(--th-solid-overlay-rgb) / 0.9), rgb(var(--th-solid-nav-rgb) / 0.9));
+}
+html[data-shell='spatial'] .sw-onboard-card:hover,
+html[data-shell='spatial'] .sw-empty-tool:hover {
+  border-color: var(--hz-hair-strong);
+  background: linear-gradient(180deg, rgb(var(--th-solid-raised-hi-rgb) / 0.95), rgb(var(--th-solid-panel-rgb) / 0.95));
+}
+html[data-shell='spatial'] .sw-onboard-card svg,
+html[data-shell='spatial'] .sw-empty-tool svg {
+  color: var(--hz-gold-2);
+  filter: drop-shadow(0 0 6px rgb(var(--hz-accent-rgb) / 0.35));
+}
+html[data-shell='spatial'] .sw-onboard-card b,
+html[data-shell='spatial'] .sw-onboard h1,
+html[data-shell='spatial'] .sw-empty-card h2 {
+  font-family: var(--hz-display);
+  letter-spacing: 0.015em;
+}
+html[data-shell='spatial'] .sw-onboard-card b {
+  font-size: var(--fs-4);
+}
+html[data-shell='spatial'] .sw-onboard h1 {
+  font-size: 26px;
+  font-weight: 600;
+}
+html[data-shell='spatial'] .sw-menu,
+html[data-shell='spatial'] .ide-tool-pop {
+  border: 1px solid var(--hz-hair);
+  border-radius: 2px;
+  background: var(--hz-overlay);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.06), 0 2px 6px rgb(var(--th-shade-rgb) / calc(0.5 * var(--th-shade-k))), 0 28px 56px -18px rgb(var(--th-shade-rgb) / calc(0.95 * var(--th-shade-k)));
+}
+html[data-shell='spatial'] .ide-tool-pop-head {
+  background: var(--hz-overlay);
+}
+html[data-shell='spatial'] .ide-tool-pop-head b {
+  font: 600 var(--fs-4) var(--hz-display);
+  letter-spacing: 0.015em;
+}
+html[data-shell='spatial'] .sw-menu-item {
+  border-radius: 2px;
+}
+html[data-shell='spatial'] .sw-lib-count {
+  background: rgb(var(--th-veil-rgb) / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(var(--hz-accent-rgb) / 0.45);
+  color: var(--hz-gold-hi);
+}
+
+/* ------------------------------------------------------------------ conversations */
+html[data-shell='spatial'] .managed-message.user {
+  border: 1px solid var(--hz-hair-faint);
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, var(--hz-gold), rgb(var(--hz-accent-rgb) / 0)) top left / 72px 1px no-repeat,
+    linear-gradient(180deg, rgb(var(--th-solid-overlay-rgb)), var(--ide-panel));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.05), 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k))), 0 12px 24px -20px rgb(var(--th-shade-rgb) / calc(0.9 * var(--th-shade-k)));
+}
+html[data-shell='spatial'] .ag-composer {
+  border: 1px solid var(--hz-hair);
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--ide-nav), var(--ide-bg));
+  box-shadow: var(--hz-channel-shadow), 0 1px 0 rgb(var(--th-sheen-rgb) / 0.03);
+  transition: border-color 140ms ease, box-shadow 220ms ease;
+}
+html[data-shell='spatial'] .ag-composer:focus-within {
+  border-color: var(--hz-gold-line);
+  box-shadow: var(--hz-channel-shadow), 0 0 0 3px rgb(var(--hz-accent-hi-rgb) / 0.12), 0 0 22px -8px rgb(var(--hz-accent-rgb) / 0.35);
+}
+
+/* ================================================================== the response (motion on: html[data-fx]) */
+
+/* a panel lights up where the pointer is: its edge catches the light (drawn as the border itself, because dockview's
+   content overlay covers the inside of the frame and the group clips anything outside it) and its face carries a soft
+   light */
+html[data-shell='spatial'][data-fx] :is(.dockview-theme-aos .dv-groupview, .ide-nav.sw-rail, .sw-empty-card) {
+  border-image: radial-gradient(440px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, rgb(var(--hz-accent-hi-rgb) / 0.8) calc(var(--plate-lit) * 100%), var(--hz-edge)), color-mix(in srgb, rgb(var(--hz-accent-2-rgb) / 0.36) calc(var(--plate-lit) * 100%), var(--hz-edge)) 30%, color-mix(in srgb, rgb(var(--th-sheen-rgb) / 0.16) calc(var(--plate-lit) * 100%), var(--hz-edge)) 54%, var(--hz-edge) 78%) 1;
+  transition: --plate-lit 420ms ease;
+}
+html[data-shell='spatial'][data-fx] :is(.dockview-theme-aos .dv-groupview, .ide-nav.sw-rail, .sw-empty-card)[data-lit] {
+  --plate-lit: 1;
+}
+/* the face light sits under the panel's content (which is drawn on the plate, not over it) */
+html[data-shell='spatial'][data-fx] .dockview-theme-aos .dv-groupview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(440px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--th-sheen-rgb) / 0.085), rgb(var(--th-sheen-rgb) / 0.026) 48%, transparent 74%);
+  transition: opacity 420ms ease;
+}
+html[data-shell='spatial'][data-fx] .dockview-theme-aos .dv-groupview[data-lit]::after {
+  opacity: 1;
+}
+
+/* buttons: a face light under the pointer, a sheen across the primary, a press that tips toward the contact, a ripple */
+:where(html[data-shell='spatial'][data-fx]) :where(.btn, .ide-nav .ide-nav-foot .ide-add-tool:not(.icon)) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+html[data-shell='spatial'][data-fx] .btn::before,
+html[data-shell='spatial'][data-fx] .ide-nav .ide-nav-foot .ide-add-tool:not(.icon)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(170px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--th-sheen-rgb) / 0.12), rgb(var(--th-sheen-rgb) / 0.045) 45%, transparent 78%);
+  transition: opacity 240ms ease, background-position 820ms var(--hz-ease);
+}
+html[data-shell='spatial'][data-fx] :is(.btn.primary, .btn.gold, .ed-task.btn, .ide-nav .ide-nav-foot .ide-add-tool:not(.icon))::before {
+  background:
+    radial-gradient(210px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--hz-accent-hi-rgb) / 0.36), rgb(var(--th-sheen-rgb) / 0.07) 42%, transparent 80%),
+    linear-gradient(112deg, transparent 36%, rgb(var(--th-sheen-rgb) / 0.16) 50%, transparent 64%) 170% 0 / 260% 100% no-repeat;
+}
+html[data-shell='spatial'][data-fx] :is(.btn.primary, .btn.gold, .ed-task.btn, .ide-nav .ide-nav-foot .ide-add-tool:not(.icon))[data-lit]::before {
+  background-position: 0 0, -70% 0;
+}
+html[data-shell='spatial'][data-fx] .btn.danger::before {
+  background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--th-status-danger-rgb) / 0.36), rgb(var(--th-sheen-rgb) / 0.05) 42%, transparent 80%);
+}
+html[data-shell='spatial'][data-fx] .btn.ghost::before {
+  background: radial-gradient(150px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--th-sheen-rgb) / 0.09), transparent 75%);
+}
+html[data-shell='spatial'][data-fx] .btn[data-lit]:not(:disabled)::before,
+html[data-shell='spatial'][data-fx] .ide-nav .ide-nav-foot .ide-add-tool:not(.icon)[data-lit]:not(:disabled)::before {
+  opacity: 1;
+}
+html[data-shell='spatial'][data-fx] .btn::after,
+html[data-shell='spatial'][data-fx] .ide-nav .ide-nav-foot .ide-add-tool:not(.icon)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: var(--py, 50%);
+  left: var(--px, 50%);
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, rgb(var(--th-sheen-rgb) / 0.42), rgb(var(--th-sheen-rgb) / 0.12) 55%, transparent 72%);
+}
+html[data-shell='spatial'][data-fx] :is(.btn.primary, .btn.gold, .ed-task.btn, .ide-nav .ide-nav-foot .ide-add-tool:not(.icon))::after {
+  background: radial-gradient(circle, rgb(var(--hz-accent-hi-rgb) / 0.62), rgb(var(--th-sheen-rgb) / 0.14) 55%, transparent 72%);
+}
+html[data-shell='spatial'][data-fx] :is(.btn, .ide-nav .ide-nav-foot .ide-add-tool:not(.icon)):active:not(:disabled) {
+  transform: perspective(420px) rotateX(var(--press-rx, 0deg)) rotateY(var(--press-ry, 0deg)) translateY(1px) scale(0.965);
+  transition: transform 70ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+/* rows and places: a band of light rides the pointer */
+html[data-shell='spatial'][data-fx] :is(.ide-place, .ide-agent-main, .sw-menu-item, .sw-lib-item, .list-row, button.ide-chip)[data-lit] {
+  background-image: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--th-sheen-rgb) / 0.075), rgb(var(--th-sheen-rgb) / 0.025) 45%, transparent 78%);
+}
+html[data-shell='spatial'][data-fx] .ide-place.on[data-lit] {
+  background-image: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--th-sheen-rgb) / 0.08), transparent 78%), linear-gradient(90deg, rgb(var(--th-veil-rgb) / 0.075), rgb(var(--th-veil-rgb) / 0.025) 70%, transparent);
+}
+html[data-shell='spatial'][data-fx] .ide-ws-card[data-lit] {
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--th-sheen-rgb) / 0.09), transparent 75%), var(--hz-face-hi);
+}
+html[data-shell='spatial'][data-fx] :is(.sw-onboard-card, .sw-empty-tool)[data-lit] {
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--hz-accent-hi-rgb) / 0.09), rgb(var(--th-sheen-rgb) / 0.03) 45%, transparent 78%), linear-gradient(180deg, rgb(var(--th-solid-raised-hi-rgb) / 0.95), rgb(var(--th-solid-panel-rgb) / 0.95));
+}
+
+/* small cards turn toward the pointer and lift ([data-tilt], response-layer.ts) */
+html[data-shell='spatial'][data-fx] [data-tilt] {
+  transition: transform 600ms var(--hz-spring), box-shadow 320ms ease, border-color 320ms ease;
+}
+html[data-shell='spatial'][data-fx] [data-tilt][data-tilt-active] {
+  position: relative;
+  z-index: 3;
+  border-color: rgb(var(--hz-accent-hi-rgb) / 0.4);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.09), 0 18px 30px -14px rgb(var(--th-shade-rgb) / calc(0.95 * var(--th-shade-k))), 0 0 24px -10px var(--hz-gold-glow);
+  transform: perspective(640px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg)) translate3d(0, -3px, 18px);
+  transition-duration: 130ms, 320ms, 320ms;
+}
+/* the places turn in place: no lift shadow, no frame */
+html[data-shell='spatial'][data-fx] .ide-place[data-tilt] {
+  transition: transform 600ms var(--hz-spring), background-color 220ms ease, color 140ms ease;
+}
+html[data-shell='spatial'][data-fx] .ide-place[data-tilt][data-tilt-active] {
+  border-color: transparent;
+  box-shadow: none;
+  transform: perspective(520px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg)) translateZ(14px);
+  transition-duration: 130ms, 220ms, 140ms;
+}
+html[data-shell='spatial'][data-fx] .ide-place.on[data-tilt][data-tilt-active] {
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.04);
+}
+
+/* arrivals: the navigation slides in and the keyline draws as the app opens; the dock settles in when a workspace opens */
+html[data-shell='spatial'][data-fx] .sw-shell[data-boot] .ide-nav.sw-rail {
+  animation: hz-boot-rail 820ms var(--hz-ease) both;
+}
+html[data-shell='spatial'][data-fx] .sw-shell[data-boot] .ide-top.sw-top::after {
+  animation: hz-underline 1s var(--hz-ease) 220ms both;
+}
+/* the dock rises without scaling: dockview measures its panels' content overlays against their groups, and a scale would
+   leave the content measured short of its frame; a translation moves both alike */
+html[data-shell='spatial'][data-fx] .sw-shell[data-arrive] .sw-dock .dv-shell {
+  animation: hz-dock-in 560ms var(--hz-ease) 60ms backwards;
+}
+html[data-shell='spatial'][data-fx] .sw-onboard,
+html[data-shell='spatial'][data-fx] .sw-empty-card {
+  animation: hz-arrive 520ms var(--hz-ease) backwards;
+}
+html[data-shell='spatial'][data-fx] .sw-onboard-card:nth-child(2),
+html[data-shell='spatial'][data-fx] .sw-empty-tool:nth-child(2) {
+  --hz-stage: 1;
+}
+html[data-shell='spatial'][data-fx] .sw-onboard-card:nth-child(3),
+html[data-shell='spatial'][data-fx] .sw-empty-tool:nth-child(3) {
+  --hz-stage: 2;
+}
+html[data-shell='spatial'][data-fx] .sw-onboard-card:nth-child(n + 4),
+html[data-shell='spatial'][data-fx] .sw-empty-tool:nth-child(n + 4) {
+  --hz-stage: 3;
+}
+html[data-shell='spatial'][data-fx] .sw-onboard-card,
+html[data-shell='spatial'][data-fx] .sw-empty-tool {
+  animation: hz-rise 460ms var(--hz-ease) backwards;
+  animation-delay: calc(120ms + var(--hz-stage, 0) * 42ms);
+}
+html[data-shell='spatial'][data-fx] .ide-place.on::before {
+  animation: hz-guide 440ms var(--hz-ease) both;
+}
+/* menus and the tool popover rise in */
+html[data-shell='spatial'][data-fx] .sw-menu,
+html[data-shell='spatial'][data-fx] .ide-tool-pop:not(.dragging) {
+  animation: hz-menu-in 180ms var(--hz-out) both;
+}
+@keyframes hz-arrive {
+  from {
+    opacity: 0.25;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hz-dock-in {
+  from {
+    opacity: 0.25;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hz-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes hz-boot-rail {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+@keyframes hz-underline {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes hz-guide {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+}
+@keyframes hz-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+}
+
+/* high contrast: the decorative light and depth step aside */
+@media (forced-colors: active) {
+  html[data-shell='spatial'] :is(.dockview-theme-aos .dv-groupview, .ide-nav.sw-rail, .sw-empty-card) {
+    border-image: none;
+  }
+  .hz-deep,
+  .hz-room-light,
+  html[data-shell='spatial'] .ide-top.sw-top::after,
+  html[data-shell='spatial'] .ide-places::before,
+  html[data-shell='spatial'] .ide-place.on::before,
+  html[data-shell='spatial'] .dv-tab.dv-active-tab::before,
+  html[data-shell='spatial'] .dv-groupview::after,
+  html[data-shell='spatial'] .btn::before,
+  html[data-shell='spatial'] .btn::after {
+    display: none;
+  }
+}

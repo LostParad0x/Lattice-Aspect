@@ -1,0 +1,458 @@
+/*
+  The Settings window (2026-11-12; the owner: "fix the setting panel and make it more user friendly", then "Yes, build it" for
+  the two-pane mock): a fixed, comfortable window that never grows past the screen; on the left a search box and the
+  categories, on the right the chosen page, each scrolling on its own; rows that say a setting's name, one line and its
+  control, with the long explanation behind "What this does". ShellSettings.tsx and workspaces/settings/ draw it.
+
+  One design language (AGENTS.md rule 7): the dialog's own black glass, medium corners, the one accent (violet under
+  Signal) for the app's own controls (the chosen category, the switches, "What this does"), and green and amber only as
+  signals (a reading's dot, a worker that cannot start). Loaded after ide-frame.css and before ide-depth.css (main.tsx),
+  so the depth layer's fields, buttons and segmented choices apply inside it as everywhere else.
+*/
+
+/* ------------------------------------------------------------------ the window */
+.modal.settings {
+  width: min(980px, calc(100vw - 32px));
+  height: min(660px, calc(100vh - 32px));
+  max-height: calc(100vh - 32px);
+}
+.modal.settings .modal-body {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+.set-frame {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+}
+
+/* ------------------------------------------------------------------ the left pane: search and categories */
+.set-nav {
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 10px;
+  border-right: 1px solid var(--line-1);
+  background: rgb(var(--th-veil-rgb) / 0.015);
+}
+.set-search {
+  position: relative;
+  flex: none;
+  margin: 0 0 10px;
+}
+.set-search > svg {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  translate: 0 -50%;
+  color: var(--fg-3);
+  pointer-events: none;
+}
+.modal.settings .set-search > .set-search-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 10px 7px 30px;
+  font: var(--fs-2) var(--font-ui);
+}
+.set-cats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.set-cat {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--dp-r-ctl, 8px);
+  background: none;
+  color: var(--fg-1);
+  font: 500 var(--fs-2) var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.set-cat:hover {
+  background: rgb(var(--th-veil-rgb) / 0.04);
+  color: var(--fg-0);
+}
+.set-cat[aria-current='page'] {
+  background: var(--dp-accent-wash, var(--accent-wash));
+  box-shadow: inset 2px 0 0 var(--accent-strong);
+  color: var(--fg-0);
+}
+.set-gap {
+  flex: none;
+  height: 10px;
+}
+/* the small window's choice list in place of the categories (below); written strongly enough to win over the depth
+   layer's restyled choice lists, which set display on every select */
+html[data-shell] .modal.settings .set-nav > .set-cat-select {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ the right pane: one page */
+.set-pane {
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 24px 24px;
+  container: set-pane / inline-size;
+}
+.set-page[hidden] {
+  display: none;
+}
+.set-pane h3 {
+  margin: 0;
+  color: var(--fg-0);
+  font: 600 20px var(--font-display, var(--font-ui));
+  letter-spacing: 0.01em;
+}
+.set-pane .lead {
+  max-width: 62ch;
+  text-wrap: pretty;
+  margin: 4px 0 16px;
+  color: var(--fg-2);
+  font: var(--fs-2) / 1.45 var(--font-ui);
+}
+.set-label {
+  margin: 18px 2px 7px;
+  color: var(--fg-3);
+  font: 600 var(--fs-0) var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.set-pane .lead + .set-label,
+.set-pane .lead + section > .set-label:first-child,
+.set-pane .lead + .sw-banner {
+  margin-top: 6px;
+}
+.set-group {
+  border: 1px solid var(--line-2);
+  border-radius: var(--dp-r-card, 12px);
+  background: var(--dp-raised, rgb(var(--th-veil-rgb) / 0.028));
+  box-shadow: var(--dp-lit, inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.05));
+}
+.set-group > :not(:first-child) {
+  border-top: 1px solid var(--line-1);
+}
+.set-note {
+  margin: 0 2px 8px;
+  color: var(--fg-2);
+  font: var(--fs-1) / 1.45 var(--font-ui);
+}
+.set-group > .set-note {
+  margin: 0;
+  padding: 12px 14px;
+}
+.set-note.warn {
+  color: var(--warn);
+}
+.set-note.err {
+  color: var(--danger);
+}
+
+/* ------------------------------------------------------------------ a row: name, one line, the control on the right */
+.set-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 20px;
+  padding: 12px 14px;
+}
+.set-row > .what {
+  min-width: 0;
+}
+.set-row > .what > b {
+  display: block;
+  color: var(--fg-0);
+  font: 500 var(--fs-2) var(--font-ui);
+  overflow-wrap: anywhere;
+}
+.set-row > .what > small {
+  display: block;
+  margin-top: 2px;
+  color: var(--fg-2);
+  font: var(--fs-1) / 1.4 var(--font-ui);
+}
+.set-row > .ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+.set-row > .ctl .seg {
+  flex-wrap: wrap;
+}
+/* a sentence as the row's name (a grant in force): read as text, not as a title */
+.set-row.set-sentence > .what > b {
+  font-weight: 400;
+  line-height: 1.45;
+}
+.set-extra {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-top: 8px;
+}
+.set-extra .set-note,
+.set-extra p {
+  margin: 4px 0 0;
+}
+.set-more {
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--accent-strong);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.set-more:hover {
+  text-decoration: underline;
+}
+.set-detail {
+  grid-column: 1 / -1;
+  margin: 9px 0 0;
+  padding: 9px 11px;
+  border-radius: var(--dp-r-ctl, 8px);
+  background: var(--dp-well, rgb(var(--th-shade-rgb) / calc(0.22 * var(--th-shade-k))));
+  color: var(--fg-2);
+  font: var(--fs-1) / 1.5 var(--font-ui);
+}
+.set-detail[hidden] {
+  display: none;
+}
+.set-detail p {
+  margin: 0;
+}
+.set-detail p + p {
+  margin-top: 6px;
+}
+
+/* controls a row holds */
+.set-range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.set-range input[type='range'] {
+  width: 170px;
+  accent-color: var(--accent-strong);
+}
+.set-range .mono {
+  min-width: 38px;
+  color: var(--fg-1);
+  font-size: var(--fs-1);
+  text-align: right;
+}
+.set-row input:is(:not([type]), [type='text'], [type='number'], [type='password']) {
+  box-sizing: border-box;
+  padding: 5px 9px;
+  font: var(--fs-2) var(--font-ui);
+}
+.set-text {
+  width: 180px;
+}
+.set-num {
+  width: 76px;
+}
+.set-unit {
+  color: var(--fg-3);
+  font-size: var(--fs-0);
+  font-style: normal;
+}
+.set-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.set-fields input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+/* a reading's state: green read, amber failed, grey otherwise (signals, not the accent) */
+.set-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--fg-3);
+  vertical-align: 1px;
+}
+.set-dot.ok {
+  background: var(--ide-green, var(--ok));
+}
+.set-sign.ok {
+  color: var(--ide-green, var(--ok));
+}
+.set-dot.warn {
+  background: var(--warn);
+}
+.set-sign.warn {
+  color: var(--warn);
+}
+
+/* ------------------------------------------------------------------ the switch: a checkbox drawn as a switch */
+.set-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 21px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--th-veil-rgb) / 0.16);
+  cursor: pointer;
+  vertical-align: middle;
+}
+.set-switch::before {
+  content: '';
+  position: absolute;
+  top: 2.5px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgb(var(--th-sheen-rgb));
+  box-shadow: 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.4 * var(--th-shade-k)));
+}
+.set-switch:checked {
+  background: var(--accent-strong);
+}
+.set-switch:checked::before {
+  left: 17px;
+}
+.set-switch:hover:not(:disabled) {
+  background: rgb(var(--th-veil-rgb) / 0.24);
+}
+.set-switch:checked:hover:not(:disabled) {
+  background: var(--accent-strong);
+  filter: brightness(1.08);
+}
+.set-switch:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+.set-switch:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+/* motion only under data-fx (Settings › Motion), short and eased */
+html[data-fx] .set-switch,
+html[data-fx] .set-switch::before {
+  transition: left 0.14s ease, background-color 0.14s ease;
+}
+
+/* ------------------------------------------------------------------ search results, and the row a hit opens */
+.set-results .set-group {
+  overflow: hidden;
+}
+.set-hit {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.set-hit:hover {
+  background: rgb(var(--th-veil-rgb) / 0.04);
+}
+.set-hit:focus-visible {
+  outline-offset: -2px;
+}
+.set-hit > .ctl {
+  color: var(--fg-3);
+}
+.set-hit > .what > b,
+.set-hit > .what > small {
+  display: block;
+}
+.set-row.set-flash {
+  background: var(--dp-accent-wash, var(--accent-wash));
+  box-shadow: inset 0 0 0 1px var(--line-accent);
+}
+.set-row[tabindex='-1']:focus {
+  outline: none;
+}
+html[data-fx] .set-row {
+  transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* ------------------------------------------------------------------ what the module pages keep of their own */
+.set-pane .rm-list {
+  margin: 0;
+}
+.set-pane .rm-serve {
+  margin: 0;
+}
+.set-pane .sw-modules > .set-note:first-child {
+  margin-bottom: 12px;
+}
+.set-row.sw-module .sw-module-restart {
+  color: var(--warn);
+}
+
+/* ------------------------------------------------------------------ narrow rows, and a small window */
+/* a page narrower than about 520 px puts a wide control (choices, a slider, fields) under its words; a switch stays right */
+@container set-pane (max-width: 520px) {
+  .set-row:has(> .ctl .seg, > .ctl .set-range) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  .set-row:has(> .ctl .seg, > .ctl .set-range) > .ctl {
+    justify-content: flex-start;
+  }
+  .set-range input[type='range'] {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+  }
+}
+/* below about 760 px wide the categories are one choice list beside the search, above the page */
+@media (max-width: 760px) {
+  .modal.settings {
+    width: calc(100vw - 16px);
+    height: calc(100vh - 16px);
+    max-height: calc(100vh - 16px);
+  }
+  .set-frame {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .set-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    overflow: visible;
+    padding: 10px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line-1);
+  }
+  .set-search {
+    flex: 1 1 180px;
+    margin: 0;
+  }
+  .set-cats {
+    display: none;
+  }
+  html[data-shell] .modal.settings .set-nav > .set-cat-select {
+    display: flex;
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+  .set-pane {
+    padding: 16px;
+  }
+}

@@ -1,0 +1,99 @@
+/* Access modes (2026-10-10): a quiet chip; Project Restricted carries a shield, Standard Local an open lock, so the
+   mode never depends on colour. Capabilities are words, not icons alone. */
+.acc-badge { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; padding: 1px 7px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--fg-1); font-size: var(--fs-0); line-height: 1.6; max-width: 100%; }
+.acc-badge.m-restricted { border-color: color-mix(in srgb, var(--ok) 45%, var(--line-2)); }
+.acc-badge.m-restricted > svg { color: var(--ok); }
+.acc-badge.m-standard > svg { color: var(--accent-text); }
+.acc-badge .acc-label { color: var(--fg-0); font-weight: 600; white-space: nowrap; }
+.acc-badge.compact { padding: 0 6px; }
+.acc-cap { color: var(--fg-2); white-space: nowrap; }
+.acc-cap::before { content: '·'; margin-right: 5px; color: var(--fg-3); }
+.acc-cap.r-account { color: var(--warn); }
+.acc-cap.n-off { display: inline-flex; align-items: center; gap: 3px; }
+.acc-select { display: flex; flex-direction: column; gap: 4px; }
+.acc-select p { margin: 0; }
+.acc-limits, .acc-unavailable, .acc-measured { font-size: var(--fs-0); line-height: 1.45; }
+.acc-unavailable { display: flex; gap: 5px; align-items: baseline; }
+.acc-measured .btn { margin-left: 4px; padding: 0 7px; }
+.acc-wrap { container-type: inline-size; }
+.acc-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px 10px; margin: 0; font-size: var(--fs-0); }
+.acc-details dd + dt { margin-top: 5px; }
+@container (min-width: 400px) { .acc-details { grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; } .acc-details dd + dt { margin-top: 0; } }
+.acc-details dt { color: var(--fg-3); font-size: var(--fs-0); letter-spacing: 0.05em; text-transform: uppercase; }
+.acc-details dd { margin: 0; color: var(--fg-1); overflow-wrap: anywhere; }
+.acc-details dd code { display: block; color: var(--fg-1); }
+.acc-details ul { margin: 0; padding-left: 14px; color: var(--fg-2); }
+.acc-editor { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--line-2); border-radius: 6px; background: rgb(var(--th-shade-rgb) / calc(0.18 * var(--th-shade-k))); }
+/* Development tools (contract 2) and builds that cannot run a stored configuration: words first, a glyph beside them. */
+.acc-cap.tools { display: inline-flex; align-items: center; gap: 3px; color: var(--fg-1); }
+.acc-badge.incompatible { border-color: color-mix(in srgb, var(--warn) 60%, var(--line-2)); }
+.acc-badge.incompatible > svg, .acc-cap.incompatible { color: var(--warn); }
+.acc-incompatible { display: flex; gap: 6px; align-items: baseline; margin: 0 0 6px; padding: 6px 8px; border: 1px solid color-mix(in srgb, var(--warn) 55%, var(--line-2)); border-radius: 6px; color: var(--fg-0); font-size: var(--fs-0); line-height: 1.45; }
+.acc-incompatible > svg { flex: none; color: var(--warn); }
+.acc-tools { display: flex; flex-direction: column; gap: 5px; margin: 2px 0 0; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: 6px; font-size: var(--fs-0); line-height: 1.45; }
+.acc-tools legend { padding: 0 4px; color: var(--fg-3); font-size: var(--fs-0); letter-spacing: 0.05em; text-transform: uppercase; }
+.acc-tools label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; align-items: start; color: var(--fg-1); cursor: pointer; }
+.acc-tools label.off { color: var(--fg-3); cursor: default; }
+.acc-tools input { margin: 2px 0 0; }
+.acc-tools code { overflow-wrap: anywhere; color: var(--fg-1); }
+.acc-tools strong { color: var(--fg-0); font-weight: 600; }
+
+/* Unified permissions (2026-10-11): role, filesystem (+ approved locations), network (+ destinations), approvals. */
+.perm-editor { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.perm-sec { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.perm-sec h5 { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--fg-2); font-size: var(--fs-0); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.perm-sec h5 svg { color: var(--accent-text); }
+.perm-seg { flex-wrap: wrap; }
+.perm-seg button:disabled { opacity: 0.45; cursor: not-allowed; text-decoration: line-through; text-decoration-color: var(--fg-3); }
+.perm-note { margin: 0; color: var(--fg-1); font-size: var(--fs-1); line-height: 1.45; }
+.perm-note.faint { color: var(--fg-3); }
+.perm-note.warn { display: flex; gap: 5px; align-items: baseline; color: var(--fg-2); }
+.perm-note.warn svg { flex: none; color: var(--warn); }
+.perm-tools { display: flex; flex-direction: column; gap: 3px; font-size: var(--fs-1); }
+.perm-tools label { display: flex; gap: 6px; align-items: center; color: var(--fg-1); }
+.perm-tools label.off { color: var(--fg-3); }
+/* Tools (2026-10-30): a grant that acts as you carries its warning beside its name. */
+.perm-grants-list label { align-items: baseline; }
+/* Inside a form whose labels stack (the New managed agent form, an agent's Context), a checkbox row stays a row with a
+   plain checkbox: the managed form's own rule loads after this file, so it is named here too (4b.5's screenshots). */
+.perm-tools label, .managed-form .perm-tools label { flex-direction: row; }
+.perm-tools label > input[type='checkbox'] { flex: none; width: auto; margin: 0; }
+.perm-warn { color: var(--warn); font-size: var(--fs-0); white-space: nowrap; }
+.perm-warn > svg { vertical-align: -1px; }
+/* A Tools row no tick decides for this runtime (2026-11-12): the agent's real state, on or off, and what decides it; read as
+   a state, never as a greyed box that looks unavailable while the agent has the tool. */
+.perm-state-row { display: flex; gap: 6px; align-items: baseline; color: var(--fg-1); }
+.perm-state { flex: none; min-width: 30px; padding: 0 6px; border: 1px solid var(--line-2); border-radius: 999px; font-size: var(--fs-0); line-height: 1.6; text-align: center; color: var(--fg-2); }
+.perm-state.on { border-color: color-mix(in srgb, var(--ok) 50%, var(--line-2)); color: var(--fg-0); }
+.perm-list { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: 6px; }
+.perm-sub { color: var(--fg-1); font-size: var(--fs-0); }
+.perm-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; font-size: var(--fs-1); }
+/* Local · Strata's command ceiling (2026-11-11): a number in a sentence */
+.perm-editor .perm-inline { display: flex; flex-direction: row; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--fg-1); font-size: var(--fs-1); }
+.perm-editor .perm-inline input[type='number'] { width: 72px; flex: none; min-height: 28px; padding: 4px 8px; }
+.perm-row code { overflow-wrap: anywhere; color: var(--fg-0); }
+.perm-row.add input { flex: 1 1 160px; min-width: 120px; height: 26px; }
+.perm-row.add select { height: 26px; }
+.perm-row.request { padding: 5px 6px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line-2)); border-radius: 6px; }
+/* an MCP server with its level (upgrade plan 4b.5): its name, then off, read, or read and act, then what that means */
+.perm-mcp-row > span:first-child { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.perm-mcp-row.off > span:first-child { color: var(--fg-3); }
+.perm-mcp-row > .perm-note { flex-basis: 100%; margin: 0; }
+.perm-actions { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.perm-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.perm-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 4px 1px 8px; border: 1px solid var(--line-2); border-radius: 999px; font-size: var(--fs-0); color: var(--fg-0); }
+.perm-chip button { display: inline-flex; padding: 1px; border: 0; background: none; color: var(--fg-2); cursor: pointer; }
+.perm-chips-row { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.perm-tag { display: inline-flex; align-items: center; gap: 3px; padding: 0 7px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--fg-1); font-size: var(--fs-0); line-height: 1.7; white-space: nowrap; }
+.perm-tag.m-restricted { border-color: color-mix(in srgb, var(--ok) 45%, var(--line-2)); }
+.perm-tag.n-on { border-color: color-mix(in srgb, var(--warn) 40%, var(--line-2)); }
+.perm-panel { display: flex; flex-direction: column; gap: 10px; padding: 10px; border: 1px solid var(--line-2); border-radius: 8px; background: rgb(var(--th-shade-rgb) / calc(0.18 * var(--th-shade-k))); }
+.perm-effective summary, .perm-audit summary { cursor: pointer; color: var(--fg-1); font-size: var(--fs-1); }
+.perm-confirmed { display: flex; gap: 5px; align-items: baseline; margin-top: 6px; }
+.perm-confirmed svg { flex: none; color: var(--ok); }
+.perm-grants { display: flex; flex-direction: column; gap: 5px; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: 6px; }
+.perm-audit ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-0); color: var(--fg-2); }
+.perm-editor.compact { gap: 7px; }
+.perm-editor.compact .perm-note { font-size: var(--fs-0); }
+.managed-form .perm-row.add input:not([type='checkbox']), .managed-form .perm-row.add select, .perm-row.add input, .perm-row.add select { height: auto; min-height: 28px; padding: 4px 8px; }
+.managed-form .perm-row.add select { width: auto; flex: 0 0 auto; }

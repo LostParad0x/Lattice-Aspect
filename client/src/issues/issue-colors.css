@@ -1,0 +1,107 @@
+/*
+  The issue colours (2026-11-20, the owner's pick of the count cards, mock B; docs/design/issue-counts-reference-2026-11-20):
+  one hue per status, cool to warm as an issue moves, and one per type and priority. Defined here once, as RGB triplets
+  for rgb(var(--…) / alpha), and used by the count cards, the list's status chips, the board's column heads, Home's region
+  and the touch view's chips, so one status has one colour everywhere. Blocked moved from amber to red so Testing could
+  take amber. Status is always written in words beside its colour, never colour alone.
+
+  This extends the one-accent rule (AGENTS.md rule 7: one violet accent, green, amber and red only as signals) for issue
+  status, type and priority only, as the owner chose on 2026-11-20 (docs/DECISIONS.md, "Issue count cards and their
+  colours"). Inbox is the accent's value under Signal (169 112 255), fixed here so that another identity
+  (ember, constellation) cannot turn it amber or white beside Testing. The theme audit's allowed hues name these values.
+*/
+:root {
+  /* status */
+  --is-st-inbox: 169 112 255;                 /* violet, the app's accent under Signal: needs you */
+  --is-st-backlog: 143 155 180;               /* slate */
+  --is-st-ready: 108 196 255;                 /* ice blue */
+  --is-st-in-progress: 77 141 255;            /* blue */
+  --is-st-blocked: 240 80 110;                /* red: the signal */
+  --is-st-testing: 245 166 35;                /* amber: waits on a check */
+  --is-st-closed: 56 210 126;                 /* green */
+  --is-st-cancelled: 106 101 120;             /* dim */
+  /* type */
+  --is-ty-bug: 255 122 144;                   /* rose */
+  --is-ty-improvement: 108 196 255;           /* ice blue */
+  --is-ty-idea: 169 112 255;                  /* violet */
+  --is-ty-general: 143 155 180;               /* slate */
+  /* priority */
+  --is-pr-urgent: 240 80 110;                 /* red */
+  --is-pr-high: 245 166 35;                   /* amber */
+  --is-pr-medium: 108 196 255;                /* ice blue */
+  --is-pr-low: 143 155 180;                   /* slate */
+  --is-pr-none: 106 101 120;                  /* dim */
+}
+
+/*
+  The same palette on a light theme (Theme Studio, 2026-11-21; docs/THEMES.md "Colouring a stylesheet"). A semantic
+  palette, not the theme's: the same hue means the same thing, only deepened (each kept at its OKLCH hue) so that, as text
+  on its own 12% tint over a paper panel (#faf9f6), each reaches 4.5:1 (4.7 to 7.2) and, as a bar or a dot, well over 3:1
+  against the panel (5.6 to 8.7). Slate is taken darker and Cancelled left the lightest, so the two greys stay apart as
+  they do on dark, and In progress a step darker than Ready. Inbox is the accent's violet at that strength, fixed for the
+  same reason as above. The dark values above are untouched: Signal looks as it did.
+*/
+:is(html, .th-scope)[data-theme='light'] {
+  /* the light tones (named -light, so each issue colour's own name is defined once, at its dark value, above) */
+  /* status */
+  --is-st-inbox-light: 126 65 205;            /* violet, the accent's hue */
+  --is-st-backlog-light: 61 72 93;            /* slate */
+  --is-st-ready-light: 3 106 157;             /* ice blue */
+  --is-st-in-progress-light: 7 72 180;        /* blue */
+  --is-st-blocked-light: 191 26 71;           /* red */
+  --is-st-testing-light: 139 90 0;            /* amber */
+  --is-st-closed-light: 0 115 62;             /* green */
+  --is-st-cancelled-light: 103 98 117;        /* dim */
+  /* type */
+  --is-ty-bug-light: 178 52 81;               /* rose */
+  --is-ty-improvement-light: 3 106 157;       /* ice blue */
+  --is-ty-idea-light: 126 65 205;             /* violet */
+  --is-ty-general-light: 61 72 93;            /* slate */
+  /* priority */
+  --is-pr-urgent-light: 191 26 71;            /* red */
+  --is-pr-high-light: 139 90 0;               /* amber */
+  --is-pr-medium-light: 3 106 157;            /* ice blue */
+  --is-pr-low-light: 61 72 93;                /* slate */
+  --is-pr-none-light: 103 98 117;             /* dim */
+  /* and the issue colours take them */
+  /* status */
+  --is-st-inbox: var(--is-st-inbox-light);
+  --is-st-backlog: var(--is-st-backlog-light);
+  --is-st-ready: var(--is-st-ready-light);
+  --is-st-in-progress: var(--is-st-in-progress-light);
+  --is-st-blocked: var(--is-st-blocked-light);
+  --is-st-testing: var(--is-st-testing-light);
+  --is-st-closed: var(--is-st-closed-light);
+  --is-st-cancelled: var(--is-st-cancelled-light);
+  /* type */
+  --is-ty-bug: var(--is-ty-bug-light);
+  --is-ty-improvement: var(--is-ty-improvement-light);
+  --is-ty-idea: var(--is-ty-idea-light);
+  --is-ty-general: var(--is-ty-general-light);
+  /* priority */
+  --is-pr-urgent: var(--is-pr-urgent-light);
+  --is-pr-high: var(--is-pr-high-light);
+  --is-pr-medium: var(--is-pr-medium-light);
+  --is-pr-low: var(--is-pr-low-light);
+  --is-pr-none: var(--is-pr-none-light);
+}
+
+/* each status, type and priority as the --c a mark reads (a chip, a dot, a bar, a column head): ic-s-<status>,
+   ic-t-<type>, ic-p-<priority> (prefixed, so the other sheets' s-blocked and the like are left alone) */
+.ic-s-inbox { --c: var(--is-st-inbox); }
+.ic-s-backlog { --c: var(--is-st-backlog); }
+.ic-s-ready { --c: var(--is-st-ready); }
+.ic-s-in-progress { --c: var(--is-st-in-progress); }
+.ic-s-blocked { --c: var(--is-st-blocked); }
+.ic-s-testing { --c: var(--is-st-testing); }
+.ic-s-closed { --c: var(--is-st-closed); }
+.ic-s-cancelled { --c: var(--is-st-cancelled); }
+.ic-t-bug { --c: var(--is-ty-bug); }
+.ic-t-improvement { --c: var(--is-ty-improvement); }
+.ic-t-idea { --c: var(--is-ty-idea); }
+.ic-t-general { --c: var(--is-ty-general); }
+.ic-p-urgent { --c: var(--is-pr-urgent); }
+.ic-p-high { --c: var(--is-pr-high); }
+.ic-p-medium { --c: var(--is-pr-medium); }
+.ic-p-low { --c: var(--is-pr-low); }
+.ic-p-none { --c: var(--is-pr-none); }

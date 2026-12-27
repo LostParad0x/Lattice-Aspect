@@ -1,0 +1,490 @@
+/*
+  Home's glass and light (the owner, 2026-11-09). The look he approved is docs/design/home-glass-direction-2026-11-09.html; his reference for the direction
+  was the voice panel (glass, light, depth, finish), as a direction and not a thing to rebuild. Loaded after home.css
+  and laid over it: pools of light drift behind Home's sheet of glass, the regions become glass cards that lift and take
+  a light under the pointer, the Continue card carries the ribbon (HomeGlass.tsx), a working thread has a glint along
+  its top edge and one that needs the owner breathes amber. One accent for the app's own marks, each agent's hue on its own
+  marks only, amber only as the signal. Motion only under data-fx.
+*/
+.hm-stage {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  border-radius: var(--fr-panel-r, 12px);
+  overflow: hidden;
+  isolation: isolate;
+  --hm-lift: cubic-bezier(0.22, 1, 0.36, 1);
+  --hm-glass-r: 16px;
+}
+/* The sheet of glass is a layer of its own under the light (upgrade plan 0.1, 2026-11-10). It blurs only the scene
+   behind Home, which stands still, so the blur is worked out once. The pools drift above it as plain layers. Before
+   this the pools moved under a live blur(40px) the size of the window, which had to be redone on every frame. */
+.hm-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, rgb(var(--th-surface-stage-rgb) / 0.4), rgb(var(--th-surface-stage-rgb) / 0.62));
+  backdrop-filter: blur(40px) saturate(135%);
+  pointer-events: none;
+}
+.hm-stage > .hm {
+  z-index: 2;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+/* ================================================================== the pools of light behind the glass */
+.hm-light {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hm-light i {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+.hm-light .a {
+  width: 46vw;
+  height: 46vw;
+  left: -6%;
+  top: -34%;
+  background: radial-gradient(closest-side, rgb(var(--hz-accent-rgb) / 0.25), transparent);
+}
+.hm-light .b {
+  width: 38vw;
+  height: 38vw;
+  right: -5%;
+  top: 10%;
+  background: radial-gradient(closest-side, rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb)) / 0.16), transparent);
+}
+.hm-light .c {
+  width: 42vw;
+  height: 42vw;
+  left: 28%;
+  bottom: -48%;
+  background: radial-gradient(closest-side, rgb(var(--hz-accent-rgb) / 0.2), transparent);
+}
+.hm-light .p {
+  width: 440px;
+  height: 440px;
+  left: 0;
+  top: 0;
+  margin: -220px 0 0 -220px;
+  transform: translate(var(--px, -999px), var(--py, -999px));
+  background: radial-gradient(closest-side, rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb)) / 0.09), transparent);
+}
+/* The drift is moved about ten times a second, not at every frame (2026-11-10). A change at every frame makes the
+   whole window be drawn again at the display's rate for as long as Home is shown; measured on a stand-in at 3440 wide
+   (qa/gpu-cost.mjs), that was 24 CPU seconds a minute in the GPU process against 8.6 stepped, the same as with every
+   animation paused. At six pixels a second, a step is under a pixel of a soft gradient: the motion looks the same. */
+html[data-fx] .hm-light .a {
+  animation: hm-drift-a 46s steps(460, end) infinite alternate;
+}
+html[data-fx] .hm-light .b {
+  animation: hm-drift-b 58s steps(580, end) infinite alternate;
+}
+html[data-fx] .hm-light .c {
+  animation: hm-drift-c 52s steps(520, end) infinite alternate;
+}
+@keyframes hm-drift-a {
+  to {
+    transform: translate(9vw, 7vh) scale(1.12);
+  }
+}
+@keyframes hm-drift-b {
+  to {
+    transform: translate(-8vw, 9vh) scale(0.9);
+  }
+}
+@keyframes hm-drift-c {
+  to {
+    transform: translate(7vw, -8vh) scale(1.1);
+  }
+}
+
+/* ================================================================== glass: the Continue card, the thread cards, the three regions */
+.hm-glass,
+.hm-card,
+.hm-body > .hm-sec {
+  position: relative;
+  border: 1px solid var(--line-2);
+  border-radius: var(--hm-glass-r);
+  background-color: var(--dp-raised);
+  background-image: radial-gradient(240px circle at var(--mx, 50%) var(--my, -200px), rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb)) / 0), transparent 70%);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.14), 0 30px 60px -34px rgb(var(--th-shade-rgb) / calc(0.85 * var(--th-shade-k)));
+  transition: transform 500ms var(--hm-lift), border-color 350ms ease, box-shadow 350ms ease, background-color 350ms ease;
+}
+:is(.hm-glass, .hm-card, .hm-body > .hm-sec):hover {
+  border-color: rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb)) / 0.34);
+  background-image: radial-gradient(240px circle at var(--mx, 50%) var(--my, -200px), rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb)) / 0.17), transparent 70%);
+}
+.hm-card:hover {
+  transform: translateY(-4px);
+  background-color: rgb(var(--th-veil-rgb) / 0.07);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.2), 0 36px 70px -30px rgb(var(--hz-accent-rgb) / 0.55);
+}
+
+/* ================================================================== the Continue card */
+.hm-continue {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 26px;
+  min-height: 176px;
+  margin: 16px 0 0;
+  padding: 20px 22px;
+  overflow: hidden;
+}
+.hm-rb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hm-continue-text {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  min-width: 0;
+}
+.hm-continue-label {
+  font: 600 var(--fs-0) var(--hm-data);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.hm-continue-text b {
+  font: 600 24px/1.15 var(--hm-display);
+  letter-spacing: -0.01em;
+  color: var(--fg-0);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hm-continue-sub {
+  font: var(--fs-2) var(--font-ui);
+  color: var(--fg-2);
+}
+.hm-continue-acts {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hm-go,
+.hm-ghost {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font: 600 var(--fs-2) var(--hm-display);
+  color: var(--fg-0);
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 350ms var(--hm-lift), box-shadow 350ms ease, background-color 200ms ease, border-color 200ms ease;
+}
+.hm-go {
+  /* text on the accent fill itself: --fg-0 is dark ink on paper (and Signal's white on its violet read at 3:1) */
+  color: var(--accent-on);
+  background: linear-gradient(135deg, rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb))), rgb(var(--hz-accent-rgb)));
+  box-shadow: 0 10px 28px -8px rgb(var(--hz-accent-rgb) / 0.9), inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.35);
+}
+.hm-go:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 36px -8px rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb))), inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.4);
+}
+.hm-ghost {
+  border: 1px solid var(--line-3);
+  background: var(--dp-raised);
+  color: var(--fg-0);
+  font-weight: 500;
+}
+.hm-ghost:hover {
+  border-color: rgb(var(--th-veil-rgb) / 0.25);
+  background: rgb(var(--th-veil-rgb) / 0.1);
+}
+:is(.hm-go, .hm-ghost):focus-visible {
+  box-shadow: var(--sw-focus);
+}
+.hm-rb-legend {
+  position: absolute;
+  right: 20px;
+  bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hm-rb-who {
+  font: var(--fs-1) var(--hm-data);
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.hm-rb-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hm-rb-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ident);
+  box-shadow: 0 0 10px 1px var(--ident);
+  transition: transform 300ms var(--hm-lift);
+}
+.hm-rb-dot:hover {
+  transform: scale(1.5);
+}
+
+/* ================================================================== since you were last here (upgrade plan 2.5) */
+/* A glass card above the thread cards, only when there is something to show. It has no motion of its own: the light
+   under the pointer is the glass's, and the signal colours are the dots' own (amber waits, red failed). */
+.hm-digest {
+  flex: none;
+  margin: 14px 0 0;
+  padding: 14px 18px 8px;
+}
+.hm-digest .hm-label {
+  align-items: center;
+}
+.hm-dg-seen {
+  height: 24px;
+  padding: 0 12px;
+  font-size: var(--fs-1);
+}
+.hm-dg-list {
+  grid-template-columns: minmax(0, 1fr);
+  max-height: 268px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+.hm-dg-list > li { min-width: 0; }
+.hm-dg-list .hm-row.hm-dg {
+  width: 100%;
+  margin: 0;
+  grid-template-columns: minmax(0, 118px) minmax(0, 1fr) minmax(0, max-content);
+  align-items: start;
+}
+.hm-dg-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 3px;
+  font: 600 var(--fs-0) var(--hm-data);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.hm-dg.t-busy .hm-dg-state {
+  color: var(--fg-1);
+}
+.hm-dg.t-waits .hm-dg-state {
+  color: var(--warn);
+}
+.hm-dg.t-bad .hm-dg-state {
+  color: var(--danger);
+}
+.hm-dg-proj {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: var(--fs-0) var(--hm-data);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+.hm-dg-meta {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  padding-top: 3px;
+  font: var(--fs-0) var(--hm-data);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+.hm-dg-meta time {
+  color: var(--fg-2);
+}
+
+/* ================================================================== the band: lighter, the figures without their rules */
+.hm-stage .hm-band {
+  border-bottom: 0;
+  padding-bottom: 6px;
+}
+.hm-stage .hm-time b {
+  text-shadow: 0 0 60px rgb(var(--hz-accent-rgb) / 0.45);
+}
+.hm-stage .hm-figure + .hm-figure {
+  border-left-color: var(--line-1);
+}
+.hm-stage .hm-start {
+  background: var(--dp-raised);
+  border-color: var(--line-2);
+  transition: transform 350ms var(--hm-lift), border-color 200ms ease, background 200ms ease, box-shadow 200ms ease;
+}
+.hm-stage .hm-start:hover {
+  transform: translateY(-1px);
+}
+
+/* ================================================================== the thread cards */
+.hm-stage .hm-threads {
+  border-bottom: 0;
+  padding: 16px 0 6px;
+}
+.hm-stage .hm-cards {
+  gap: 12px;
+  padding-top: 10px;
+  padding-bottom: 14px;
+  margin-top: -10px;
+  margin-bottom: -14px;
+}
+/* the row scrolls sideways under the wheel and the fade at its end; its scrollbar drew a line under the cards */
+.hm-stage .hm-cards {
+  scrollbar-width: none;
+}
+.hm-stage .hm-cards::-webkit-scrollbar {
+  display: none;
+}
+.hm-stage .hm-card {
+  width: 276px;
+  overflow: hidden;
+}
+.hm-stage .hm-card .hm-thread {
+  padding: 13px 14px 12px 12px;
+  background: transparent;
+}
+.hm-stage .hm-card:is(.t-busy, .t-tools) {
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.16), inset 0 26px 40px -30px var(--ident), 0 30px 60px -34px rgb(var(--th-shade-rgb) / calc(0.85 * var(--th-shade-k)));
+}
+/* a working thread: a glint that travels its top edge */
+.hm-stage .hm-card:is(.t-busy, .t-tools)::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ident) 55%, rgb(var(--th-sheen-rgb))), transparent);
+  opacity: 0.5;
+  pointer-events: none;
+}
+html[data-fx] .hm-stage .hm-card:is(.t-busy, .t-tools)::after {
+  opacity: 1;
+  animation: hm-glint 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes hm-glint {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(330%);
+  }
+}
+/* one that needs the owner: an amber edge that breathes */
+.hm-stage .hm-card.t-waits {
+  border-color: rgb(var(--th-status-warn-rgb) / 0.38);
+}
+html[data-fx] .hm-stage .hm-card.t-waits {
+  animation: hm-need 2.8s ease-in-out infinite;
+}
+@keyframes hm-need {
+  50% {
+    box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.14), 0 0 34px -8px rgb(var(--th-status-warn-rgb) / 0.6);
+  }
+}
+
+/* ================================================================== the three regions as glass cards */
+.hm-stage .hm-body {
+  /* The sheet scrolls when the digest leaves less than one usable row. */
+  min-height: 224px;
+  gap: 14px;
+  padding-top: 14px;
+}
+@media (min-width: 1300px) and (max-width: 2199px) {
+  .hm-stage .hm-body:not(.no-news) { min-height: 448px; }
+}
+@media (max-width: 1299px) {
+  .hm-stage .hm-body { flex: 1 0 auto; grid-auto-rows: minmax(200px, auto); }
+}
+.hm-stage .hm-body > .hm-sec,
+.hm-stage .hm-body > .hm-sec + .hm-sec,
+.hm-stage .hm-body > .hm-todo {
+  margin-left: 0;
+  padding: 16px 18px 12px;
+  border: 1px solid var(--line-2);
+}
+.hm-stage .hm-body > .hm-sec:hover {
+  border-color: rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb)) / 0.26);
+}
+
+/* the recency bar: a lit track */
+.hm-stage .hm-recency {
+  height: 3px;
+  border-radius: 3px;
+  background: rgb(var(--th-veil-rgb) / 0.08);
+  overflow: visible;
+}
+.hm-stage .hm-recency i {
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgb(var(--hz-accent-rgb)), rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb))));
+  box-shadow: 0 0 10px rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb)) / 0.7);
+}
+
+/* the to-do check: a ring that fills with light */
+.hm-check {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(var(--th-veil-rgb) / 0.3);
+  transition: background-color 350ms var(--hm-lift), border-color 350ms var(--hm-lift), box-shadow 350ms var(--hm-lift), transform 350ms var(--hm-lift);
+}
+.hm-task:hover .hm-check {
+  border-color: rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb)));
+  box-shadow: 0 0 12px -2px rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb)));
+}
+.hm-task.going .hm-check {
+  border-color: transparent;
+  background: linear-gradient(135deg, rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb))), rgb(var(--hz-accent-rgb)));
+  box-shadow: 0 0 14px rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb)));
+  transform: scale(1.08);
+}
+.hm-task.going .hm-row-name b {
+  color: var(--fg-3);
+  text-decoration: line-through;
+}
+
+@media (max-width: 1299px) {
+  .hm-continue {
+    min-height: 150px;
+  }
+  .hm-rb-legend {
+    display: none;
+  }
+}
+
+/* ================================================================== motion stops when nobody is there (upgrade plan 0.1) */
+/* useHomeLive marks the stage hm-live while the window is visible and focused and there was input in the last minute;
+   without it every animation on Home holds where it is */
+html[data-fx] .hm-stage:not(.hm-live) .hm-light i,
+html[data-fx] .hm-stage:not(.hm-live) .hm-card:is(.t-busy, .t-tools)::after,
+html[data-fx] .hm-stage:not(.hm-live) .hm-card.t-waits {
+  animation-play-state: paused;
+}

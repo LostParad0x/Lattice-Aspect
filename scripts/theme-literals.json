@@ -1,0 +1,25 @@
+{
+  "about": "The colour literals each stylesheet may still hold (server/__tests__/theme-literals.test.ts; docs/THEMES.md): the older token blocks, identity colours, masks and the logo. A sheet not listed may hold none. Numbers only go down.",
+  "sheets": {
+    "panels/team.css": 2,
+    "platform/usage-page.css": 10,
+    "styles/activity.css": 1,
+    "styles/agents-halo.css": 14,
+    "styles/agents.css": 12,
+    "styles/canvas-halo.css": 16,
+    "styles/command.css": 2,
+    "styles/dash.css": 23,
+    "styles/home.css": 2,
+    "styles/ide-frame.css": 9,
+    "styles/ide-horizon.css": 54,
+    "styles/ide-identity.css": 16,
+    "styles/ide-panels.css": 12,
+    "styles/ide.css": 79,
+    "styles/projects-halo.css": 2,
+    "styles/spatial-theme.css": 54,
+    "styles/spatial.css": 55,
+    "styles/theme-tokens.css": 73,
+    "styles/tokens.css": 97,
+    "styles/tools.css": 6
+  }
+}

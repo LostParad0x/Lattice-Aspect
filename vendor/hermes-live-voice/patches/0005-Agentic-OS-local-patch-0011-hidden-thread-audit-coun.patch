@@ -1,0 +1,116 @@
+From d743a13f1d2540a0d2940ce84e5d06ede55d8279 Mon Sep 17 00:00:00 2001
+From: Agentic OS maintainer <maintainer@example.com>
+Date: Mon, 2 Nov 2026 18:10:52 -0500
+Subject: [PATCH] Agentic OS local patch 0011: hidden thread audit counts in
+ plugin/status
+
+Counts items the hidden thread starts, by type, plus refused requests and MCP notices by method. Counts only, no content. Agentic OS reads them before shutdown so a live call can show the thread ran no tools.
+---
+ dashboard/headless_stdio.py      |  6 ++++++
+ dashboard/plugin_api.py          | 16 ++++++++++++++++
+ tests/test_agentic_os_patches.py | 18 +++++++++++++++++-
+ tests/test_headless_stdio.py     |  4 +++-
+ 4 files changed, 42 insertions(+), 2 deletions(-)
+
+diff --git a/dashboard/headless_stdio.py b/dashboard/headless_stdio.py
+index aec0926..8b5e017 100644
+--- a/dashboard/headless_stdio.py
++++ b/dashboard/headless_stdio.py
+@@ -55,6 +55,12 @@ class HeadlessSessions:
+             "model": model,
+             "handoff": "client" if client_managed else "server",
+             "active": bool(self.active_thread),
++            # Agentic OS patch 0011: the hidden thread's counts (see plugin_api._cl_audit).
++            "audit": {
++                "items": dict(getattr(self.backend, "_CL", {}).get("items") or {}),
++                "declined": int(getattr(self.backend, "_CL", {}).get("declined") or 0),
++                "mcp": dict(getattr(self.backend, "_CL", {}).get("mcp_methods") or {}),
++            },
+         }
+ 
+     def dispatch(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
+diff --git a/dashboard/plugin_api.py b/dashboard/plugin_api.py
+index 7948e09..a972f4e 100644
+--- a/dashboard/plugin_api.py
++++ b/dashboard/plugin_api.py
+@@ -843,6 +843,20 @@ def _cl_decline(msg: dict) -> None:
+     _CL["declined"] = int(_CL.get("declined") or 0) + 1
+ 
+ 
++# Agentic OS patch 0011: count what the hidden thread did (items it started by type, MCP notifications by method),
++# so a live call can show it ran no tools. Counts only; no content is kept.
++def _cl_audit(msg: dict) -> None:
++    method = msg["method"]
++    if method == "item/started":
++        item = (msg.get("params") or {}).get("item") or {}
++        kind = str(item.get("type") or "unknown")[:60]
++        items = _CL.setdefault("items", {})
++        items[kind] = int(items.get(kind) or 0) + 1
++    elif "mcp" in method.lower():
++        mcp = _CL.setdefault("mcp_methods", {})
++        mcp[method[:80]] = int(mcp.get(method[:80]) or 0) + 1
++
++
+ def _cl_reader(proc) -> None:
+     try:
+         for line in proc.stdout:
+@@ -856,6 +870,8 @@ def _cl_reader(proc) -> None:
+             if _headless() and isinstance(msg, dict) and "method" in msg and "id" in msg:
+                 _cl_decline(msg)
+                 continue
++            if isinstance(msg, dict) and isinstance(msg.get("method"), str):
++                _cl_audit(msg)
+             _CL["notifs"].append(msg)
+             if len(_CL["notifs"]) > 6000:
+                 del _CL["notifs"][:2000]
+diff --git a/tests/test_agentic_os_patches.py b/tests/test_agentic_os_patches.py
+index 1c43282..64df475 100644
+--- a/tests/test_agentic_os_patches.py
++++ b/tests/test_agentic_os_patches.py
+@@ -184,11 +184,27 @@ def test_other_server_requests_are_refused(method):
+ def test_reader_answers_requests_in_headless_mode_and_buffers_the_rest(monkeypatch):
+     ns = load_unit(PLUGIN_API, "_cl_reader")
+     declined = []
+-    ns.update(_CL={"notifs": []}, json=__import__("json"), _headless=lambda: True, _cl_decline=declined.append)
++    audited = []
++    ns.update(_CL={"notifs": []}, json=__import__("json"), _headless=lambda: True, _cl_decline=declined.append,
++              _cl_audit=audited.append)
+     lines = ['{"id": 3, "method": "item/tool/call", "params": {}}\n', '{"method": "thread/realtime/sdp", "params": {}}\n']
+     ns["_cl_reader"](SimpleNamespace(stdout=lines))
+     assert [m["id"] for m in declined] == [3]
+     assert ns["_CL"]["notifs"] == [{"method": "thread/realtime/sdp", "params": {}}]
++    assert [m["method"] for m in audited] == ["thread/realtime/sdp"]
++
++
++def test_audit_counts_started_items_by_type_and_mcp_notices_by_method():
++    # patch 0011: counts only, so a live call can show the hidden thread ran no tools
++    ns = load_unit(PLUGIN_API, "_cl_audit")
++    ns.update(_CL={})
++    for msg in [{"method": "item/started", "params": {"item": {"type": "agentMessage", "text": "hi"}}},
++                {"method": "item/started", "params": {"item": {"type": "mcpToolCall"}}},
++                {"method": "item/started", "params": {"item": {"type": "agentMessage"}}},
++                {"method": "mcpServer/startupStatus/updated", "params": {}},
++                {"method": "thread/realtime/sdp", "params": {}}]:
++        ns["_cl_audit"](msg)
++    assert ns["_CL"] == {"items": {"agentMessage": 2, "mcpToolCall": 1}, "mcp_methods": {"mcpServer/startupStatus/updated": 1}}
+ 
+ 
+ def test_codex_binary_override(monkeypatch, tmp_path):
+diff --git a/tests/test_headless_stdio.py b/tests/test_headless_stdio.py
+index 52a9c0c..ac1a84c 100644
+--- a/tests/test_headless_stdio.py
++++ b/tests/test_headless_stdio.py
+@@ -51,7 +51,9 @@ def start(bridge, **overrides):
+ def test_headless_status_is_versioned_and_does_not_disclose_settings():
+     backend = fake_backend({"privateAccessToken": "never-return"})
+     status = headless.HeadlessSessions(backend).dispatch("plugin/status", {})
+-    assert status == {"interfaceVersion": 1, "ok": True, "model": "gpt-live-1.1", "handoff": "client", "active": False}
++    # Agentic OS patch 0011 adds the hidden thread's counts (no content)
++    assert status == {"interfaceVersion": 1, "ok": True, "model": "gpt-live-1.1", "handoff": "client", "active": False,
++                      "audit": {"items": {}, "declined": 0, "mcp": {}}}
+     assert "never-return" not in json.dumps(status)
+ 
+ 
+-- 
+2.56.0.windows.4
+

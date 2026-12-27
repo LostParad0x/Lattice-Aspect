@@ -1,0 +1,215 @@
+From a46949555bfae53bdeaf3796f3df1740abe2fa8f Mon Sep 17 00:00:00 2001
+From: Agentic OS maintainer <maintainer@example.com>
+Date: Mon, 2 Nov 2026 22:11:43 -0500
+Subject: [PATCH] Agentic OS local patch 0012: the interpreter
+ (plugin/interpret)
+
+One text turn on its own ephemeral, fenced Codex thread (read-only, untrusted approvals, no environments, MCP off and checked), made once per worker, reading what the owner said into the caller's answer format. Runs off the request loop so interrupt and stop never wait behind it. Measured on real Codex 0.160: gpt-5.6-luna at minimal effort 1.0-1.6 s, no tool items.
+---
+ dashboard/headless_stdio.py  | 58 ++++++++++++++++++++++++++++++------
+ dashboard/plugin_api.py      | 46 ++++++++++++++++++++++++++++
+ tests/test_headless_stdio.py | 34 +++++++++++++++++++++
+ 3 files changed, 129 insertions(+), 9 deletions(-)
+
+diff --git a/dashboard/headless_stdio.py b/dashboard/headless_stdio.py
+index 8b5e017..a66f5a9 100644
+--- a/dashboard/headless_stdio.py
++++ b/dashboard/headless_stdio.py
+@@ -14,6 +14,7 @@ import importlib.util
+ import json
+ import os
+ import sys
++import threading
+ from pathlib import Path
+ from typing import Any
+ 
+@@ -44,6 +45,8 @@ class HeadlessSessions:
+     def __init__(self, backend: Any):
+         self.backend = backend
+         self.active_thread: str | None = None
++        # one interpreter turn at a time on its thread (patch 0012)
++        self.interpret_lock = threading.Lock()
+ 
+     def status(self) -> dict[str, Any]:
+         settings = self.backend._talk_settings()
+@@ -126,6 +129,25 @@ class HeadlessSessions:
+                 self.backend._codexlive_stop(self.active_thread)
+                 self.active_thread = None
+             return {"ok": True}
++        if method == "plugin/interpret":
++            # Agentic OS patch 0012: one text turn on the fenced interpreter thread (plugin_api._cl_interpret).
++            # serve() runs it off the request loop, so interrupt and stop never wait behind it.
++            text = params.get("text")
++            instructions = params.get("instructions")
++            model = params.get("model")
++            effort = params.get("effort", "low")
++            if not isinstance(instructions, str) or not (1 <= len(instructions) <= 16000):
++                raise ProtocolError("Invalid instructions")
++            if model is not None and (not isinstance(model, str) or not (1 <= len(model) <= 80)):
++                raise ProtocolError("Invalid model")
++            if effort not in ("minimal", "low", "medium"):
++                raise ProtocolError("Invalid effort")
++            if params.get("prepare") is True:
++                text = "Reply with: ready"
++            if not isinstance(text, str) or not (1 <= len(text) <= 8000):
++                raise ProtocolError("Invalid text")
++            with self.interpret_lock:
++                return self.backend._cl_interpret(text, instructions, model, 20.0, effort)
+         if method == "plugin/shutdown":
+             return self.dispatch("plugin/realtime/stop", {})
+         raise ProtocolError("Unsupported headless method")
+@@ -167,8 +189,26 @@ def error_category(exc: BaseException) -> str:
+     return "backend"
+ 
+ 
++def _respond(bridge: HeadlessSessions, request_id: Any, method: str, params: dict) -> dict:
++    try:
++        return {"jsonrpc": "2.0", "id": request_id, "result": bridge.dispatch(method, params)}
++    except Exception as exc:
++        # Never emit backend exceptions/credentials over the RPC stream.
++        message = str(exc)[:200] if isinstance(exc, ProtocolError) else (
++            f"Backend session error ({type(exc).__name__})"
++        )
++        return {"jsonrpc": "2.0", "id": request_id, "error": {"message": message, "code": error_category(exc)}}
++
++
+ def serve(backend: Any, input_stream: Any, output_stream: Any) -> None:
+     bridge = HeadlessSessions(backend)
++    write_lock = threading.Lock()
++
++    def write(response: dict) -> None:
++        with write_lock:
++            output_stream.write(json.dumps(response, separators=(",", ":")) + "\n")
++            output_stream.flush()
++
+     try:
+         for line in input_stream:
+             request_id = None
+@@ -184,16 +224,16 @@ def serve(backend: Any, input_stream: Any, output_stream: Any) -> None:
+                 params = request.get("params")
+                 if not isinstance(method, str) or not isinstance(params, dict):
+                     raise ProtocolError("Expected method and object params")
+-                result = bridge.dispatch(method, params)
+-                response = {"jsonrpc": "2.0", "id": request_id, "result": result}
+             except Exception as exc:
+-                # Never emit backend exceptions/credentials over the RPC stream.
+-                message = str(exc)[:200] if isinstance(exc, ProtocolError) else (
+-                    f"Backend session error ({type(exc).__name__})"
+-                )
+-                response = {"jsonrpc": "2.0", "id": request_id, "error": {"message": message, "code": error_category(exc)}}
+-            output_stream.write(json.dumps(response, separators=(",", ":")) + "\n")
+-            output_stream.flush()
++                message = str(exc)[:200] if isinstance(exc, ProtocolError) else f"Backend session error ({type(exc).__name__})"
++                write({"jsonrpc": "2.0", "id": request_id, "error": {"message": message, "code": error_category(exc)}})
++                continue
++            if method == "plugin/interpret":
++                # Agentic OS patch 0012: off the loop, answered when done
++                threading.Thread(target=lambda rid=request_id, p=params: write(_respond(bridge, rid, "plugin/interpret", p)), daemon=True).start()
++                continue
++            response = _respond(bridge, request_id, method, params)
++            write(response)
+             if method == "plugin/shutdown" and "error" not in response:
+                 break
+     finally:
+diff --git a/dashboard/plugin_api.py b/dashboard/plugin_api.py
+index a972f4e..c5f07a5 100644
+--- a/dashboard/plugin_api.py
++++ b/dashboard/plugin_api.py
+@@ -1202,6 +1202,52 @@ def _cl_verify_mcp_disabled(thread_id: str) -> int:
+     return len(seen)
+ 
+ 
++# Agentic OS patch 0012: the interpreter. One text turn that reads the owner's words and returns what the caller's
++# instructions ask for (Agentic OS: which app action, or Hermes). Its own ephemeral thread, fenced like the voice
++# thread (read-only, untrusted approvals, no environments, every MCP server off and checked), made once per worker
++# and reused, so later turns can resolve "that one". Server requests are declined by the reader as for the voice.
++def _cl_interpret(text: str, instructions: str, model: str | None = None, timeout: float = 20.0, effort: str = "low") -> dict:
++    _cl_ensure()
++    tid = _CL.get("interp_thread")
++    if not tid or _CL.get("interp_model") != (model, effort):
++        body = {"cwd": str(Path.home()), "modelProvider": "openai", "ephemeral": True, "sandbox": "read-only",
++                "approvalPolicy": "untrusted", "environments": [], "developerInstructions": instructions,
++                "config": {"model_reasoning_effort": "low",
++                           **{f"mcp_servers.{name}.enabled": False for name in _CL.get("mcp_off") or []}}}
++        if model:
++            body["model"] = model
++        th = _cl_request("thread/start", body, timeout=30)
++        tid = ((th or {}).get("thread") or {}).get("id")
++        if not tid:
++            raise RuntimeError("codex: no thread for the interpreter")
++        _cl_verify_mcp_disabled(tid)
++        _CL["interp_thread"], _CL["interp_model"] = tid, (model, effort)
++    t0 = time.time()
++    turn = _cl_request("turn/start", {"threadId": tid, "input": [{"type": "text", "text": text}]}, timeout=15) or {}
++    turn_id = (turn.get("turn") or {}).get("id")
++    answer = ""
++    while time.time() - t0 < timeout:
++        for m in list(_CL["notifs"]):
++            p = m.get("params") or {}
++            # only this turn's own events: earlier turns on the reused thread are still in the buffer
++            if p.get("threadId") != tid or (turn_id and (p.get("turnId") or (p.get("turn") or {}).get("id")) != turn_id):
++                continue
++            if m.get("method") == "item/completed" and (p.get("item") or {}).get("type") == "agentMessage":
++                answer = str((p.get("item") or {}).get("text") or answer)
++            if m.get("method") == "turn/completed":
++                status = (p.get("turn") or {}).get("status")
++                if status not in (None, "completed"):
++                    raise RuntimeError(f"codex interpreter turn {status}")
++                return {"text": answer[:4000], "ms": int((time.time() - t0) * 1000)}
++        time.sleep(0.03)
++    try:
++        if turn_id:
++            _cl_request("turn/interrupt", {"threadId": tid, "turnId": turn_id}, timeout=5)
++    except Exception:  # noqa: BLE001
++        pass
++    raise TimeoutError("codex interpreter timed out")
++
++
+ # Campos opcionales de thread/realtime/start que se pueden omitir si el app-server (más viejo)
+ # los rechaza. Clave normalizada (sin "_", minúsculas) -> campos a quitar juntos.
+ _RT_DROPPABLE = {
+diff --git a/tests/test_headless_stdio.py b/tests/test_headless_stdio.py
+index ac1a84c..28c564a 100644
+--- a/tests/test_headless_stdio.py
++++ b/tests/test_headless_stdio.py
+@@ -228,3 +228,37 @@ def test_invalid_live_model_rejected_before_codex_process_launch():
+     with pytest.raises(ValueError, match="Unsupported Codex subscription Live model"):
+         ns["_codexlive_start"](None, "sol", "v=0")
+     assert not ran and not sent
++
++
++# Agentic OS patch 0012: the interpreter
++def test_interpret_validates_and_runs_one_turn_at_a_time():
++    calls = []
++    backend = fake_backend()
++    backend._cl_interpret = lambda text, instructions, model, timeout, effort: calls.append((text, model, effort)) or {"text": '{"talk":true}', "ms": 7}
++    bridge = headless.HeadlessSessions(backend)
++    with pytest.raises(headless.ProtocolError):
++        bridge.dispatch("plugin/interpret", {"text": "hi"})
++    with pytest.raises(headless.ProtocolError):
++        bridge.dispatch("plugin/interpret", {"text": "hi", "instructions": "x", "effort": "max"})
++    assert bridge.dispatch("plugin/interpret", {"text": "open a canvas", "instructions": "x", "model": "gpt-5.6-luna", "effort": "minimal"}) == {"text": '{"talk":true}', "ms": 7}
++    bridge.dispatch("plugin/interpret", {"prepare": True, "instructions": "x"})
++    assert calls == [("open a canvas", "gpt-5.6-luna", "minimal"), ("Reply with: ready", None, "low")]
++
++
++def test_serve_answers_interpret_off_the_loop_while_other_requests_go_on():
++    import threading, time
++    gate = threading.Event()
++    backend = fake_backend()
++    backend._cl_interpret = lambda *a: (gate.wait(2), {"text": "{}", "ms": 1})[1]
++    lines = [json.dumps({"id": 1, "method": "plugin/interpret", "params": {"text": "x", "instructions": "y"}}) + "\n",
++             json.dumps({"id": 2, "method": "plugin/status", "params": {}}) + "\n"]
++    out = io.StringIO()
++    t = threading.Thread(target=headless.serve, args=(backend, iter(lines), out))
++    t.start()
++    time.sleep(0.3)
++    first = [json.loads(l)["id"] for l in out.getvalue().splitlines()]
++    gate.set()
++    t.join(3)
++    time.sleep(0.2)
++    assert first == [2]
++    assert sorted(json.loads(l)["id"] for l in out.getvalue().splitlines()) == [1, 2]
+-- 
+2.56.0.windows.4
+

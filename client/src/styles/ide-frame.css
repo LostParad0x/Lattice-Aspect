@@ -1,0 +1,1410 @@
+/*
+  The workspace frame (2026-10-30), from the reference Aura showed the owner, approved "as recommended": medium corners on
+  Signal's black glass, sans names and headings (mono stays for data, paths and times), a soft violet glow on the panel
+  in use, agent cards with orbs, the conversation's tabs and step cards, and the voice dock during a call. Scoped to
+  html[data-frame] (frame.ts; ?frame=off compares without it) and loaded after ide-identity.css. The accent stays the
+  identity's one colour; agents keep their identity hues (shared/identity.ts). Motion only under data-fx.
+*/
+
+/* ================================================================== the material: corners, glass, type */
+html[data-shell='spatial'][data-frame] {
+  --radius-0: 6px;
+  --radius-1: 8px;
+  --radius-2: 10px;
+  --radius-3: 12px;
+  --sw-radius: 12px;
+  --ide-radius: 12px;
+  --fr-panel-r: 12px;
+  --fr-card-r: 10px;
+  --fr-ctl-r: 8px;
+  --hz-display: 'Segoe UI Variable Display', 'Segoe UI', var(--font-ui);
+  --fr-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.016) 46%, rgba(255, 255, 255, 0.01)), #09090b;
+  --fr-glass-2: rgba(255, 255, 255, 0.035);
+  --fr-glass-3: rgba(255, 255, 255, 0.065);
+  --fr-edge: rgba(255, 255, 255, 0.075);
+  --fr-edge-top: rgba(255, 255, 255, 0.13);
+  --fr-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.92);
+  --fr-glow: 0 0 0 1px rgb(var(--hz-accent-rgb) / 0.3), 0 0 26px -10px rgb(var(--hz-accent-rgb) / 0.55);
+}
+
+/* panels: rounded glass with gaps between them; the panel in use lifts with a soft violet glow instead of the chamfer */
+html[data-shell='spatial'][data-frame] .dockview-theme-aos .dv-groupview {
+  border-radius: var(--fr-panel-r);
+  border-color: var(--fr-edge);
+  border-top-color: var(--fr-edge-top);
+  background: var(--fr-glass);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.045), var(--fr-shadow);
+  overflow: hidden;
+}
+html[data-shell='spatial'][data-frame] .dockview-theme-aos .dv-groupview.dv-active-group {
+  clip-path: none;
+  border-color: rgb(var(--hz-accent-rgb) / 0.36);
+  background: var(--fr-glass);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.06), var(--fr-glow), var(--fr-shadow);
+}
+html[data-shell='spatial'][data-frame] .dockview-theme-aos .dv-resize-container {
+  border-radius: var(--fr-panel-r);
+}
+html[data-shell='spatial'][data-frame] .dockview-theme-aos .dv-tabs-and-actions-container {
+  background: linear-gradient(180deg, rgb(var(--th-sheen-rgb) / 0.035), rgb(var(--th-sheen-rgb) / 0.008));
+}
+html[data-shell='spatial'][data-frame] .sw-tab {
+  font: 500 var(--fs-2) var(--hz-display);
+}
+
+/* the navigation: the same glass card */
+html[data-shell='spatial'][data-frame] .ide-nav.sw-rail {
+  border-radius: var(--fr-panel-r);
+  border-color: var(--fr-edge);
+  border-top-color: var(--fr-edge-top);
+  background: var(--fr-glass);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.045), var(--fr-shadow);
+}
+html[data-shell='spatial'][data-frame] .ide-place {
+  border-radius: var(--fr-ctl-r);
+}
+html[data-shell='spatial'][data-frame] .ide-place.on {
+  background: linear-gradient(90deg, rgb(var(--hz-accent-rgb) / 0.24), rgb(var(--hz-accent-rgb) / 0.07));
+  box-shadow: inset 0 0 0 1px rgb(var(--hz-accent-rgb) / 0.38), 0 0 18px -6px rgb(var(--hz-accent-rgb) / 0.6);
+  color: var(--fg-0);
+}
+html[data-shell='spatial'][data-frame] .ide-place.on svg {
+  color: rgb(var(--hz-accent-hi-rgb));
+}
+html[data-shell='spatial'][data-frame] .ide-place.on::before {
+  display: none;
+}
+html[data-shell='spatial'][data-frame] .ide-ws-card,
+html[data-shell='spatial'][data-frame] .ide-agent-tile {
+  border-radius: var(--fr-ctl-r);
+}
+html[data-shell='spatial'][data-frame] .ide-nav-title {
+  font: 600 var(--fs-0) var(--hz-display);
+  letter-spacing: 0.04em;
+}
+
+/* the top bar: the name in the display face, controls rounded */
+html[data-shell='spatial'][data-frame] .ide-brand-text b {
+  font: 600 var(--fs-4) var(--hz-display);
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-shell='spatial'][data-frame] .ide-top :is(.ide-chip, .ide-search.sw-search, .tb-icon) {
+  border-radius: var(--fr-ctl-r);
+}
+html[data-shell='spatial'][data-frame] .ide-top .ide-exec {
+  border-radius: 999px;
+}
+
+/* controls, cards and overlays */
+html[data-shell='spatial'][data-frame] :is(.btn, input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select, .sw-icon-btn, .sw-rail-btn) {
+  border-radius: var(--fr-ctl-r);
+}
+html[data-shell='spatial'][data-frame] :is(.btn.primary, .btn.gold, .ed-task.btn) {
+  background: linear-gradient(180deg, rgb(var(--hz-accent-rgb) / 0.32), rgb(var(--hz-accent-rgb) / 0.16)), var(--ide-nav);
+  border-color: rgb(var(--hz-accent-rgb) / 0.55);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.1), 0 0 16px -6px rgb(var(--hz-accent-rgb) / 0.8);
+  color: color-mix(in srgb, var(--fg-0), rgb(var(--id-hi-rgb)) 15%);
+  text-shadow: none;
+}
+html[data-shell='spatial'][data-frame] :is(.btn.primary, .btn.gold, .ed-task.btn):hover:not(:disabled) {
+  background: linear-gradient(180deg, rgb(var(--hz-accent-rgb) / 0.42), rgb(var(--hz-accent-rgb) / 0.22)), var(--ide-nav);
+  border-color: rgb(var(--hz-accent-hi-rgb) / 0.7);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.12), 0 0 20px -5px rgb(var(--hz-accent-rgb) / 0.9);
+  color: var(--fg-0);
+}
+html[data-shell='spatial'][data-frame] :is(.modal, .sw-menu, .ide-tool-pop, .toast, .sw-palette, .card) {
+  border-radius: var(--fr-panel-r);
+}
+html[data-shell='spatial'][data-frame] .ide-status {
+  font-family: var(--hz-data);
+}
+
+/* ================================================================== the agent strip (AgentStrip.tsx) */
+html[data-shell='spatial'][data-frame] .sw-dock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sw-gap);
+}
+html[data-shell='spatial'][data-frame] .sw-dock > .sw-dock-viewport {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+.fr-strip {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+/* the row scrolls sideways when the crew is wider than the room; its padding keeps the cards' light inside the clip */
+.fr-strip-row {
+  list-style: none;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 10px;
+  margin: -6px;
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.fr-agent {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 212px;
+  max-width: 340px;
+  border-radius: var(--fr-card-r);
+  border: 1px solid var(--fr-edge);
+  border-top-color: var(--fr-edge-top);
+  background: var(--fr-glass);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.045), 0 10px 24px -18px rgb(var(--th-shade-rgb) / calc(0.9 * var(--th-shade-k)));
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.fr-agent:hover {
+  border-color: color-mix(in srgb, var(--ident) 38%, transparent);
+}
+.fr-agent.on {
+  border-color: color-mix(in srgb, var(--ident) 62%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ident) 30%, transparent), inset 0 0 24px -12px var(--ident), 0 0 12px -6px var(--ident);
+}
+.fr-agent-main {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 30px 8px 8px;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.fr-agent-main:focus-visible {
+  box-shadow: var(--sw-focus);
+}
+.fr-agent-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.fr-agent-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.fr-agent-name b {
+  font: 600 var(--fs-3)/1.25 var(--hz-display);
+  color: var(--fg-0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fr-agent-name .agent-mark {
+  flex: none;
+}
+.fr-agent-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font: 500 var(--fs-1)/1.35 var(--font-ui);
+  color: var(--fg-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fr-agent-line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fr-agent-state em {
+  font-style: normal;
+  color: var(--fg-3);
+}
+.fr-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fg-3), var(--ide-bg) 25%);
+}
+.fr-dot:is(.t-busy, .t-tools) {
+  background: rgb(var(--hz-accent-rgb));
+  box-shadow: 0 0 7px rgb(var(--hz-accent-rgb));
+}
+.fr-dot.t-waits {
+  background: var(--warn);
+  box-shadow: 0 0 7px rgb(var(--th-status-warn-rgb) / 0.7);
+}
+.fr-dot.t-bad {
+  background: var(--danger);
+}
+.fr-agent-doing {
+  font: var(--fs-0)/1.35 var(--hz-data);
+  color: var(--fg-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* a Local agent whose model is not running (2026-11-23): said in the signal colour, beside its words */
+.fr-agent .fr-agent-doing.fr-agent-down {
+  color: var(--warn);
+}
+/* a real count fills the bar; an agent in a turn without one shows its live trace instead */
+.fr-bar {
+  display: block;
+  height: 3px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: rgb(var(--th-veil-rgb) / 0.08);
+  overflow: hidden;
+}
+.fr-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ident) 55%, transparent), var(--ident));
+  box-shadow: 0 0 8px var(--ident);
+}
+.fr-trace {
+  display: block;
+  height: 10px;
+  margin-top: 1px;
+  background: var(--ident);
+  opacity: 0.85;
+  -webkit-mask: var(--wave-busy) 0 50% / 38px 10px repeat-x;
+  mask: var(--wave-busy) 0 50% / 38px 10px repeat-x;
+}
+html[data-fx] .fr-trace {
+  animation: fr-trace 1.4s linear infinite;
+}
+@keyframes fr-trace {
+  to {
+    -webkit-mask-position: -38px 50%;
+    mask-position: -38px 50%;
+  }
+}
+html:not([data-identity='signal']) .fr-trace {
+  height: 2px;
+  margin-top: 5px;
+  opacity: 0.5;
+  -webkit-mask: none;
+  mask: none;
+}
+.fr-orb {
+  display: block;
+  flex: none;
+}
+.fr-agent-more {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  opacity: 0;
+}
+.fr-agent:hover .fr-agent-more,
+.fr-agent-more:focus-visible {
+  opacity: 1;
+}
+.fr-add-wrap {
+  flex: 0 0 104px;
+  display: flex;
+}
+.fr-add {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  border-radius: var(--fr-card-r);
+  border: 1px dashed rgb(var(--th-veil-rgb) / 0.16);
+  background: rgb(var(--th-veil-rgb) / 0.015);
+  color: var(--fg-2);
+  font: 500 var(--fs-1) var(--font-ui);
+  cursor: pointer;
+}
+.fr-add:hover {
+  color: var(--fg-0);
+  border-color: rgb(var(--hz-accent-rgb) / 0.55);
+  background: rgb(var(--hz-accent-rgb) / 0.06);
+}
+.fr-add:focus-visible {
+  box-shadow: var(--sw-focus);
+}
+.fr-strip-toggle {
+  flex: none;
+}
+.fr-strip.collapsed .fr-agent-main {
+  padding: 4px 10px 4px 5px;
+  gap: 8px;
+}
+.fr-strip.collapsed .fr-add {
+  grid-auto-flow: column;
+  padding: 0 12px;
+}
+.fr-strip.collapsed .fr-add-wrap {
+  flex-basis: auto;
+}
+@media (forced-colors: active) {
+  .fr-orb,
+  .fr-trace {
+    display: none;
+  }
+}
+
+/* ================================================================== the navigation: Pinned, the crew card, a live call */
+.ide-place .fr-live {
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(var(--hz-accent-rgb));
+  box-shadow: 0 0 8px rgb(var(--hz-accent-rgb));
+}
+/* Issues' Inbox count (2026-11-20, mock D): a quiet chip in the Inbox's colour (issues/issue-colors.css), its words in it */
+.ide-place .ide-place-count {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font: 600 var(--fs-0) var(--font-ui);
+  font-style: normal;
+  white-space: nowrap;
+  color: rgb(var(--is-st-inbox, var(--id-rgb)));
+  background: rgb(var(--is-st-inbox, var(--id-rgb)) / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(var(--is-st-inbox, var(--id-rgb)) / 0.4);
+}
+/* In the narrow window's icon rail (ide.css, max-width 1400px; an iPad through the remote door) the chip is a small number
+   at the place's corner and never part of the row's width (2026-12-01). As a full chip it was 66px wide in a 60px rail:
+   the list is a grid whose one column grows to its widest row, so every place became about 94px wide and its centred icon
+   sat outside the rail; only the places with something beside the icon kept theirs in view. Its words (" in Inbox") are a
+   span, which that rail already hides; the title keeps the whole sentence. */
+@media (max-width: 1400px) {
+  .ide-nav.sw-rail:not(.collapsed) .ide-places {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ide-nav.sw-rail:not(.collapsed) .ide-place {
+    position: relative;
+    min-width: 0;
+  }
+  .ide-nav.sw-rail:not(.collapsed) .ide-place .ide-place-count {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    margin: 0;
+    padding: 0 4px;
+    min-width: 14px;
+    line-height: 14px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.ide-nav.collapsed .ide-place .fr-live {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  margin: 0;
+}
+.fr-pins {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+}
+.fr-pin {
+  position: relative;
+}
+.fr-pin-main {
+  width: 100%;
+  padding-right: 28px;
+  font-size: var(--fs-2);
+}
+.fr-pin-main span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fr-pin-x {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  opacity: 0;
+}
+.fr-pin:hover .fr-pin-x,
+.fr-pin-x:focus-visible {
+  opacity: 1;
+}
+/* Weekly usage under the pins (platform/RailUsage.tsx): a figure, a meter only when there is one, the reset and its age */
+.fr-usage {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ide-line);
+}
+.fr-usage-title {
+  margin: 0 6px 4px;
+  font: 500 var(--fs-1) var(--font-ui);
+  color: var(--ide-faint);
+}
+.fr-usage-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+}
+.fr-usage-row {
+  display: block;
+  width: 100%;
+  padding: 5px 6px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ide-text-2);
+  font: var(--fs-2) var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.fr-usage-row:hover:not(:disabled) {
+  background: var(--accent-wash);
+}
+.fr-usage-row:focus-visible {
+  outline: 1px solid var(--accent-strong);
+  outline-offset: -1px;
+}
+.fr-usage-row:disabled {
+  cursor: default;
+}
+.fr-usage-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fr-usage-head b {
+  min-width: 0;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fr-usage-head span {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--ide-text);
+}
+.fr-usage-row.none .fr-usage-head span,
+.fr-usage-row.stale .fr-usage-head span {
+  color: var(--ide-faint);
+}
+.fr-usage-row.warm .fr-usage-head span {
+  color: var(--ide-amber);
+}
+.fr-usage-row.hot .fr-usage-head span {
+  color: var(--ide-red);
+}
+.fr-usage-bar {
+  display: block;
+  height: 3px;
+  margin-top: 5px;
+  background: rgb(var(--th-veil-rgb) / 0.08);
+  overflow: hidden;
+}
+.fr-usage-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ide-gold);
+}
+.fr-usage-row.warm .fr-usage-bar i {
+  background: var(--ide-amber);
+}
+.fr-usage-row.hot .fr-usage-bar i {
+  background: var(--ide-red);
+}
+.fr-usage-row.stale .fr-usage-bar i {
+  background: var(--ide-faint);
+}
+.fr-usage-row small {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-0);
+  line-height: 1.35;
+  color: var(--ide-faint);
+}
+/* a per-model weekly limit under the runtime's general one (Claude's Fable limit beside "all models"): its own name,
+   figure and meter, toned by its own use and not the row's */
+.fr-usage-model {
+  display: block;
+  margin-top: 7px;
+}
+.fr-usage-sub {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-1);
+}
+.fr-usage-sub b {
+  min-width: 0;
+  font-weight: 400;
+  color: var(--ide-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fr-usage-sub span {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--ide-text);
+}
+.fr-usage-model.warm .fr-usage-sub span {
+  color: var(--ide-amber);
+}
+.fr-usage-model.hot .fr-usage-sub span {
+  color: var(--ide-red);
+}
+.fr-usage-row.stale .fr-usage-sub span {
+  color: var(--ide-faint);
+}
+.fr-usage-model .fr-usage-bar {
+  margin-top: 4px;
+}
+/* a stale row keeps its own stepped-back meters (ide-depth.css), so these stop at a current reading */
+.fr-usage-row:not(.stale) .fr-usage-model .fr-usage-bar i {
+  background: var(--ide-gold);
+}
+.fr-usage-row:not(.stale) .fr-usage-model.warm .fr-usage-bar i {
+  background: var(--ide-amber);
+}
+.fr-usage-row:not(.stale) .fr-usage-model.hot .fr-usage-bar i {
+  background: var(--ide-red);
+}
+/* the runtimes with no figure: one quiet line each, its name and in a few words why (2026-11-12) */
+.fr-usage-quiet {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+}
+.fr-usage-quiet li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font: var(--fs-0)/1.5 var(--font-ui);
+  color: var(--ide-faint);
+}
+.fr-usage-quiet li:focus-visible {
+  outline: 1px solid var(--accent-strong);
+  outline-offset: -1px;
+}
+.fr-usage-quiet b {
+  min-width: 0;
+  font-weight: 500;
+  color: var(--ide-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fr-usage-quiet span {
+  flex: none;
+}
+.fr-usage-warn {
+  margin: 6px 6px 0;
+  font: var(--fs-0)/1.4 var(--font-ui);
+  color: var(--ide-amber);
+}
+/* the pace under a figure (upgrade plan 3.5): an estimate in the row's own quiet words, a step fainter than the reset line */
+.fr-usage-row small.fr-usage-pace {
+  margin-top: 2px;
+  opacity: 0.85;
+}
+/* how to switch on a reading that is off: one line with the exact text to paste, selectable whole */
+.fr-usage-switch {
+  margin: 6px 6px 0;
+  font: var(--fs-0)/1.4 var(--font-ui);
+  color: var(--ide-faint);
+}
+.fr-usage-switch code {
+  display: block;
+  margin: 3px 0;
+  padding: 3px 5px;
+  border-radius: 4px;
+  background: var(--dp-raised);
+  color: var(--ide-text-2);
+  font-size: var(--fs-0);
+  word-break: break-all;
+  user-select: all;
+}
+.fr-usage-switch .btn {
+  padding: 1px 6px;
+}
+/* the navigation's one line for readings that are off: it opens Usage and limits, where the instructions are */
+.fr-usage-off {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.fr-usage-off:hover:not(:disabled),
+.fr-usage-off:focus-visible {
+  color: var(--ide-text-2);
+}
+.fr-usage-off:disabled {
+  cursor: default;
+  text-decoration: none;
+}
+/* in System, Usage and limits: the readings that are off, each with how to switch it on */
+.pf-off {
+  margin-top: 10px;
+}
+.pf-off-title {
+  margin: 0 0 2px;
+  font: 600 var(--fs-1) var(--font-ui);
+  color: var(--fg-0);
+}
+.pf-off .fr-usage-switch {
+  margin: 6px 0 0;
+  font-size: var(--fs-1);
+}
+/* a narrow window's icon rail (ide.css) has no room for a figure, and a clipped one would misread; the status bar keeps it */
+@media (max-width: 1400px) {
+  .ide-nav:not(.collapsed) .fr-usage {
+    display: none;
+  }
+  /* nor for Pinned's heading, its note or the pins' names (2026-11-03: they ran past the rail); the pins stay as icons */
+  .ide-nav:not(.collapsed) .ide-nav-sec.s-pinned .ide-nav-head,
+  .ide-nav:not(.collapsed) .ide-nav-sec.s-pinned .ide-nav-note,
+  .ide-nav:not(.collapsed) .fr-pin-main span,
+  .ide-nav:not(.collapsed) .fr-pin-x,
+  .ide-nav:not(.collapsed) .ide-roster .ide-nav-note {
+    display: none;
+  }
+  .ide-nav:not(.collapsed) .fr-pin-main {
+    justify-content: center;
+    padding: 0;
+  }
+}
+.ide-nav.collapsed .ide-place {
+  position: relative;
+}
+
+/* ================================================================== the conversation: tabs, task and source rows, step cards */
+.fr-convo {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.fr-ctabs {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 36px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--fr-edge, rgb(var(--th-veil-rgb) / 0.075));
+}
+.fr-ctabs .grow {
+  flex: 1;
+}
+.fr-ctab {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-bottom: 2px solid transparent;
+  color: var(--fg-3);
+  font: 500 var(--fs-2) var(--hz-display, var(--font-ui));
+  cursor: pointer;
+}
+.fr-ctab:hover {
+  color: var(--fg-1);
+}
+.fr-ctab.on {
+  color: var(--fg-0);
+  border-bottom-color: rgb(var(--hz-accent-rgb));
+}
+.fr-ctab:focus-visible {
+  box-shadow: var(--sw-focus);
+}
+.fr-count {
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgb(var(--th-veil-rgb) / 0.07);
+  color: var(--fg-2);
+  font: 500 var(--fs-0)/16px var(--hz-data, var(--font-mono));
+}
+.fr-ctab-mic {
+  all: unset;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: rgb(var(--hz-accent-hi-rgb));
+  background: rgb(var(--hz-accent-rgb) / 0.12);
+  border: 1px solid rgb(var(--hz-accent-rgb) / 0.4);
+  cursor: pointer;
+}
+.fr-ctab-mic:hover,
+.fr-ctab-mic.live {
+  background: rgb(var(--hz-accent-rgb) / 0.22);
+  box-shadow: 0 0 12px -2px rgb(var(--hz-accent-rgb) / 0.7);
+}
+.fr-ctab-mic:focus-visible {
+  box-shadow: var(--sw-focus);
+}
+.fr-ctab-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* its display would otherwise beat the hidden attribute, and the conversation would stay under the other tabs */
+.fr-ctab-body[hidden] {
+  display: none;
+}
+.fr-ctab-body > * {
+  flex: 1;
+  min-height: 0;
+}
+.fr-ctab-list {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 10px 12px;
+  overflow-y: auto;
+}
+.fr-ctab-list > * {
+  flex: none;
+}
+.fr-ctab-list > .btn {
+  justify-self: start;
+}
+.fr-empty {
+  margin: 4px 2px;
+  color: var(--fg-3);
+  font-size: var(--fs-2);
+}
+.fr-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.fr-row {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: var(--fr-ctl-r, 8px);
+  color: var(--fg-1);
+  font-size: var(--fs-2);
+  cursor: pointer;
+}
+.fr-row:hover:not(:disabled) {
+  background: rgb(var(--th-veil-rgb) / 0.045);
+}
+.fr-row:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.fr-row:focus-visible {
+  box-shadow: var(--sw-focus);
+}
+.fr-row-main {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fr-row-main small {
+  margin-left: 8px;
+  color: var(--fg-3);
+  font: var(--fs-0) var(--hz-data, var(--font-mono));
+}
+.fr-row-k {
+  flex: none;
+  color: var(--fg-3);
+  font: var(--fs-0) var(--hz-data, var(--font-mono));
+}
+.fr-row-who {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fg-2);
+  font-size: var(--fs-1);
+}
+.fr-row-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--fg-3);
+}
+.fr-row-ic.changed {
+  color: rgb(var(--hz-accent-hi-rgb));
+}
+.fr-chip {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.12);
+  color: var(--fg-2);
+  font: 500 var(--fs-0)/16px var(--font-ui);
+}
+.fr-chip.s-in-progress {
+  color: rgb(var(--hz-accent-hi-rgb));
+  border-color: rgb(var(--hz-accent-rgb) / 0.5);
+}
+.fr-chip:is(.s-review, .s-blocked) {
+  color: color-mix(in srgb, var(--warn), var(--fg-0) 35%);
+  border-color: rgb(var(--th-status-warn-rgb) / 0.45);
+}
+.fr-chip.s-done {
+  color: color-mix(in srgb, var(--ok), var(--fg-0) 25%);
+  border-color: rgb(var(--th-status-ok-rgb) / 0.4);
+}
+/* a run of tool calls as one card with check marks: the managed transcript's own, and the native transcript's run */
+.fr-steps,
+html[data-frame] .ag-steps {
+  display: grid;
+  gap: 1px;
+  margin: 6px 0;
+  padding: 6px 10px;
+  border-radius: var(--fr-card-r, 10px);
+  border: 1px solid var(--fr-edge, rgb(var(--th-veil-rgb) / 0.075));
+  background: rgb(var(--th-shade-rgb) / calc(0.22 * var(--th-shade-k)));
+}
+.fr-step {
+  display: grid;
+  grid-template-columns: 18px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: var(--fs-1);
+  color: var(--fg-1);
+}
+.fr-step b {
+  font-weight: 600;
+}
+.fr-step-arg {
+  min-width: 0;
+  color: var(--fg-3);
+  font: var(--fs-1) var(--hz-data, var(--font-mono));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fr-step-st {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+.fr-step.st-ok .fr-step-st {
+  background: rgb(var(--th-status-ok-rgb) / 0.16);
+  color: var(--ok);
+}
+.fr-step.st-err .fr-step-st {
+  background: rgb(var(--th-status-danger-rgb) / 0.16);
+  color: var(--danger);
+}
+html[data-frame] .ag-steps .ag-tool {
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+html[data-frame] .ag-steps .ag-tool + .ag-tool {
+  border-top: 1px solid rgb(var(--th-veil-rgb) / 0.05);
+}
+
+/* ================================================================== the voice dock (voice/VoiceDock.tsx) */
+.fr-voice {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto 210px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 92px;
+  padding: 6px 16px 6px 8px;
+  border-radius: var(--fr-panel-r, 12px);
+  border: 1px solid var(--fr-edge, rgb(var(--th-veil-rgb) / 0.075));
+  border-top-color: var(--fr-edge-top, rgb(var(--th-veil-rgb) / 0.13));
+  background: radial-gradient(420px 120px at 8% 50%, rgb(var(--hz-accent-rgb) / 0.14), transparent 70%), var(--fr-glass, var(--ide-bg));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.05), var(--fr-shadow, 0 18px 40px -24px rgb(var(--th-shade-rgb) / calc(0.92 * var(--th-shade-k))));
+}
+.fr-voice.m-muted {
+  background: radial-gradient(420px 120px at 8% 50%, rgb(var(--th-status-warn-rgb) / 0.12), transparent 70%), var(--fr-glass, var(--ide-bg));
+}
+.fr-voice-state {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.fr-voice-state b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 var(--fs-3) var(--hz-display, var(--font-ui));
+  color: var(--fg-0);
+}
+.fr-voice-state b i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(var(--hz-accent-rgb));
+  box-shadow: 0 0 8px rgb(var(--hz-accent-rgb));
+}
+.fr-voice-state b i.t-muted {
+  background: var(--warn);
+  box-shadow: 0 0 8px rgb(var(--th-status-warn-rgb) / 0.7);
+}
+.fr-voice-state span {
+  color: var(--fg-3);
+  font: var(--fs-0) var(--hz-data, var(--font-mono));
+}
+.fr-voice-ctl {
+  justify-content: center;
+}
+.fr-voice-confirm {
+  display: grid;
+  gap: 7px;
+  max-width: 320px;
+  padding: 9px 12px;
+  border-radius: var(--fr-card-r, 10px);
+  border: 1px solid rgb(var(--th-status-warn-rgb) / 0.42);
+  background: rgb(var(--th-status-warn-rgb) / 0.07);
+}
+.fr-voice-confirm p {
+  margin: 0;
+  color: var(--fg-0);
+  font-size: var(--fs-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-block-size: 30vh;
+  overflow-y: auto;
+}
+.fr-voice-confirm p span {
+  display: block;
+  color: color-mix(in srgb, var(--warn), var(--fg-0) 35%);
+  font-size: var(--fs-0);
+}
+.fr-voice-confirm div {
+  display: flex;
+  gap: 8px;
+}
+@media (max-width: 1100px) {
+  .fr-voice {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .fr-voice-state {
+    display: none;
+  }
+}
+
+/* ================================================================== the top bar: the owner's initial */
+.fr-avatar {
+  all: unset;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgb(var(--hz-accent-rgb) / 0.42), rgb(var(--hz-accent-rgb) / 0.12)), var(--ide-panel);
+  border: 1px solid rgb(var(--hz-accent-rgb) / 0.45);
+  color: var(--fg-0);
+  font: 600 var(--fs-2) var(--font-ui);
+  cursor: pointer;
+}
+.fr-avatar:hover {
+  box-shadow: 0 0 14px -3px rgb(var(--hz-accent-rgb) / 0.8);
+}
+.fr-avatar:focus-visible {
+  box-shadow: var(--sw-focus);
+}
+
+/* ================================================================== the Tasks tab: the board and each agent's own plan */
+.fr-sec {
+  display: grid;
+  gap: 8px;
+  justify-items: stretch;
+}
+.fr-sec > .btn {
+  justify-self: start;
+}
+.fr-sec + .fr-sec {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--fr-edge, rgb(var(--th-veil-rgb) / 0.075));
+}
+.fr-sec h4 {
+  margin: 0;
+  color: var(--fg-2);
+  font: 600 var(--fs-1) var(--hz-display, var(--font-ui));
+  letter-spacing: 0.02em;
+}
+.fr-plan {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--fr-card-r, 10px);
+  border: 1px solid var(--fr-edge, rgb(var(--th-veil-rgb) / 0.075));
+  background: rgb(var(--th-shade-rgb) / calc(0.22 * var(--th-shade-k)));
+}
+.fr-plan-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--fg-3);
+  font: var(--fs-0) var(--hz-data, var(--font-mono));
+}
+.fr-plan-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.fr-plan-step {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  padding: 3px 0;
+  color: var(--fg-1);
+  font-size: var(--fs-2);
+  line-height: 1.4;
+}
+.fr-plan-mark {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.22);
+}
+.fr-plan-step.s-completed {
+  color: var(--fg-3);
+}
+.fr-plan-step.s-completed .fr-plan-mark {
+  border-color: transparent;
+  background: rgb(var(--th-status-ok-rgb) / 0.16);
+  color: var(--ok);
+}
+.fr-plan-step.s-in_progress {
+  color: var(--fg-0);
+  font-weight: 600;
+}
+.fr-plan-step.s-in_progress .fr-plan-mark {
+  border-color: rgb(var(--hz-accent-rgb));
+  box-shadow: inset 0 0 0 3px rgb(var(--hz-accent-rgb)), 0 0 8px rgb(var(--hz-accent-rgb) / 0.8);
+}
+.fr-agent-plan {
+  display: grid;
+  gap: 5px;
+}
+.fr-agent-plan-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-1);
+  font-size: var(--fs-1);
+  font-weight: 600;
+}
+
+/* ================================================================== Pause everything (PauseControl.tsx, upgrade plan 1.2)
+   A quiet mark in the top bar until a pause is on; then it says the level in amber, the signal for "held until you
+   release it". Its panel is the top bar's own overlay glass. Green marks what runs, amber what is held or was asked to
+   stop, and red is only on the forced end and its confirmation. No accent beyond the buttons' own. */
+.pz-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg-2, var(--ide-muted));
+  font: 500 var(--fs-1) var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pz-chip:hover {
+  background: rgb(var(--th-veil-rgb) / 0.07);
+  color: var(--fg-0);
+}
+.pz-chip.on {
+  padding: 0 11px 0 9px;
+  background: rgb(var(--th-status-warn-rgb) / 0.13);
+  color: color-mix(in srgb, var(--warn), var(--fg-0) 45%);
+}
+.pz-chip.on:hover {
+  background: rgb(var(--th-status-warn-rgb) / 0.2);
+  color: color-mix(in srgb, var(--warn), var(--fg-0) 65%);
+}
+.pz-chip-n {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--dp-well);
+  font: 600 var(--fs-0) var(--font-ui);
+  text-align: center;
+}
+.tb-pop.pz-pop {
+  width: min(480px, calc(100vw - 24px));
+  max-height: min(78vh, 760px);
+  padding: 12px;
+  color: var(--fg-1);
+  font: 400 var(--fs-2) / 1.45 var(--font-ui);
+}
+.pz-pop .tbp-head {
+  justify-content: space-between;
+  padding: 2px 2px 8px;
+  font: 600 var(--fs-3) var(--hz-display, var(--font-ui));
+}
+.pz-level {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgb(var(--th-veil-rgb) / 0.07);
+  color: var(--fg-2);
+  font: 500 var(--fs-0) var(--font-ui);
+}
+.pz-level:not(.l-off) {
+  background: rgb(var(--th-status-warn-rgb) / 0.13);
+  color: color-mix(in srgb, var(--warn), var(--fg-0) 45%);
+}
+.pz-pop p {
+  margin: 0 2px 8px;
+}
+.pz-faint,
+.pz-meta {
+  color: var(--fg-3);
+  font-size: var(--fs-1);
+}
+.pz-warn {
+  color: color-mix(in srgb, var(--warn), var(--fg-0) 45%);
+  font-size: var(--fs-1);
+}
+.pz-bad {
+  color: color-mix(in srgb, var(--danger), var(--fg-0) 40%);
+}
+.pz-drain {
+  color: var(--fg-0);
+}
+.pz-levels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 10px;
+}
+.pz-grow {
+  flex: 1;
+}
+.pz-confirm {
+  margin: 0 0 10px;
+  padding: 10px;
+  border-radius: var(--fr-card-r, 10px);
+  background: rgb(var(--th-status-warn-rgb) / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(var(--th-status-warn-rgb) / 0.28);
+}
+.pz-confirm.pz-force {
+  background: rgb(var(--th-status-danger-rgb) / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(var(--th-status-danger-rgb) / 0.32);
+}
+.pz-names {
+  margin: 0 0 8px;
+  padding: 0 0 0 18px;
+  color: var(--fg-1);
+  font-size: var(--fs-1);
+}
+.pz-names li + li {
+  margin-top: 3px;
+}
+.pz-force .pz-names:has(label) {
+  list-style: none;
+  padding: 0;
+}
+.pz-names label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+.pz-names input {
+  flex: none;
+  margin-top: 2px;
+}
+.pz-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.pz-pop .pz-actions .pz-faint {
+  margin: 0 auto 0 2px;
+}
+.pz-confirm .pz-actions {
+  margin: 0;
+}
+.pz-sec {
+  margin: 0 0 10px;
+}
+.pz-sec h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 2px 6px;
+  color: var(--fg-3);
+  font: 600 var(--fs-0) var(--font-ui);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.pz-n {
+  color: var(--fg-2);
+  letter-spacing: 0;
+}
+.pz-list,
+.pz-log {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pz-row {
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: var(--fr-ctl-r, 8px);
+  background: var(--dp-raised, rgb(var(--th-veil-rgb) / 0.05));
+}
+.pz-row-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.pz-row-head b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-0);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pz-state {
+  flex: none;
+  color: var(--fg-2);
+  font-size: var(--fs-1);
+}
+.pz-row:is(.s-running, .s-draining) .pz-state {
+  color: var(--ok);
+}
+.pz-row:is(.s-held, .s-cancelling) .pz-state {
+  color: color-mix(in srgb, var(--warn), var(--fg-0) 45%);
+}
+.pz-pop .pz-row p {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.pz-detail {
+  color: var(--fg-2);
+  font-size: var(--fs-1);
+}
+.pz-log li {
+  color: var(--fg-2);
+  font-size: var(--fs-1);
+}
+.pz-when {
+  margin-right: 7px;
+  color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+}
+/* the status bar's line while a pause is on: amber words, a button that opens the panel */
+.ide-status .ide-st-item.ide-st-pause {
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(var(--th-status-warn-rgb) / 0.1);
+  color: color-mix(in srgb, var(--warn), var(--fg-0) 45%);
+  font: inherit;
+  cursor: pointer;
+}
+.ide-status .ide-st-item.ide-st-pause:hover {
+  background: rgb(var(--th-status-warn-rgb) / 0.18);
+  color: color-mix(in srgb, var(--warn), var(--fg-0) 65%);
+}
+/* the status bar's health dot (Health.tsx, upgrade plan 1.7): quiet while all is well, amber for a warning, red for a
+   failure, with how many; a button that opens the Health list in the System panel. No colour of its own: the bar's grey
+   and the two signal tokens. */
+.ide-status .ide-st-item.hl-st {
+  flex: none;
+  height: 22px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.ide-status button.ide-st-item.hl-st {
+  cursor: pointer;
+}
+.ide-status button.ide-st-item.hl-st:hover {
+  background: rgb(var(--th-veil-rgb) / 0.07);
+}
+.hl-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.4;
+}
+.ide-status .ide-st-item.hl-st.warning {
+  color: color-mix(in srgb, var(--warn), var(--fg-0) 45%);
+}
+.hl-st.warning .hl-dot {
+  background: var(--warn);
+  opacity: 1;
+  box-shadow: 0 0 0 3px rgb(var(--th-status-warn-rgb) / 0.16);
+}
+.ide-status .ide-st-item.hl-st.failing {
+  color: var(--ide-red);
+}
+.hl-st.failing .hl-dot {
+  background: var(--danger);
+  opacity: 1;
+  box-shadow: 0 0 0 3px rgb(var(--th-status-danger-rgb) / 0.18);
+}

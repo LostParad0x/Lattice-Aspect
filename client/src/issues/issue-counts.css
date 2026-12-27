@@ -1,0 +1,559 @@
+/*
+  The count cards (2026-11-20; the owner's pick, mock B, with C and D: docs/design/issue-counts-reference-2026-11-20):
+  Usage-style glass cards (platform/usage-page.css: a raised card lit along its top edge, a big figure in the display
+  face, a well of rows with thin bars), in the issue colours of issue-colors.css. Three at the top of the Issues panel,
+  one per project for All projects, and on Home a card per project over a strip of status tiles. The depth pass's tokens
+  where one says the same thing (corners, type sizes, the faces); the card's light is the Usage card's own.
+  The panel's width chooses the arrangement (container queries on the panel, as Usage does): three across when wide, two
+  and one at medium widths; narrow or short panels get the one compact line instead (IssuesPanel.tsx decides "short").
+  No continuous motion anywhere here.
+*/
+/* the colours, here too: Home and the navigation draw these cards without the Issues panel's stylesheet */
+@import './issue-colors.css';
+.ic-counts,
+.ic-home {
+  --ic-dim: rgb(var(--is-st-cancelled));
+}
+
+/* ------------------------------------------------------------------ the glass card (the Usage card's anatomy) */
+.ic-card {
+  position: relative;
+  min-width: 0;
+  padding: 16px 18px 15px;
+  border-radius: var(--dp-r-card, 12px);
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgb(var(--th-sheen-rgb) / 0.06), transparent 58%),
+    linear-gradient(180deg, rgb(var(--th-sheen-rgb) / 0.06), rgb(var(--th-sheen-rgb) / 0.02) 130px, rgb(var(--th-sheen-rgb) / 0.012)),
+    rgb(var(--th-surface-panel-rgb) / 0.5);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.1),
+    inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.05),
+    0 20px 44px -26px rgb(var(--th-shade-rgb) / calc(0.95 * var(--th-shade-k)));
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.ic-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.ic-top b {
+  min-width: 0;
+  font: 600 var(--fs-3) var(--font-ui);
+  color: var(--fg-0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ic-top > span {
+  flex: none;
+  font: 500 var(--fs-1) var(--font-ui);
+  color: var(--fg-2);
+}
+.ic-key {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 7px;
+  font: 600 var(--fs-0) var(--font-ui);
+  letter-spacing: 0.08em;
+  color: var(--fg-1);
+  background: rgb(var(--th-veil-rgb) / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.08);
+}
+.ic-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.ic-figure b {
+  font: 600 54px/1 var(--font-display);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-0);
+  text-shadow: 0 0 34px rgb(var(--th-sheen-rgb) / 0.14);
+}
+/* a card whose figure is one kind's (bugs, urgent or high) carries that kind's colour */
+.ic-figure b.tint {
+  color: rgb(var(--c));
+  text-shadow: 0 0 34px rgb(var(--c) / 0.3);
+}
+.ic-figure b.none {
+  color: var(--ic-dim);
+  text-shadow: none;
+}
+.ic-figure span {
+  font: 500 var(--fs-4) var(--font-ui);
+  color: var(--fg-2);
+}
+.ic-sub {
+  margin: 9px 0 0;
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+.ic-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: rgb(var(--c));
+  box-shadow: 0 0 10px rgb(var(--c) / 0.8);
+}
+.ic-bar {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: rgb(var(--th-veil-rgb) / 0.07);
+  box-shadow: inset 0 1px 1px rgb(var(--th-shade-rgb) / calc(0.45 * var(--th-shade-k)));
+  overflow: hidden;
+}
+.ic-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgb(var(--c) / 0.55), rgb(var(--c)));
+  box-shadow: 0 0 10px rgb(var(--c) / 0.45);
+}
+
+/* ------------------------------------------------------------------ the well of rows: each a filter, on a click */
+.ic-rows {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 12px;
+  border-radius: var(--dp-r-ctl, 9px);
+  background: rgb(var(--th-shade-rgb) / calc(0.22 * var(--th-shade-k)));
+  box-shadow: inset 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.35 * var(--th-shade-k)));
+}
+.ic-row {
+  display: grid;
+  grid-template-columns: 112px minmax(40px, 1fr) 34px 44px;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% + 12px);
+  margin: -3px -6px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font: var(--fs-1)/1.45 var(--font-ui);
+  color: var(--fg-1);
+  text-align: left;
+  cursor: pointer;
+}
+.ic-row:hover {
+  background: rgb(var(--th-veil-rgb) / 0.04);
+}
+.ic-row:focus-visible,
+.ic-tile:focus-visible,
+.ic-hproj:focus-visible,
+.ic-proj:focus-visible,
+.ic-compact button:focus-visible {
+  outline: 2px solid rgb(var(--id-rgb, 169 112 255));
+  outline-offset: 1px;
+}
+/* the filter this row set: lit in its own colour, and said (aria-pressed, and the list's filter shows it) */
+.ic-row.on {
+  background: rgb(var(--c) / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(var(--c) / 0.5);
+}
+.ic-name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ic-n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--fg-0);
+}
+.ic-p {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-3);
+}
+.ic-row.zero .ic-n,
+.ic-row.zero .ic-name {
+  color: var(--ic-dim);
+}
+.ic-row.zero .ic-dot {
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ the three cards at the top of the Issues panel */
+.ic-counts {
+  flex: none;
+  padding: 18px 12px 6px;
+}
+.ic-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.ic-trio > .ic-card {
+  align-self: stretch;
+}
+/* medium: two and one, the status card down the left beside type over priority */
+@container issues (max-width: 1099px) {
+  .ic-trio {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .ic-trio > .k-status {
+    grid-row: span 2;
+  }
+  .ic-trio > .k-type .ic-rows,
+  .ic-trio > .k-priority .ic-rows {
+    gap: 7px;
+    margin-top: 10px;
+    padding: 9px 12px;
+  }
+  .ic-trio > .k-type .ic-figure b,
+  .ic-trio > .k-priority .ic-figure b {
+    font-size: 40px;
+  }
+}
+/* the one compact line: folded by the viewer, or the panel is narrow or short */
+.ic-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  min-height: 34px;
+  padding: 7px 8px 7px 14px;
+  border-radius: var(--dp-r-ctl, 9px);
+  background:
+    linear-gradient(180deg, rgb(var(--th-sheen-rgb) / 0.05), rgb(var(--th-sheen-rgb) / 0.015)),
+    rgb(var(--th-surface-panel-rgb) / 0.5);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.08), inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.05);
+  font-size: var(--fs-1);
+  color: var(--fg-1);
+}
+.ic-compact b {
+  font: 600 var(--fs-3) var(--font-display);
+  color: var(--fg-0);
+  font-variant-numeric: tabular-nums;
+}
+.ic-compact button {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.ic-compact button.on {
+  background: rgb(var(--c) / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(var(--c) / 0.5);
+}
+.ic-compact .ic-dot {
+  margin-right: 6px;
+}
+.ic-compact .zero {
+  color: var(--ic-dim);
+}
+.ic-compact .zero .ic-dot {
+  opacity: 0.35;
+  box-shadow: none;
+}
+.ic-quiet {
+  color: var(--fg-3);
+}
+
+/* ------------------------------------------------------------------ one card per project (All projects; Home) */
+/* one project: one card; two: two across; three or more: three across when wide (data-n, CountCards.tsx) */
+.ic-projs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  /* a card stays near the mock's width (about 900 px) on a 3440-wide board, rather than stretching across it */
+  max-width: 1816px;
+}
+.ic-projs[data-n='1'] {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 900px;
+}
+.ic-projs[data-n='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 2732px;
+}
+@container issues (max-width: 1299px) {
+  .ic-projs[data-n='3'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container issues (max-width: 759px) {
+  .ic-projs,
+  .ic-projs[data-n='3'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ic-proj,
+.ic-hproj {
+  display: block;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ic-proj:hover,
+.ic-hproj:hover {
+  box-shadow:
+    inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.12),
+    inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.09),
+    0 20px 44px -26px rgb(var(--th-shade-rgb) / calc(0.95 * var(--th-shade-k)));
+}
+.ic-proj .ic-figure b {
+  font-size: 66px;
+}
+.ic-seg {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  margin: 16px 0 12px;
+}
+.ic-seg i {
+  display: block;
+  min-width: 6px;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(var(--c)), rgb(var(--c) / 0.7));
+  box-shadow: 0 0 14px rgb(var(--c) / 0.5), inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.35);
+}
+.ic-seg.empty i {
+  flex: 1;
+  background: rgb(var(--is-st-cancelled) / 0.35);
+  box-shadow: none;
+}
+.ic-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+}
+.ic-legend li {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.ic-legend b {
+  margin-right: 5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-0);
+}
+.ic-legend li.zero,
+.ic-legend li.zero b {
+  color: var(--ic-dim);
+}
+.ic-legend li.zero .ic-dot {
+  opacity: 0.35;
+  box-shadow: none;
+}
+.ic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 13px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--line-1);
+}
+.ic-chip {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: var(--fs-1);
+  color: var(--fg-1);
+  background: rgb(var(--c) / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(var(--c) / 0.32);
+  white-space: nowrap;
+}
+.ic-chip b {
+  margin-right: 5px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--c));
+}
+.ic-chip.zero {
+  opacity: 0.6;
+}
+
+/* ------------------------------------------------------------------ Home: Open issues, a region of the composition */
+.ic-home {
+  flex: none;
+  min-width: 0;
+  padding: 20px 0 22px;
+  border-bottom: 1px solid var(--hm-hair, rgb(var(--th-veil-rgb) / 0.07));
+}
+/* with the region on Home, the news, projects and to-do keep a readable height and Home scrolls, rather than crushing them */
+.ic-home ~ .hm-body {
+  min-height: 420px;
+}
+.ic-home-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 20px;
+  margin-bottom: 16px;
+}
+.ic-home-head h2 {
+  margin: 0;
+  font: 600 24px/1.15 var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--fg-0);
+}
+.ic-home-head span {
+  font-size: var(--fs-1);
+  color: var(--fg-3);
+}
+.ic-home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.ic-hproj .ic-figure b {
+  font-size: 60px;
+}
+.ic-hproj .ic-seg {
+  margin: 14px 0 12px;
+}
+.ic-go {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-1);
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.ic-go em {
+  flex: none;
+  font: 600 var(--fs-1) var(--font-ui);
+  font-style: normal;
+  color: rgb(var(--id-2-rgb, 187 140 255));
+}
+.ic-more {
+  display: inline-flex;
+  margin: 12px 0 0;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  font: 600 var(--fs-1) var(--font-ui);
+  color: rgb(var(--id-2-rgb, 187 140 255));
+  cursor: pointer;
+}
+.ic-home-sub {
+  margin: 24px 0 12px;
+  font: 600 var(--fs-0) var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.ic-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ic-tile {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ic-tile::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: rgb(var(--c));
+  box-shadow: 0 0 16px rgb(var(--c) / 0.9);
+  opacity: 0.95;
+}
+.ic-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 70% at 50% -10%, rgb(var(--c) / 0.16), transparent 60%);
+  pointer-events: none;
+}
+.ic-lbl {
+  font: 600 var(--fs-0) var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-1);
+}
+.ic-tile .ic-fig {
+  display: block;
+  margin: 10px 0 9px;
+  font: 600 40px/1 var(--font-display);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--c));
+  text-shadow: 0 0 30px rgb(var(--c) / 0.35);
+}
+.ic-tile small {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--fs-1);
+  color: var(--fg-3);
+}
+.ic-tile.zero .ic-fig {
+  color: var(--ic-dim);
+  text-shadow: none;
+}
+.ic-tile.zero::before,
+.ic-tile.zero::after {
+  opacity: 0.25;
+}
+@media (max-width: 1599px) {
+  .ic-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1299px) {
+  .ic-home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 899px) {
+  .ic-home-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ic-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,107 @@
+/* Local servers under Weekly usage in the rail (platform/RailUsage.tsx, wave 5 P2, 2026-11-05): one line per endpoint, a dot
+   for its state (green running, amber starting or short of its window, red failed; the signal colours only), its name, the
+   state word and a small Start or Stop. The narrow rail hides it with the rest of .fr-usage (ide-frame.css). */
+.fr-local-row {
+  padding: 5px 6px 6px;
+  border-radius: 6px;
+  color: var(--ide-text-2);
+  font: var(--fs-2) var(--font-ui);
+}
+.fr-local-row .fr-usage-head {
+  align-items: center;
+  gap: 6px;
+}
+.fr-local-row .fr-usage-head b {
+  flex: 1;
+}
+.fr-local-word {
+  color: var(--ide-text-2);
+}
+.fr-local-row.ok .fr-local-word {
+  color: var(--ide-text);
+}
+.fr-local-row.warn .fr-local-word,
+.fr-local-row.progress .fr-local-word {
+  color: var(--ide-amber);
+}
+.fr-local-row.error .fr-local-word {
+  color: var(--ide-red);
+}
+.fr-local-row small {
+  display: block;
+  margin-top: 3px;
+  padding-left: 13px;
+  font-size: var(--fs-0);
+  line-height: 1.35;
+  color: var(--ide-faint);
+  overflow-wrap: anywhere;
+}
+.fr-local-row .fr-usage-warn {
+  margin: 4px 0 0 13px;
+}
+.fr-local-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--ide-faint);
+}
+.fr-local-row.ok .fr-local-dot {
+  background: var(--ide-green);
+  box-shadow: none;
+}
+.fr-local-row.warn .fr-local-dot,
+.fr-local-row.progress .fr-local-dot {
+  background: var(--ide-amber);
+  box-shadow: none;
+}
+.fr-local-row.progress .fr-local-dot {
+  animation: fr-local-pulse 1.2s ease-in-out infinite;
+}
+.fr-local-row.error .fr-local-dot {
+  background: var(--ide-red);
+  box-shadow: none;
+}
+@keyframes fr-local-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fr-local-row.progress .fr-local-dot {
+    animation: none;
+  }
+}
+.fr-local-act {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--ide-line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ide-text-2);
+  cursor: pointer;
+}
+.fr-local-act:hover:not(:disabled) {
+  background: var(--accent-wash);
+  border-color: var(--accent-strong);
+  color: var(--ide-text);
+}
+.fr-local-act:focus-visible {
+  outline: 1px solid var(--accent-strong);
+  outline-offset: 1px;
+}
+.fr-local-act:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.fr-local-err {
+  margin: 4px 0 0 13px;
+  font: var(--fs-0)/1.4 var(--font-ui);
+  color: var(--ide-red);
+  overflow-wrap: anywhere;
+}

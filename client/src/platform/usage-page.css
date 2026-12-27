@@ -1,0 +1,851 @@
+/*
+  The Usage panel (2026-11-19, platform/UsagePage.tsx): one glass card per connected runtime over the panel's own glass.
+  Built on the depth pass's tokens (styles/ide-depth.css): a raised card lit along its top edge, a well for the rows, the
+  big figure in the display face. The runtime's identity hue is on its mark only; the bars are light, and turn amber and
+  red only as signals (75% and 90% used, usage-view.ts meterTone). The app's own accent is left to its controls.
+  Sizes follow the panel, not the window (container queries), so a narrow docked panel and a 3440-wide one both read.
+  The rows stay level: one column when narrow, two at medium widths, three at most (six runtimes are two rows of three,
+  four are two rows of two; data-cap on .up-page, UsagePage.tsx), each card at most --up-card-max wide, and the block
+  centred in the panel. Inside a card, the figure and the rows grow with the card (each card is a container of its own).
+*/
+.up-panel {
+  container: up / inline-size;
+}
+.up-scroll {
+  height: 100%;
+  overflow: auto;
+  padding: 20px 22px 26px;
+  box-sizing: border-box;
+}
+.up-page {
+  --up-card-max: 660px;
+  --up-gap: 16px;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  max-width: var(--up-card-max);
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------------------------ the header: title left, when read and Refresh right */
+.up-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 24px;
+}
+.up-title {
+  min-width: 0;
+}
+.up-title h2 {
+  margin: 0;
+  font: 600 24px/1.15 var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--fg-0);
+}
+.up-title p {
+  margin: 5px 0 0;
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+.up-read {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.up-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.up-spin {
+  animation: up-spin 0.9s linear infinite;
+}
+@keyframes up-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .up-spin {
+    animation: none;
+  }
+}
+.up-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: var(--dp-r-ctl, 9px);
+  background: var(--warn-wash);
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--fg-1);
+}
+.up-banner svg {
+  flex: none;
+  color: var(--warn);
+}
+.up-banner.bad {
+  background: var(--danger-wash);
+}
+.up-banner.bad svg {
+  color: var(--danger);
+}
+.up-empty {
+  margin: 0;
+  font-size: var(--fs-2);
+  color: var(--fg-3);
+}
+
+/* ------------------------------------------------------------------ the cards */
+.up-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--up-gap);
+}
+.up-card {
+  container: upcard / inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px 18px 15px;
+  border-radius: var(--dp-r-card, 12px);
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgb(var(--th-sheen-rgb) / 0.06), transparent 58%),
+    linear-gradient(180deg, rgb(var(--th-sheen-rgb) / 0.06), rgb(var(--th-sheen-rgb) / 0.02) 130px, rgb(var(--th-sheen-rgb) / 0.012)),
+    rgb(var(--th-surface-panel-rgb) / 0.5);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.1),
+    inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.05),
+    0 20px 44px -26px rgb(var(--th-shade-rgb) / calc(0.95 * var(--th-shade-k)));
+  backdrop-filter: blur(16px) saturate(140%);
+  overflow: hidden;
+}
+.up-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.up-who {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.up-who b {
+  font: 600 var(--fs-3) var(--font-ui);
+  color: var(--fg-0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.up-card .ag-mark,
+.up-mark-none {
+  width: 24px;
+  height: 24px;
+}
+.up-mark-none {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: rgb(var(--th-veil-rgb) / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.12);
+  font: 600 var(--fs-0) var(--font-ui);
+  color: var(--fg-1);
+}
+.up-plan {
+  flex: none;
+  font: 500 var(--fs-1) var(--font-ui);
+  color: var(--fg-2);
+}
+
+/* the big figure: what is left of the window with the least left */
+.up-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+}
+.up-figure b {
+  font: 600 54px/1 var(--font-display);
+  /* 44px in a narrow card, 66px at the widest (10% of the card's width) */
+  font-size: clamp(44px, 10cqi, 66px);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  /* "$12.40" stays whole; its words go under it in a narrow card */
+  white-space: nowrap;
+  color: var(--fg-0);
+  text-shadow: 0 0 34px rgb(var(--th-sheen-rgb) / 0.14);
+}
+.up-figure span {
+  font: 500 var(--fs-4) var(--font-ui);
+  color: var(--fg-2);
+}
+.up-card.warm .up-figure b {
+  color: var(--warn);
+  text-shadow: 0 0 34px rgb(var(--th-status-warn-rgb) / 0.22);
+}
+.up-card.hot .up-figure b {
+  color: var(--danger);
+  text-shadow: 0 0 34px rgb(var(--th-status-danger-rgb) / 0.24);
+}
+/* an old figure steps back, so it is not read as a current one */
+.up-card.s-stale .up-figure b {
+  color: var(--fg-3);
+  text-shadow: none;
+}
+/* no figure: a few words in its place */
+.up-figure.words b {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 26px/1.15 var(--font-display);
+  letter-spacing: -0.01em;
+  white-space: normal;
+  color: var(--fg-1);
+  text-shadow: none;
+}
+.up-figure.words b svg {
+  color: var(--fg-3);
+}
+.up-sub {
+  margin: 9px 0 0;
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+.up-keep {
+  white-space: nowrap;
+}
+.up-pace {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+.up-pace svg {
+  flex: none;
+  margin-top: 2px;
+}
+.up-pace.warn {
+  color: var(--warn);
+}
+
+/* one compact row per window, in a well under the figure */
+.up-rows {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 11px 12px;
+  border-radius: var(--dp-r-ctl, 9px);
+  background: rgb(var(--th-shade-rgb) / calc(0.22 * var(--th-shade-k)));
+  box-shadow: inset 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.35 * var(--th-shade-k)));
+}
+.up-row {
+  display: grid;
+  grid-template-columns: minmax(56px, 8em) minmax(40px, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-1);
+}
+.up-row-name {
+  color: var(--fg-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.up-bar {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: rgb(var(--th-veil-rgb) / 0.07);
+  box-shadow: inset 0 1px 1px rgb(var(--th-shade-rgb) / calc(0.45 * var(--th-shade-k)));
+  overflow: hidden;
+}
+.up-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgb(var(--th-veil-rgb) / 0.5), rgb(var(--th-veil-rgb) / 0.92));
+  box-shadow: 0 0 10px rgb(var(--th-veil-rgb) / 0.28);
+}
+.up-row.warm .up-bar i {
+  background: linear-gradient(90deg, rgb(var(--th-status-warn-rgb) / 0.6), var(--warn));
+  box-shadow: 0 0 10px rgb(var(--th-status-warn-rgb) / 0.35);
+}
+.up-row.hot .up-bar i {
+  background: linear-gradient(90deg, rgb(var(--th-status-danger-rgb) / 0.6), var(--danger));
+  box-shadow: 0 0 10px rgb(var(--th-status-danger-rgb) / 0.4);
+}
+.up-row.stale .up-bar i {
+  background: repeating-linear-gradient(135deg, var(--fg-3) 0 3px, transparent 3px 6px);
+  box-shadow: none;
+}
+.up-row-fig {
+  min-width: 7ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-0);
+  white-space: nowrap;
+}
+.up-row.warm .up-row-fig {
+  color: var(--warn);
+}
+.up-row.hot .up-row-fig {
+  color: var(--danger);
+}
+.up-row.stale .up-row-fig {
+  color: var(--fg-3);
+}
+.up-row-when {
+  min-width: 7ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+
+/* a local model's server: a dot for its state, then the state, model and window */
+.up-local {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 12px 0 0;
+  font-size: var(--fs-2);
+  color: var(--fg-2);
+}
+.up-local i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--fg-3);
+}
+.up-local.ok i {
+  background: var(--ok);
+  box-shadow: 0 0 8px var(--ok);
+}
+.up-local.warn i {
+  background: var(--warn);
+  box-shadow: 0 0 8px var(--warn);
+}
+.up-local.error i {
+  background: var(--danger);
+  box-shadow: 0 0 8px var(--danger);
+}
+.up-local b {
+  font-weight: 600;
+  color: var(--fg-0);
+}
+
+/* what the provider's last answer held, as structure: closed until it is opened */
+.up-answer {
+  margin-top: 12px;
+  font-size: var(--fs-1);
+  line-height: 1.5;
+  color: var(--fg-3);
+}
+.up-answer summary {
+  cursor: pointer;
+  color: var(--fg-2);
+}
+.up-answer p {
+  margin: 6px 0 0;
+}
+.up-answer ul {
+  margin: 6px 0 0;
+  padding-left: 16px;
+}
+.up-answer li {
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+
+/* the reading's own line, at the foot of the card: when it was read, or why there is no figure and what to do */
+.up-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: var(--fs-1);
+  line-height: 1.5;
+  color: var(--fg-3);
+}
+/* a card with no figure: its explanation right under the headline */
+.up-note.lead {
+  margin-top: 0;
+  padding-top: 12px;
+}
+/* ...and only the time at its foot */
+.up-stamp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: auto 0 0;
+  padding-top: 14px;
+  font-size: var(--fs-1);
+  color: var(--fg-3);
+}
+.up-stamp svg {
+  flex: none;
+}
+.up-note p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.up-note svg {
+  flex: none;
+  margin-top: 3px;
+}
+.up-note span {
+  color: var(--fg-2);
+}
+.up-note.warn {
+  color: var(--fg-2);
+}
+.up-note.warn svg {
+  color: var(--warn);
+}
+.up-note.error {
+  color: var(--fg-1);
+}
+.up-note.error svg {
+  color: var(--danger);
+}
+.up-card .fr-usage-switch {
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+.up-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.up-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ------------------------------------------------------------------ the panel's width */
+@container up (max-width: 460px) {
+  .up-scroll {
+    padding: 14px 12px 20px;
+  }
+  .up-page {
+    gap: 12px;
+  }
+  .up-title h2 {
+    font-size: 20px;
+  }
+  .up-card {
+    padding: 14px 14px 13px;
+  }
+  .up-figure b {
+    font-size: 42px;
+  }
+  /* the bar takes the row's whole width under its name, figure and countdown */
+  .up-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'name fig when' 'bar bar bar';
+    row-gap: 5px;
+  }
+  .up-row-name {
+    grid-area: name;
+  }
+  .up-bar {
+    grid-area: bar;
+  }
+  .up-row-fig {
+    grid-area: fig;
+    min-width: 0;
+  }
+  .up-row-when {
+    grid-area: when;
+    min-width: 0;
+  }
+}
+/* two columns from a medium width (not for one card alone), three from a wide one (only where the count makes level rows) */
+@container up (min-width: 800px) {
+  .up-page:not([data-cap='1']) {
+    max-width: calc(2 * var(--up-card-max) + var(--up-gap));
+  }
+  .up-page:not([data-cap='1']) .up-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container up (min-width: 1220px) {
+  .up-page[data-cap='3'] {
+    max-width: calc(3 * var(--up-card-max) + 2 * var(--up-gap));
+  }
+  .up-page[data-cap='3'] .up-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container up (min-width: 1700px) {
+  .up-scroll {
+    padding: 30px 32px 32px;
+  }
+}
+
+/* ------------------------------------------------------------------ the card's width: the figure and rows grow with it */
+@container upcard (min-width: 480px) {
+  .up-who b {
+    font-size: var(--fs-4);
+  }
+  .up-card .ag-mark,
+  .up-mark-none {
+    width: 28px;
+    height: 28px;
+  }
+  .up-sub,
+  .up-pace,
+  .up-note {
+    font-size: var(--fs-2);
+  }
+  .up-rows {
+    gap: 12px;
+    padding: 13px 16px;
+  }
+  .up-row {
+    grid-template-columns: minmax(64px, 9em) minmax(60px, 1fr) auto auto;
+    gap: 14px;
+    font-size: var(--fs-2);
+  }
+  .up-bar {
+    height: 6px;
+  }
+  .up-figure.words b {
+    font-size: 30px;
+  }
+  .up-plan {
+    font-size: var(--fs-2);
+  }
+}
+
+/* ------------------------------------------------------------------ Activity: tokens a day by runtime, and a row each */
+.up-activity {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+.up-act-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 24px;
+}
+.up-act-head h3 {
+  margin: 0;
+  font: 600 20px/1.2 var(--font-display);
+  color: var(--fg-0);
+}
+.up-act-head p {
+  margin: 4px 0 0;
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+/* the range: three quiet keys, the chosen one lit in the app's own accent */
+.up-range {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--dp-r-ctl, 9px);
+  background: rgb(var(--th-shade-rgb) / calc(0.25 * var(--th-shade-k)));
+  box-shadow: inset 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.35 * var(--th-shade-k)));
+}
+.up-range-key {
+  border: 0;
+  border-radius: 7px;
+  padding: 4px 10px;
+  background: transparent;
+  font: 500 var(--fs-1) var(--font-ui);
+  color: var(--fg-2);
+  cursor: pointer;
+}
+.up-range-key:hover:not(:disabled) {
+  color: var(--fg-0);
+  background: var(--dp-raised);
+}
+.up-range-key.on {
+  background: var(--dp-accent-wash-2, rgb(var(--id-rgb, 169 112 255) / 0.22));
+  color: var(--fg-0);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.08);
+}
+.up-since {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.up-since svg {
+  flex: none;
+  color: var(--fg-3);
+}
+.up-chart-card,
+.up-table-wrap {
+  border-radius: var(--dp-r-card, 12px);
+  background:
+    linear-gradient(180deg, rgb(var(--th-sheen-rgb) / 0.05), rgb(var(--th-sheen-rgb) / 0.015) 120px),
+    rgb(var(--th-surface-panel-rgb) / 0.5);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.09), inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.05), 0 20px 44px -26px rgb(var(--th-shade-rgb) / calc(0.95 * var(--th-shade-k)));
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.up-chart-card {
+  padding: 14px 16px 10px;
+}
+.up-chart-empty {
+  margin: 0;
+  padding: 26px 4px;
+  text-align: center;
+  font-size: var(--fs-2);
+  color: var(--fg-3);
+}
+.up-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0 0 12px;
+  padding: 0;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.up-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.up-legend-max {
+  margin-left: auto;
+  color: var(--fg-3);
+}
+.up-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+/* identity: each runtime's identity hue, as on its mark, kept literal under every theme; the four near-neutral marks step down in strength so they stay apart */
+.rt-claude {
+  background: var(--claude, #e3946b);
+}
+.rt-codex {
+  background: var(--codex, #c9ccd2);
+}
+.rt-antigravity {
+  background: var(--gemini, #8ab4ff);
+}
+.rt-grok {
+  background: rgba(230, 230, 234, 0.78);
+}
+.rt-cursor {
+  background: rgba(185, 195, 207, 0.55);
+}
+.rt-local {
+  background: repeating-linear-gradient(135deg, rgba(177, 171, 190, 0.7) 0 3px, rgba(177, 171, 190, 0.3) 3px 6px);
+}
+/* identity: light variant. The pale Codex series and the near-white Grok and Cursor ones vanish on paper: the same
+   neutral and cool greys, deepened, and stepping in strength (Grok darkest, then Codex, then Cursor) so the three
+   near-neutral series stay apart from each other on a light chart. */
+:is(html, .th-scope)[data-theme='light'] .rt-codex {
+  background: rgba(110, 114, 124, 0.85); /* identity: light variant */
+}
+:is(html, .th-scope)[data-theme='light'] .rt-grok {
+  background: rgba(40, 40, 46, 0.85); /* identity: light variant */
+}
+:is(html, .th-scope)[data-theme='light'] .rt-cursor {
+  background: rgba(86, 97, 110, 0.6); /* identity: light variant */
+}
+.up-chart {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  height: 150px;
+}
+.up-chart.dense {
+  gap: 2px;
+}
+.up-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.up-stack {
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1px;
+  border-radius: 4px 4px 2px 2px;
+  background: rgb(var(--th-veil-rgb) / 0.025);
+  overflow: hidden;
+}
+.up-stack i {
+  display: block;
+  flex: none;
+  min-height: 2px;
+}
+.up-col:hover .up-stack {
+  background: rgb(var(--th-veil-rgb) / 0.06);
+}
+.up-col-day {
+  height: 14px;
+  font-size: var(--fs-0);
+  color: var(--fg-3);
+  white-space: nowrap;
+  text-align: center;
+}
+/* the first and last dates run inward from the chart's edges, never past them */
+.up-col:first-child .up-col-day,
+.up-col:last-child .up-col-day {
+  display: flex;
+  justify-content: flex-start;
+}
+.up-col:last-child .up-col-day {
+  justify-content: flex-end;
+}
+.up-table-wrap {
+  overflow-x: auto;
+}
+.up-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-1);
+  font-variant-numeric: tabular-nums;
+}
+.up-table th,
+.up-table td {
+  padding: 9px 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+.up-table thead th {
+  font-weight: 500;
+  color: var(--fg-3);
+  border-bottom: 1px solid var(--line-1);
+}
+.up-table th:first-child {
+  text-align: left;
+}
+.up-table tbody tr + tr > * {
+  border-top: 1px solid rgb(var(--th-veil-rgb) / 0.04);
+}
+.up-table td {
+  color: var(--fg-1);
+}
+.up-rt {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.up-rt .ag-mark {
+  width: 22px;
+  height: 22px;
+}
+.up-rt > span {
+  display: grid;
+  text-align: left;
+}
+.up-rt b {
+  font-weight: 600;
+  color: var(--fg-0);
+}
+/* where a runtime's counts come from, on its row (2026-11-20): its session files, or the turns run through Agentic OS */
+.up-source {
+  font-style: normal;
+  font-size: var(--fs-0);
+  color: var(--fg-3);
+}
+/* a runtime whose usage field names no real turn has shown yet: said on its row, not in a footnote */
+.up-unseen {
+  font-style: normal;
+  font-size: var(--fs-0);
+  color: var(--fg-2);
+}
+.up-unseen::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--fg-3);
+}
+.up-table td.up-td-strong {
+  font-weight: 600;
+  color: var(--fg-0);
+}
+.up-table td.up-td-missing,
+.up-table td.up-td-empty {
+  color: var(--fg-3);
+}
+.up-table td.up-td-empty {
+  text-align: left;
+}
+.up-table tr.none th b {
+  color: var(--fg-2);
+}
+.up-cost {
+  margin: 0;
+  font-size: var(--fs-1);
+  color: var(--fg-3);
+}
+/* a narrow docked panel: the table keeps every column, its headings and empty notes wrap, its marks step aside */
+@container up (max-width: 460px) {
+  .up-table {
+    font-size: var(--fs-0);
+  }
+  .up-table th,
+  .up-table td {
+    padding: 7px 5px;
+  }
+  .up-table thead th,
+  .up-table td.up-td-empty {
+    white-space: normal;
+  }
+  .up-table thead th {
+    vertical-align: bottom;
+  }
+  .up-table th:first-child {
+    padding-left: 10px;
+  }
+  .up-rt .ag-mark {
+    display: none;
+  }
+  .up-rt b,
+  .up-source,
+  .up-unseen {
+    white-space: normal;
+  }
+  .up-chart {
+    height: 120px;
+  }
+}

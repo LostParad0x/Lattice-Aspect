@@ -1,0 +1,733 @@
+/*
+  Home (2026-11-07; recomposed the same day at the owner’s word, "a dashboard like interface, not more panels"): one
+  composition on the backdrop in place of "Set up your first workspace". No framed panels: a band across the top with
+  the threads as orb cards and the clock, a strip of figures, then the news, the projects and the to-do list as regions
+  divided by hairlines. The frame's material (ide-frame.css): the one violet accent for the app's own marks, each agent's
+  identity hue on its orb, mark and card edge only, green, amber and red only as signals; times and counts in the data
+  face. Motion only under data-fx, with the frame's own keyframes (ide-horizon.css hz-arrive, hz-rise).
+*/
+.hm {
+  --hm-edge: var(--fr-edge, rgb(var(--th-veil-rgb) / 0.075));
+  --hm-edge-top: var(--fr-edge-top, rgb(var(--th-veil-rgb) / 0.13));
+  --hm-hair: rgb(var(--th-veil-rgb) / 0.07);
+  --hm-r: var(--fr-panel-r, 12px);
+  --hm-card-r: var(--fr-card-r, 10px);
+  --hm-ctl-r: var(--fr-ctl-r, 8px);
+  --hm-display: var(--hz-display, var(--font-display));
+  --hm-data: var(--hz-data, var(--font-ui));
+  --hm-glass: var(--fr-glass, linear-gradient(180deg, rgb(var(--th-sheen-rgb) / 0.045), rgb(var(--th-sheen-rgb) / 0.016) 46%, rgb(var(--th-sheen-rgb) / 0.01)), var(--th-surface-stage));
+  --hm-accent: rgb(var(--hz-accent-rgb));
+  --hm-accent-hi: rgb(var(--hz-accent-hi-rgb, var(--hz-accent-rgb)));
+  box-sizing: border-box;
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 14px 26px 12px 26px;
+  overflow: auto;
+  scrollbar-width: thin;
+  border: 1px solid var(--hm-edge);
+  border-top-color: var(--hm-edge-top);
+  border-radius: var(--hm-r);
+  /* one sheet of glass for the whole composition (2026-11-09): blurred, so the horizon of the scene is a glow behind it and
+     not a line drawn through the news */
+  background: var(--dp-glass, linear-gradient(180deg, rgb(var(--th-surface-stage-rgb) / 0.6), rgb(var(--th-surface-stage-rgb) / 0.78)));
+  backdrop-filter: var(--dp-glass-blur, blur(20px));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.06), var(--dp-shadow, 0 18px 40px -24px rgb(var(--th-shade-rgb) / calc(0.92 * var(--th-shade-k))));
+}
+
+/* ================================================================== the band: the clock, the figures, the starting points */
+.hm-band {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 44px;
+  padding: 8px 0 18px;
+  border-bottom: 1px solid var(--hm-hair);
+}
+.hm-clock {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.hm-time {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  color: var(--fg-0);
+}
+.hm-time b {
+  font: 300 68px/0.92 var(--hm-display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 44px rgb(var(--hz-accent-rgb) / 0.3);
+}
+.hm-time-side {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 6px;
+}
+.hm-period {
+  font: 500 var(--fs-4)/1 var(--hm-display);
+  color: var(--fg-1);
+  letter-spacing: 0.06em;
+}
+.hm-time small {
+  font: 400 var(--fs-3)/1 var(--hm-data);
+  color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+}
+.hm-date {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 400 var(--fs-3) var(--font-ui);
+  color: var(--fg-2);
+}
+.hm-date b {
+  font: 600 var(--fs-3) var(--hm-display);
+  color: var(--fg-1);
+  letter-spacing: 0.02em;
+}
+
+/* the starting points: their label over a row of chips, at the far end of the band */
+.hm-starts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  max-width: 400px;
+}
+.hm-starts-label {
+  flex: 0 0 100%;
+  text-align: right;
+  font: 600 var(--fs-0) var(--hm-data);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+  margin: 0 2px 2px 0;
+}
+.hm-start {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: rgb(var(--th-veil-rgb) / 0.06);
+  color: var(--fg-2);
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+.hm-start svg {
+  color: var(--hm-accent-hi);
+}
+.hm-start b {
+  font: 600 var(--fs-1) var(--hm-display);
+  color: var(--fg-0);
+  white-space: nowrap;
+}
+.hm-start span {
+  font: var(--fs-0) var(--hm-data);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+.hm-start span:empty {
+  display: none;
+}
+.hm-start:hover {
+  border-color: rgb(var(--hz-accent-rgb) / 0.55);
+  background: rgb(var(--hz-accent-rgb) / 0.08);
+  box-shadow: 0 0 16px -8px rgb(var(--hz-accent-rgb) / 0.8);
+}
+.hm-start:focus-visible {
+  box-shadow: var(--sw-focus);
+}
+/* a workspace that exists: the way back, a touch of the accent to tell it from a starting point */
+.hm-start.ws {
+  background: rgb(var(--hz-accent-rgb) / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(var(--hz-accent-rgb) / 0.3);
+}
+.hm-start.more {
+  background: transparent;
+}
+.hm-start.more svg {
+  color: var(--fg-2);
+}
+
+/* ================================================================== region labels (no panel headers) */
+.hm-label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 0 8px;
+}
+.hm-label h2 {
+  margin: 0;
+  font: 600 var(--fs-0) var(--hm-data);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--fg-1);
+  white-space: nowrap;
+}
+.hm-count {
+  font: 500 var(--fs-1) var(--hm-data);
+  color: var(--fg-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-from {
+  margin-left: auto;
+  font: var(--fs-0) var(--hm-data);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+.hm-sec-act {
+  align-self: center;
+  width: 22px;
+  height: 22px;
+  margin: -6px 0 -6px -2px;
+}
+.hm-empty,
+.hm-more,
+.hm-note {
+  margin: 0;
+  padding: 8px 2px;
+  font: var(--fs-2)/1.5 var(--font-ui);
+  color: var(--fg-2);
+}
+.hm-more {
+  padding-top: 6px;
+  font-family: var(--hm-data);
+  color: var(--fg-3);
+}
+.hm-note {
+  color: var(--warn);
+}
+
+/* ================================================================== the threads: orb cards in a row of their own */
+.hm-threads {
+  flex: none;
+  min-width: 0;
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--hm-hair);
+}
+/* more cards than the row holds scroll sideways; the row fades out at its end instead of cutting a card in half */
+.hm-cards {
+  list-style: none;
+  margin: -6px;
+  padding: 6px 60px 6px 6px;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* mask: black is alpha here, not a colour */
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 60px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 60px), transparent);
+}
+.hm-card {
+  flex: 0 0 auto;
+  width: 264px;
+  border-radius: var(--hm-card-r);
+  border: 1px solid transparent;
+  background: rgb(var(--th-veil-rgb) / 0.045);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.07), inset 2px 0 0 color-mix(in srgb, var(--ident) 70%, transparent);
+  transition: background-color 160ms ease, box-shadow 220ms ease;
+}
+.hm-card:hover {
+  background: rgb(var(--th-veil-rgb) / 0.08);
+}
+.hm-card:is(.t-busy, .t-tools) {
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.1), inset 2px 0 0 var(--ident), inset 0 18px 30px -24px var(--ident), 0 12px 28px -18px color-mix(in srgb, var(--ident) 55%, transparent);
+}
+.hm-card .hm-thread {
+  grid-template-columns: auto minmax(0, 1fr);
+  width: 100%;
+  margin: 0;
+  padding: 10px 10px 9px 9px;
+  border: 0;
+  border-radius: inherit;
+}
+.hm-card .hm-thread:hover {
+  background: rgb(var(--th-veil-rgb) / 0.03);
+}
+.hm-card-more {
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 0 12px;
+  font: 500 var(--fs-1) var(--hm-data);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+.hm-trace {
+  display: block;
+  margin-top: 6px;
+}
+
+/* ================================================================== the figures: five numbers in the band, each over its name */
+.hm-figures {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* five figures, plus one per connected provider's weekly usage (upgrade plan 3.5): Home.tsx sets --hm-figs */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 118px), 1fr));
+  row-gap: 12px;
+  max-width: calc(196px * var(--hm-figs, 5));
+  width: 100%;
+  justify-self: start;
+}
+/* a usage figure past its age limit steps back, so an old number is not read as a current one */
+.hm-figure.t-stale b {
+  color: var(--fg-3);
+}
+.hm-figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  row-gap: 5px;
+  padding: 2px 8px 2px 0;
+  min-width: 0;
+}
+.hm-figure + .hm-figure {
+  padding-left: 14px;
+  border-left: 1px solid var(--hm-hair);
+}
+.hm-figure b {
+  font: 300 38px/1 var(--hm-display);
+  letter-spacing: -0.02em;
+  color: var(--fg-0);
+  font-variant-numeric: tabular-nums;
+}
+.hm-figure.t-busy b {
+  color: var(--fg-0);
+  text-shadow: 0 0 18px rgb(var(--hz-accent-rgb) / 0.55);
+}
+.hm-figure.t-waits em {
+  color: var(--warn);
+}
+.hm-figure span {
+  font: 600 var(--fs-0) var(--hm-data);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+  overflow-wrap: anywhere;
+}
+.hm-figure em {
+  font: var(--fs-0) var(--hm-data);
+  font-style: normal;
+  color: var(--fg-3);
+  overflow-wrap: anywhere;
+}
+
+/* ================================================================== the body: news wide, projects and to-do beside it */
+.hm-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+}
+.hm-body > .hm-sec {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 0 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.hm-body > .hm-sec + .hm-sec {
+  margin-left: 22px;
+  padding-left: 22px;
+  border-left: 1px solid var(--hm-hair);
+}
+@media (max-width: 2199px) {
+  .hm-body {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .hm-body > .hm-news {
+    grid-row: 1 / span 2;
+  }
+  .hm-body > .hm-todo {
+    margin-left: 22px;
+    padding-left: 22px;
+    border-left: 1px solid var(--hm-hair);
+    border-top: 1px solid var(--hm-hair);
+  }
+  .hm-band {
+    gap: 30px;
+  }
+  .hm-figure b {
+    font-size: 32px;
+  }
+  .hm-time b {
+    font-size: 58px;
+  }
+  .hm-starts {
+    max-width: 300px;
+  }
+}
+@media (max-width: 1299px) {
+  .hm-band {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .hm-starts {
+    justify-content: flex-start;
+    max-width: none;
+  }
+  .hm-starts-label {
+    text-align: left;
+  }
+  .hm-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .hm-body > .hm-news {
+    grid-row: auto;
+  }
+  .hm-body > .hm-sec + .hm-sec,
+  .hm-body > .hm-todo {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--hm-hair);
+  }
+}
+/* The AI news module is switched off (upgrade plan 1.10, "modules": { "news": false }): Home has no news region, so the
+   projects and the to-do list share the body side by side and the strip has four figures. Under 1300 px they stack as before. */
+@media (min-width: 1300px) {
+  .hm-body.no-news {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .hm-body.no-news > .hm-todo {
+    border-top: 0;
+  }
+}
+
+/* rows: threads, projects and to-do items are one shape */
+.hm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+}
+.hm-row {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  margin: 0 -8px;
+  width: calc(100% + 16px);
+  border-radius: var(--hm-ctl-r);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.hm-row:hover {
+  background: rgb(var(--th-veil-rgb) / 0.04);
+  border-color: var(--hm-hair);
+}
+.hm-row:focus-visible {
+  box-shadow: var(--sw-focus);
+}
+.hm-proj {
+  grid-template-columns: minmax(0, 1fr);
+}
+.hm-task {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.hm-row-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.hm-row-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.hm-row-name b {
+  font: 600 var(--fs-3)/1.3 var(--hm-display);
+  color: var(--fg-0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-row-name .agent-mark {
+  flex: none;
+}
+.hm-row-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font: 500 var(--fs-1)/1.35 var(--font-ui);
+  color: var(--fg-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-row-sub em {
+  font-style: normal;
+  color: var(--fg-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-row-meta > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--fs-0) var(--hm-data);
+  color: var(--fg-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-thread:is(.t-busy, .t-tools) .hm-row-name b,
+.hm-card:is(.t-busy, .t-tools) .hm-row-name b {
+  color: var(--fg-0);
+}
+.hm-live,
+.hm-idle {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font: 600 var(--fs-0) var(--hm-data);
+}
+.hm-live {
+  color: var(--hm-accent-hi);
+  background: rgb(var(--hz-accent-rgb) / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(var(--hz-accent-rgb) / 0.35);
+}
+.hm-idle {
+  color: var(--fg-3);
+  box-shadow: inset 0 0 0 1px var(--hm-hair);
+}
+/* how much of the 30-day window a project has left: a full bar was touched just now */
+.hm-recency {
+  display: block;
+  height: 2px;
+  margin-top: 3px;
+  border-radius: 1px;
+  background: rgb(var(--th-veil-rgb) / 0.06);
+  overflow: hidden;
+}
+.hm-recency i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, rgb(var(--hz-accent-rgb) / 0.9), rgb(var(--hz-accent-rgb) / 0.35));
+  border-radius: 1px;
+}
+
+/* the to-do list: a round check (home-glass.css) that fills as the item is marked done, an add line at the foot */
+.hm-task .hm-row-name b {
+  font: 500 var(--fs-2)/1.35 var(--font-ui);
+  white-space: normal;
+}
+.hm-add {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  margin-top: auto;
+  padding: 10px 0 2px;
+}
+.hm-add input {
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: var(--hm-ctl-r);
+  border: 1px solid var(--hm-edge);
+  background: rgb(var(--th-veil-rgb) / 0.03);
+  color: var(--fg-0);
+  font: var(--fs-2) var(--font-ui);
+}
+.hm-add input:focus {
+  outline: none;
+  border-color: rgb(var(--hz-accent-rgb) / 0.5);
+  box-shadow: 0 0 0 3px rgb(var(--hz-accent-rgb) / 0.14);
+}
+
+/* the news: today and the week side by side; each item its source, its age, then the headline */
+.hm-news-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 22px;
+}
+.hm-news-col {
+  min-width: 0;
+}
+@media (max-width: 1299px) {
+  .hm-news-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.hm-news-h {
+  margin: 4px 0 6px;
+  font: 600 var(--fs-0) var(--hm-data);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.hm-news-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+}
+.hm-news-item {
+  display: grid;
+  gap: 3px;
+  padding: 7px 8px;
+  margin: 0 -8px;
+  border-radius: var(--hm-ctl-r);
+  border: 1px solid transparent;
+  color: inherit;
+  text-decoration: none;
+}
+.hm-news-item:hover {
+  background: rgb(var(--th-veil-rgb) / 0.04);
+  border-color: var(--hm-hair);
+}
+.hm-news-item:focus-visible {
+  box-shadow: var(--sw-focus);
+  outline: none;
+}
+.hm-news-title {
+  font: 500 var(--fs-2)/1.35 var(--font-ui);
+  color: var(--fg-1);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hm-news-item:hover .hm-news-title {
+  color: var(--fg-0);
+}
+.hm-news-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--fs-0) var(--hm-data);
+  color: var(--fg-3);
+}
+.hm-news-meta b {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--fg-2);
+}
+.hm-news-meta b.reddit {
+  color: color-mix(in srgb, var(--hm-accent-hi) 70%, var(--fg-1));
+}
+.hm-news-foot {
+  margin: auto 0 4px;
+  padding-top: 10px;
+}
+.hm-news-off {
+  padding: 2px 0 8px;
+  font: var(--fs-2)/1.55 var(--font-ui);
+  color: var(--fg-2);
+}
+.hm-news-off p {
+  margin: 6px 0;
+}
+.hm-news-off code,
+.hm-feeds span {
+  font: var(--fs-1) var(--hm-data);
+}
+.hm-news-off code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgb(var(--th-veil-rgb) / 0.06);
+  color: var(--fg-1);
+}
+.hm-feeds {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.hm-feeds li {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.hm-feeds svg {
+  color: var(--hm-accent-hi);
+}
+.hm-feeds b {
+  font: 600 var(--fs-1) var(--hm-display);
+  color: var(--fg-1);
+  white-space: nowrap;
+}
+.hm-feeds span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ================================================================== motion (data-fx): the band settles, the rest rises in turn */
+html[data-shell='spatial'][data-fx] .hm-band {
+  animation: hz-arrive 520ms var(--hz-ease) backwards;
+}
+html[data-shell='spatial'][data-fx] .hm-card {
+  animation: hz-rise 420ms var(--hz-ease) backwards;
+  animation-delay: calc(120ms + var(--hm-i, 0) * 40ms);
+}
+html[data-shell='spatial'][data-fx] .hm-figures,
+html[data-shell='spatial'][data-fx] .hm-body > .hm-sec {
+  animation: hz-rise 460ms var(--hz-ease) backwards;
+  animation-delay: calc(160ms + var(--hm-stage, 0) * 70ms);
+}
+html[data-shell='spatial'][data-fx] .hm-body > .hm-news {
+  --hm-stage: 1;
+}
+html[data-shell='spatial'][data-fx] .hm-body > .hm-projects {
+  --hm-stage: 2;
+}
+html[data-shell='spatial'][data-fx] .hm-body > .hm-todo {
+  --hm-stage: 3;
+}
+html[data-shell='spatial'][data-fx] .hm-card:is(.t-busy, .t-tools) .fr-dot {
+  animation: hm-pulse 1.6s ease-in-out infinite;
+}
+@keyframes hm-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-band,
+  .hm-card,
+  .hm-figures,
+  .hm-body > .hm-sec,
+  .hm-card .fr-dot {
+    animation: none !important;
+  }
+}

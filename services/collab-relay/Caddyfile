@@ -1,0 +1,29 @@
+# Caddy terminates TLS for the relay's WebSocket listener and the rendezvous API, on one public name and port 443.
+# It obtains and renews the certificate itself (ACME), which needs ports 80 and 443 reachable and RELAY_DOMAIN's DNS
+# pointing at this host. See docs/collab/operators/DEPLOY.md.
+#
+# There is deliberately no `log` directive: Caddy then writes no access log. Keep it that way, or filter the request
+# path out, because a rendezvous record's path holds its handle, and the handle is the key to the record.
+
+{$RELAY_DOMAIN} {
+	# libp2p peers dial /dns4/<domain>/tcp/443/wss: their WebSocket upgrade goes to the relay's WS listener
+	@libp2p {
+		header Connection *Upgrade*
+		header Upgrade websocket
+	}
+	# the relay's WebSocket front limits each real client by this header (RELAY_TRUST_PROXY=true), so set it to the
+	# address Caddy saw: every WebSocket otherwise arrives from Caddy's own address and would share one limit
+	reverse_proxy @libp2p relay:4002 {
+		header_up X-Forwarded-For {remote_host}
+	}
+
+	# the rendezvous API and its health endpoints; metrics are on another port and never pass through here
+	@api path /v1/* /healthz /readyz
+	# the service takes the client address from the last X-Forwarded-For entry (RELAY_TRUST_PROXY=true): set it to the
+	# address Caddy saw, so nothing a client sends in that header is believed
+	reverse_proxy @api relay:8080 {
+		header_up X-Forwarded-For {remote_host}
+	}
+
+	respond 404
+}

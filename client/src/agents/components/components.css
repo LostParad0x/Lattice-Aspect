@@ -1,0 +1,429 @@
+/* Interactive conversation components (2026-11-25, docs/COMPONENTS.md): a card in the managed conversation's transcript,
+   drawn as part of the conversation (no gradient or glow; since 2026-12-01 the decision cards' motion below, which stops
+   with reduced motion). Colours are the theme's (docs/THEMES.md,
+   "Colouring a stylesheet"); sizes follow the conversation's container, not the window: a narrow dock, a normal
+   conversation and a very wide panel, where the card keeps its own reading width. */
+
+.cmp-row { container: cmp / inline-size; padding: 2px 0 16px; min-width: 0; }
+.cmp-card { max-width: 680px; border: 1px solid var(--line-2); border-radius: var(--dp-r-card); background: var(--dp-raised); display: grid; min-width: 0; }
+.cmp-card > * { min-width: 0; padding: 11px 14px; }
+.cmp-card > * + * { border-top: 1px solid var(--line-1); }
+.cmp-card > .sr-only { padding: 0; border: 0; }
+.cmp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-block: 8px; }
+.cmp-kind { font-family: var(--font-display); font-size: var(--fs-2); font-weight: 600; color: var(--fg-0); }
+/* the agent's own words: dashed, never the app's mark */
+.cmp-src { font-size: var(--fs-0); color: var(--accent-text); border: 1px dashed var(--line-3); border-radius: var(--dp-r-tag); padding: 1px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cmp-time { font-size: var(--fs-0); color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.cmp-state { font-size: var(--fs-0); padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--fg-2); white-space: nowrap; }
+.cmp-state.s-open { color: var(--accent-text); border-color: rgb(var(--id-rgb) / 0.5); background: var(--dp-accent-wash); }
+.cmp-state.s-answered { color: var(--ok); border-color: transparent; background: var(--ok-wash); }
+.cmp-body { display: grid; gap: 10px; }
+.cmp-note { margin: 0; font-size: var(--fs-0); line-height: 1.5; color: var(--fg-3); overflow-wrap: anywhere; }
+.cmp-problem { font-size: var(--fs-1); overflow-wrap: anywhere; }
+.cmp-foot { display: grid; gap: 6px; justify-items: start; }
+
+/* Decisions and questions (2026-12-01, slice 2 of the agent-work experience; docs/UI-STANDARD.md "Decisions and
+   questions"). The anatomy and motion of Beautiful UI's ApprovalCard and RecommendationCard (https://github.com/slev12397/
+   beautiful-ui, MIT, Copyright (c) 2026 Shane Levine; THIRD_PARTY_NOTICES.md), in the theme's colours and corners: what
+   is asked or proposed is the card's heading, its header shrinks to a quiet line, the foot is one row with what it says
+   at the left (a counter, a meter, a note) and its actions at the right, the primary last. An open card arrives with a
+   short fade-up; with several questions the stack eases to each one's height and the counter's digit rolls. A card that
+   is answered or done does not move. Reduced motion stops all of it (end of this sheet). */
+.cmp-card, .rq-row, .cmp-row { --dq-ease: var(--ui-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
+.cmp-card.dq { box-shadow: 0 6px 20px rgb(var(--th-shade-rgb) / calc(0.18 * var(--th-shade-k))); }
+.cmp-card.dq:is(.s-open, .s-pending) { animation: dq-arrive 380ms var(--dq-ease) both; }
+.dq > .cmp-head { padding-block: 7px 0; border-top: 0; }
+.dq > .cmp-head + * { border-top: 0; }
+.dq > .cmp-head .cmp-kind { font-family: var(--font-ui); font-size: var(--fs-0); font-weight: 600; color: var(--fg-2); }
+/* the heading: the question, the request, the plan's question, the recommendation */
+.dq :is(.cq-question, .rq-title, .dq-title) { margin: 0; font-family: var(--font-display); font-size: var(--fs-3); font-weight: 600; line-height: 1.4; color: var(--fg-0); letter-spacing: 0; overflow-wrap: anywhere; }
+/* a request's own questions sit under its heading, one step down */
+.rq.dq .cq-question { font-family: var(--font-ui); font-size: var(--fs-2); }
+.dq .dq-line { margin: 0; font-size: var(--fs-2); line-height: 1.7; color: var(--fg-1); overflow-wrap: anywhere; animation: dq-fade 180ms ease-out both; }
+/* the foot: what it says at the left, the actions at the right; a sentence of its own under them */
+.dq-foot { display: flex; flex-wrap: wrap; align-items: center; justify-items: initial; gap: 6px 10px; }
+.dq-foot > .dq-foot-note, .dq-foot > .dq-foot-meter { flex: 1 1 14ch; min-width: 0; }
+.dq-foot > .dq-foot-line { flex: 1 0 100%; }
+.dq-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin-left: auto; min-width: 0; }
+/* the decisions keep their order in the page and are drawn from the right: the first (the allowing one) at the edge */
+.dq-actions.dq-from-right { flex-direction: row-reverse; justify-content: flex-start; }
+.dq-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+/* several questions: one shown at a time, the stack easing to its height, the counter rolling */
+.dq-stack { overflow: hidden; margin: -2px; padding: 2px; transition: height 300ms var(--dq-ease); }
+/* (display only while shown: an author display would outweigh the page's own [hidden]) */
+.dq-pane:not([hidden]) { display: grid; gap: 10px; animation: dq-fade 300ms var(--dq-ease) both; }
+.dq-stepper { display: inline-flex; align-items: center; gap: 2px; color: var(--fg-3); }
+.dq-step-btn { display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--dp-r-tag); background: transparent; color: inherit; cursor: pointer; transition: color 120ms var(--dq-ease), background-color 120ms var(--dq-ease); }
+.dq-step-btn:hover:not(:disabled) { color: var(--fg-0); background: rgb(var(--th-veil-rgb) / 0.06); }
+.dq-step-btn:disabled { opacity: 0.3; cursor: default; }
+.dq-step-btn:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 1px; }
+.dq-count { display: inline-flex; align-items: center; height: 1.2em; overflow: hidden; font-size: var(--fs-1); font-weight: 500; color: var(--fg-2); font-variant-numeric: tabular-nums; line-height: 1; }
+.dq-digit { display: inline-block; animation: dq-roll-up 350ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+.dq-digit[data-dir='down'] { animation-name: dq-roll-down; }
+/* the alternatives: a section of its own between the body and the foot, its rows promote one to the recommendation */
+.cmp-card > .dq-alts { display: grid; gap: 2px; padding: 8px; animation: dq-open 300ms var(--dq-ease) both; }
+.dq-alts-cap { margin: 0; padding: 0 6px 4px; font-size: var(--fs-0); font-weight: 500; color: var(--fg-3); }
+.dq-alt { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 6px; border: 0; border-radius: var(--dp-r-ctl); background: transparent; color: var(--fg-0); font: inherit; text-align: left; cursor: pointer; transition: background-color 120ms var(--dq-ease), transform 150ms var(--dq-ease); }
+.dq-alt:hover { background: rgb(var(--th-veil-rgb) / 0.06); }
+.dq-alt:active { transform: scale(0.99); }
+.dq-alt:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 0; }
+.dq-alt-name { flex: 1 1 auto; min-width: 0; font-size: var(--fs-1); font-weight: 500; overflow-wrap: anywhere; }
+.dq-alt-sub { font-weight: 400; color: var(--fg-2); }
+.dq-alt-meter { flex: none; max-width: 45%; font-size: var(--fs-0); color: var(--fg-2); }
+
+/* the question */
+.cq-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 8px; }
+.cq-fieldset:disabled .cq-option { opacity: 0.7; cursor: progress; }
+.cq-question { margin: 0; padding: 0; max-width: 100%; font-size: var(--fs-3); font-weight: 500; line-height: 1.5; color: var(--fg-0); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cq-fieldset > .cq-question { float: left; width: 100%; }
+.cq-fieldset > .cq-question + * { clear: both; }
+/* the options (2026-12-01, slice 2: Beautiful UI's ApprovalCard rows; docs/UI-STANDARD.md "Decisions and questions"):
+   full-width rows with no box of their own, the fill step on hover, the slight squash on press, the accent wash once
+   chosen; the real input drawn as a ring that fills (a rounded square with a tick where several may be chosen) */
+.cq-options { display: grid; gap: 2px; }
+.cq-option { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; padding: 7px 8px; border: 0; border-radius: var(--dp-r-ctl); background: transparent; cursor: pointer; transition: background-color 120ms var(--dq-ease), transform 150ms var(--dq-ease); }
+.cq-option:hover { background: rgb(var(--th-veil-rgb) / 0.06); }
+.cq-option:active { transform: scale(0.99); }
+.cq-option:has(input:checked) { background: var(--dp-accent-wash); }
+.cq-option:has(input:focus-visible) { outline: 2px solid var(--accent-strong); outline-offset: 0; }
+.cq-mark { position: relative; display: grid; place-items: center; width: 16px; height: 16px; margin-top: 2px; }
+.cq-mark > input { appearance: none; display: block; width: 16px; height: 16px; margin: 0; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-3); cursor: pointer; transition: box-shadow 200ms var(--dq-ease), background-color 200ms var(--dq-ease); }
+.cq-mark > input:checked { background: var(--dp-accent-ink); box-shadow: inset 0 0 0 5px var(--accent); }
+.cq-mark > input[type='checkbox'] { border-radius: 5px; }
+.cq-mark > input[type='checkbox']:checked { background: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.cq-mark > input:focus-visible { outline: none; }
+.cq-tick { position: absolute; color: var(--dp-accent-ink); opacity: 0; transform: scale(0.6); pointer-events: none; transition: opacity 200ms var(--dq-ease), transform 200ms var(--dq-ease); }
+.cq-mark > input:checked + .cq-tick { opacity: 1; transform: none; }
+.cq-option-text { display: grid; gap: 2px; min-width: 0; }
+.cq-label { font-size: var(--fs-2); font-weight: 500; color: var(--fg-1); overflow-wrap: anywhere; transition: color 200ms var(--dq-ease); }
+.cq-option:has(input:checked) .cq-label { color: var(--fg-0); }
+.cq-detail { font-size: var(--fs-1); line-height: 1.45; color: var(--fg-2); overflow-wrap: anywhere; }
+.cq-option.own { cursor: text; }
+/* a field for the person's words (a request's text question, a plan's notes) */
+.cq-other { width: 100%; min-height: 44px; margin-top: 4px; resize: vertical; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: var(--dp-r-ctl); background: var(--dp-well); color: var(--fg-0); font: inherit; font-size: var(--fs-1); line-height: 1.5; }
+.cq-other:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 1px; }
+/* "Something else…": the row's own words until it is focused, then a field */
+.cq-option.own .cq-other { min-height: 0; margin: 0; resize: none; padding: 0 6px; border: 0; border-radius: var(--dp-r-tag); background: transparent; box-shadow: none; font-size: var(--fs-2); line-height: 1.45; field-sizing: content; max-height: 160px; transition: background-color 120ms var(--dq-ease), box-shadow 120ms var(--dq-ease); }
+.cq-option.own .cq-other::placeholder { color: var(--fg-3); }
+.cq-option.own .cq-other:focus { outline: none; padding-block: 4px; background: var(--dp-well); box-shadow: inset 0 0 0 1px rgb(var(--id-rgb) / 0.55); }
+.cq-reply { max-width: 100%; }
+.cq-blocked { color: var(--fg-2); }
+.cq-reply-text { overflow: hidden; text-overflow: ellipsis; }
+
+/* answered */
+.cq-answered { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-2); line-height: 1.5; color: var(--fg-1); overflow-wrap: anywhere; }
+.cq-answered > svg { flex: none; margin-top: 3px; color: var(--ok); }
+.cq-answered strong { font-weight: 600; color: var(--fg-0); }
+.cq-delivery { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--fs-1); color: var(--fg-2); }
+.cq-delivery-word { font-weight: 600; }
+.cq-delivery.t-ok .cq-delivery-word { color: var(--ok); }
+.cq-delivery.t-warn .cq-delivery-word { color: var(--warn); }
+.cq-delivery-note { font-size: var(--fs-0); color: var(--fg-3); overflow-wrap: anywhere; }
+.cq-putback { display: grid; gap: 6px; justify-items: start; }
+.cq-putback-text { margin: 0; width: 100%; max-height: 140px; overflow: auto; padding: 8px 10px; border: 1px solid var(--line-1); border-radius: var(--dp-r-ctl); background: var(--dp-well); font-family: var(--font-mono); font-size: var(--fs-0); line-height: 1.55; color: var(--fg-1); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* what was offered, kept with the answered question (collapsed) */
+.cq-offered > summary { cursor: pointer; width: fit-content; font-size: var(--fs-1); color: var(--fg-2); }
+.cq-offered > summary:hover { color: var(--fg-0); }
+.cq-offered-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.cq-offered-item { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 10px; border: 1px solid var(--line-1); border-radius: var(--dp-r-ctl); }
+.cq-offered-item.chosen { border-color: rgb(var(--id-rgb) / 0.45); background: var(--dp-accent-wash); }
+.cq-offered-mark { display: flex; padding-top: 2px; color: var(--ok); }
+.cq-chosen { font-weight: 500; color: var(--fg-2); }
+
+/* a record this build cannot draw, or one still loading */
+.cmp-text-body { margin: 0; max-height: 220px; overflow: auto; font-family: var(--font-mono); font-size: var(--fs-0); line-height: 1.6; color: var(--fg-1); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmp-missing { padding: 10px 14px; font-size: var(--fs-1); color: var(--fg-2); }
+
+/* the person's reply to a question, under their message */
+.managed-reply-note { display: flex; align-items: flex-start; gap: 7px; margin-top: 8px; font-size: var(--fs-0); line-height: 1.5; color: var(--fg-2); overflow-wrap: anywhere; }
+.managed-reply-note > svg { flex: none; margin-top: 2px; color: var(--accent-text); }
+.managed-reply-own { white-space: pre-wrap; }
+.managed-reply-note + .managed-record { padding: 6px 0 0; border-bottom: 0; font-size: var(--fs-0); color: var(--fg-3); }
+
+/* the Components list (the earlier sends' details pattern) */
+.cmp-list-body { display: grid; gap: 4px; padding: 8px 0 4px; }
+.cmp-list-body > .cmp-row { padding-bottom: 6px; }
+.cmp-list-body > .btn { justify-self: start; }
+
+/* the in-turn request card (Phase 2, 2026-11-25, docs/COMPONENTS.md "The request card's face"): the question's card and
+   form elements, marked as a turn that is paused on the person: an attention edge, its chip and a sentence with the time
+   left, all in the warning signal (a signal, never the accent) */
+.rq-row { container: cmp / inline-size; padding: 6px 0; min-width: 0; }
+.rq.s-pending { border-color: rgb(var(--th-status-warn-rgb) / 0.5); box-shadow: inset 3px 0 0 var(--warn); }
+/* the scope is where an approved command runs: always shown whole, a long path broken anywhere, never cut short */
+.rq-scope { flex: 1 1 14ch; min-width: 0; font-size: var(--fs-0); line-height: 1.45; color: var(--fg-2); overflow-wrap: anywhere; }
+/* a scope with a path, or a long one: its own full-width line under the header, read as information; a path wraps at
+   its separators (break opportunities after each), and anywhere only when one part is wider than the card */
+.rq-scope-line { margin: 0; padding-block: 8px; font-size: var(--fs-1); line-height: 1.5; color: var(--fg-1); overflow-wrap: anywhere; }
+.cmp-state.rq-state.s-pending { color: var(--warn); border-color: rgb(var(--th-status-warn-rgb) / 0.45); background: var(--warn-wash); }
+.cmp-state.rq-state.s-sent, .cmp-state.rq-state.s-resolved { color: var(--ok); border-color: transparent; background: var(--ok-wash); }
+.rq-paused { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-1); line-height: 1.5; color: var(--fg-1); background: var(--warn-wash); overflow-wrap: anywhere; }
+.rq-paused > svg { flex: none; margin-top: 2px; color: var(--warn); }
+.rq-title { margin: 0; font-size: var(--fs-2); font-weight: 600; line-height: 1.5; color: var(--fg-0); overflow-wrap: anywhere; }
+.rq-detail { margin: 0; max-height: 320px; overflow: auto; padding: 8px 10px; border: 1px solid var(--line-1); border-radius: var(--dp-r-ctl); background: var(--dp-well); font-family: var(--font-mono); font-size: var(--fs-0); line-height: 1.6; color: var(--fg-1); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* a request's detail in its parts (RequestDetail, 2026-12-01): the agent's own description as a plain sentence, the command
+   alone in the block above, and the app's notes as quiet lines under it, each on its own line */
+.rq-about { margin: 0; font-size: var(--fs-2); line-height: 1.6; color: var(--fg-1); overflow-wrap: anywhere; }
+.rq-notes { display: grid; gap: 2px; }
+.rq-note { margin: 0; font-size: var(--fs-1); line-height: 1.5; color: var(--fg-3); overflow-wrap: anywhere; }
+/* a file tool's request (RequestDetail's FileChange, 2026-12-01, after the third real turn drew an Edit as raw JSON): the
+   file's name with its folder quiet beside it, then the change in the block as the thread's rows draw a diff (turn.css's
+   .tp-dl lines, coloured here too so the card reads the same wherever it is drawn), wrapping rather than cut */
+.rq-file { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; font-size: var(--fs-2); line-height: 1.5; }
+.rq-file-name { color: var(--fg-0); font-weight: 500; font-family: var(--font-mono); overflow-wrap: anywhere; }
+.rq-file-dir { min-width: 0; color: var(--fg-3); font-size: var(--fs-1); font-family: var(--font-mono); overflow-wrap: anywhere; }
+.rq-diff { display: flex; flex-direction: column; gap: 1px; white-space: normal; }
+.rq-diff .tp-dl { display: flex; gap: 6px; min-width: 0; color: var(--fg-1); }
+.rq-diff .tp-dl-sign { flex: none; width: 10px; user-select: none; }
+.rq-diff .tp-dl-text { min-width: 0; overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rq-diff .tp-dl.t-add { color: var(--ok); }
+.rq-diff .tp-dl.t-del { color: var(--danger); }
+.rq-diff .tp-dl.t-note { color: var(--fg-3); font-family: var(--font-ui); }
+.rq-field { display: grid; gap: 6px; min-width: 0; }
+.rq-field > .cq-other { margin-top: 0; }
+.rq-field > .rq-text { min-height: 0; resize: none; }
+.rq-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rq-outcome { font-size: var(--fs-1); color: var(--fg-2); overflow-wrap: anywhere; }
+.rq-binding { font-size: var(--fs-0); color: var(--fg-3); padding-block: 8px; }
+.rq-binding > summary { cursor: pointer; width: fit-content; color: var(--fg-3); }
+.rq-binding > summary:hover { color: var(--fg-1); }
+.rq-binding code { display: block; margin-top: 4px; font-family: var(--font-mono); overflow-wrap: anywhere; }
+.rq-binding .faint { margin-top: 6px; }
+
+/* the Creative Studio result (Phase 2, component 2, StudioResultCard.tsx): the Studio's own face (StudioResultParts.tsx,
+   cs-* classes) inside the conversation's card; one accent button (Make again), quiet replies, no motion of its own */
+/* the picture takes the width the conversation gives, up to 1120px (at 1920 and 3440 a 16:9 picture is about 630px tall,
+   under 60vh); its words and actions keep a reading width of 760px inside it, left-aligned as the question card's are */
+.cmp-card.srs { max-width: min(100%, 1120px); }
+.cmp-card.srs :is(.cs-quote, .cs-shown, .cs-made, .srs-path, .srs-line, .srs-headline, .srs-ask-row, .srs-actions, .cmp-note) { max-width: 760px; }
+.srs-mark { font-size: var(--fs-0); color: var(--fg-2); }
+.cmp-state.srs-state.st-making { color: var(--accent-text); border-color: rgb(var(--id-rgb) / 0.5); background: var(--dp-accent-wash); }
+.cmp-state.srs-state.st-done { color: var(--ok); border-color: transparent; background: var(--ok-wash); }
+.cmp-state.srs-state.st-failed { color: var(--danger); border-color: transparent; background: var(--danger-wash); }
+.cmp-state.srs-state.st-kept, .cmp-state.srs-state.st-off { color: var(--warn); border-color: transparent; background: var(--warn-wash); }
+/* how it ended is not known: said plainly, neither an error nor a warning */
+.cmp-state.srs-state.st-unknown { color: var(--fg-2); }
+.srs-unknown { color: var(--fg-1); padding: 6px 10px; border-radius: var(--dp-r-ctl); background: var(--dp-well); }
+.cmp-card > .srs-face { padding: 0; display: grid; min-width: 0; }
+/* the plan review in a wide conversation: up to 900px, each step's words beside its choices from 720px of card width */
+.cmp-card.pr { max-width: min(100%, 900px); }
+@container cmp (min-width: 720px) {
+  .pr-step-grid { grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 16px; }
+  .pr-step-side { justify-content: flex-end; flex-wrap: nowrap; }
+}
+.srs-face > .cs-media { display: block; width: 100%; max-height: 60vh; min-height: 0; object-fit: contain; background: rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k))); }
+.srs-face > .cs-media.cs-missing { min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 18px; font-size: var(--fs-1); color: var(--fg-2); text-align: center; }
+.srs-face > .cs-done-info { display: grid; gap: 10px; min-width: 0; padding: 12px 14px; border-left: 0; border-top: 1px solid var(--line-1); background: none; }
+.srs-face .cs-quote, .srs-body .cs-quote { margin: 0; font-size: var(--fs-2); line-height: 1.5; color: var(--fg-0); overflow-wrap: anywhere; }
+.srs-face .cs-shown, .srs-body .cs-shown { justify-content: flex-start; margin: 0; padding: 0; }
+.srs-body { gap: 8px; }
+.srs-line { margin: 0; font-size: var(--fs-1); line-height: 1.5; color: var(--fg-1); overflow-wrap: anywhere; }
+.srs-headline { margin: 0; font-size: var(--fs-2); font-weight: 600; color: var(--fg-0); }
+.srs-kept { color: var(--fg-1); padding: 6px 10px; border-radius: var(--dp-r-ctl); background: var(--warn-wash); }
+.srs-path { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--fs-0); color: var(--fg-2); min-width: 0; }
+.srs-path code { flex: 1 1 220px; min-width: 0; font-family: var(--font-mono); overflow-wrap: anywhere; color: var(--fg-1); }
+.srs-path .btn { display: inline-flex; align-items: center; gap: 5px; }
+.cmp-card > .srs-notice { margin: 0; font-size: var(--fs-1); color: var(--fg-1); background: var(--warn-wash); overflow-wrap: anywhere; }
+.cmp-card > .srs-press { margin: 0; font-size: var(--fs-1); color: var(--fg-2); overflow-wrap: anywhere; }
+.cmp-card > .srs-press.t-ok { color: var(--ok); }
+.cmp-card > .srs-press.t-warn { color: var(--fg-1); background: var(--warn-wash); }
+.srs-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.srs-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+.srs-why { color: var(--fg-1); }
+.cmp-card > .srs-ask { display: grid; gap: 6px; }
+.srs-ask-label { font-size: var(--fs-1); color: var(--fg-2); }
+.srs-ask-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.srs-ask-row .srs-note { flex: 1 1 220px; min-height: 0; margin: 0; }
+
+/* the plan review (Phase 2, component 3, PlanReviewCard.tsx): the question's card and form elements, one radio group per
+   step; Approved and Held in the ok and warn signals beside their words, Note only neutral, the accent on Send review only */
+.pr-from { margin: 0; font-size: var(--fs-0); color: var(--fg-3); }
+.pr-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: none; }
+.pr-step { min-width: 0; padding: 10px 12px; border: 1px solid var(--line-1); border-radius: var(--dp-r-ctl); background: var(--dp-well); }
+.pr-step.d-approve { border-color: rgb(var(--th-status-ok-rgb) / 0.45); }
+.pr-step.d-hold { border-color: rgb(var(--th-status-warn-rgb) / 0.5); }
+.pr-step-set { border: 0; margin: 0; padding: 0; min-width: 0; display: block; }
+.pr-step-set > * + * { margin-top: 6px; }
+/* a step's words, then its choices; side by side once the card is wide enough (below) */
+.pr-step-grid { display: grid; gap: 6px; min-width: 0; }
+.pr-step-main { display: grid; gap: 2px; min-width: 0; }
+.pr-step-label { margin: 0; display: flex; align-items: baseline; gap: 8px; }
+.pr-step-main .cq-detail { margin: 0; padding-left: 28px; }
+/* a step with a detail opens to it (slice 2: TaskRows' rows open to their detail); the chevron turns as it opens */
+.pr-step-more > summary { cursor: pointer; list-style: none; border-radius: var(--dp-r-tag); }
+.pr-step-more > summary::-webkit-details-marker { display: none; }
+.pr-step-more > summary:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.pr-step-chev { flex: none; align-self: center; color: var(--fg-3); transition: transform 200ms var(--dq-ease), color 120ms var(--dq-ease); }
+.pr-step-more > summary:hover .pr-step-chev { color: var(--fg-0); }
+.pr-step-more[open] .pr-step-chev { transform: rotate(90deg); }
+.pr-step-more[open] > .cq-detail { margin-top: 4px; animation: dq-fade 200ms var(--dq-ease) both; }
+.pr-step-side { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.pr-earlier { margin: 0; font-size: var(--fs-0); color: var(--fg-2); }
+.pr-choices .cq-options { display: flex; flex-wrap: nowrap; gap: 4px; }
+.pr-choices .cq-option { padding: 4px 9px; gap: 6px; grid-template-columns: 16px auto; align-items: center; border: 1px solid var(--line-1); background: var(--dp-raised); }
+.pr-choices .cq-mark { margin-top: 0; }
+.pr-choices .cq-label { font-size: var(--fs-1); white-space: nowrap; }
+.pr-step.d-approve .cq-option:has(input:checked) { border-color: rgb(var(--th-status-ok-rgb) / 0.6); background: var(--ok-wash); }
+.pr-step.d-hold .cq-option:has(input:checked) { border-color: rgb(var(--th-status-warn-rgb) / 0.6); background: var(--warn-wash); }
+.pr-step.d-note .cq-option:has(input:checked) { border-color: var(--line-3); background: rgb(var(--th-veil-rgb) / 0.06); }
+.pr-add-note { justify-self: start; }
+.pr-note, .pr-general { display: grid; gap: 4px; min-width: 0; }
+.pr-note-label { font-size: var(--fs-0); color: var(--fg-2); }
+.pr-note .cq-other, .pr-general .cq-other { margin-top: 0; }
+.pr-foot { gap: 6px; }
+.pr-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pr-send { display: inline-flex; align-items: center; gap: 6px; }
+.pr-grants { color: var(--fg-2); }
+.pr-read .pr-step { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; background: none; }
+.pr-chip { margin-left: 8px; font-size: var(--fs-0); font-weight: 500; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--fg-1); white-space: nowrap; }
+.pr-chip.d-approve { color: var(--ok); border-color: transparent; background: var(--ok-wash); }
+.pr-chip.d-hold { color: var(--warn); border-color: transparent; background: var(--warn-wash); }
+.pr-note-read { margin: 0; font-size: var(--fs-1); color: var(--fg-1); overflow-wrap: anywhere; white-space: pre-wrap; }
+.pr-replaced { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--fs-1); color: var(--fg-1); }
+
+/* the model comparison and model choice card (Milestone 2, 2026-11-28, ModelChoiceFace.tsx): reuses CompareColumnFace
+   (.mc-grid, .mc-col, .ma) and Sheet (.ma-sheet) inside the conversation card; all colours strictly from theme tokens */
+.cmp-card.mcard { max-width: min(100%, 1180px); }
+.mcard-gpu { font-size: var(--fs-0); color: var(--fg-1); padding: 1px 7px; border: 1px solid var(--line-2); border-radius: var(--dp-r-tag); background: var(--dp-well); }
+.mcard-reason { font-size: var(--fs-0); color: var(--fg-2); }
+.cmp-state.mcard-state.st-open { color: var(--accent-text); border-color: rgb(var(--id-rgb) / 0.5); background: var(--dp-accent-wash); }
+.cmp-state.mcard-state.st-running, .cmp-state.mcard-state.st-started { color: var(--accent-text); border-color: rgb(var(--id-rgb) / 0.5); background: var(--dp-accent-wash); }
+.cmp-state.mcard-state.st-done { color: var(--ok); border-color: transparent; background: var(--ok-wash); }
+.cmp-state.mcard-state.st-failed { color: var(--danger); border-color: transparent; background: var(--danger-wash); }
+.cmp-state.mcard-state.st-cancelled, .cmp-state.mcard-state.st-stopped, .cmp-state.mcard-state.st-cutOff, .cmp-state.mcard-state.st-refused, .cmp-state.mcard-state.st-off { color: var(--warn); border-color: transparent; background: var(--warn-wash); }
+.mcard-body { gap: 12px; }
+.mcard-ranked { margin: 0; }
+.mcard-notice { margin: 0; padding: 8px 10px; border-radius: var(--dp-r-ctl); background: var(--warn-wash); font-size: var(--fs-1); line-height: 1.5; color: var(--fg-1); overflow-wrap: anywhere; }
+.mcard-grid { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+.mcard-grid[data-cols='1'] { max-width: 720px; }
+.mcard-col-extra { display: grid; gap: 10px; width: 100%; min-width: 0; }
+.mcard-spec { margin: 0; display: grid; gap: 5px; padding: 8px 10px; border: 1px solid var(--line-1); border-radius: var(--dp-r-ctl); background: var(--dp-well); }
+.mcard-spec-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; font-size: var(--fs-0); }
+.mcard-spec-row > dt { color: var(--fg-2); font-weight: 500; }
+.mcard-spec-row > dd { margin: 0; color: var(--fg-0); overflow-wrap: anywhere; text-align: right; }
+.mcard-spec-row code { font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-1); }
+.mcard-path { max-width: 100%; }
+.mcard-notes { margin: 0; padding-left: 16px; display: grid; gap: 3px; font-size: var(--fs-0); line-height: 1.45; color: var(--fg-2); }
+.mcard-win { display: grid; gap: 4px; min-width: 0; }
+.mcard-win-label { font-size: var(--fs-0); font-weight: 600; color: var(--fg-2); }
+.mcard-win-select { width: 100%; min-width: 0; font-size: var(--fs-1); }
+.mcard-tight-note { margin: 2px 0 0; font-size: var(--fs-0); line-height: 1.45; color: var(--warn); }
+.mcard-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mcard-actions .btn { display: inline-flex; align-items: center; gap: 5px; }
+.mcard-why-disabled { margin: 0; font-size: var(--fs-0); line-height: 1.45; color: var(--fg-2); }
+.mcard-working-wrap { display: grid; gap: 10px; padding-top: 4px; border-top: 1px solid var(--line-0); }
+.mcard-door { justify-self: start; }
+.mcard-working { display: grid; gap: 14px; }
+.mcard-work-col { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line-1); border-radius: var(--dp-r-ctl); background: var(--dp-well); min-width: 0; overflow-x: auto; }
+.mcard-sheets { display: grid; gap: 8px; }
+.cmp-card > .mcard-status { display: grid; gap: 8px; font-size: var(--fs-1); color: var(--fg-1); }
+.cmp-card > .mcard-status.t-ok { background: var(--ok-wash); }
+.cmp-card > .mcard-status.t-warn { background: var(--warn-wash); box-shadow: inset 3px 0 0 var(--warn); }
+.cmp-card > .mcard-status.t-bad { background: var(--danger-wash); box-shadow: inset 3px 0 0 var(--danger); }
+.cmp-card > .mcard-problem { color: var(--danger); background: var(--danger-wash); box-shadow: inset 3px 0 0 var(--danger); line-height: 1.5; }
+.mcard-col-problem { padding: 8px 10px; border: 1px solid rgb(var(--th-status-danger-rgb) / 0.45); border-radius: var(--dp-r-ctl); color: var(--danger); background: var(--danger-wash); font-size: var(--fs-1); line-height: 1.45; overflow-wrap: anywhere; }
+.mcard-status-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.mcard-status-head > strong { color: var(--fg-0); font-weight: 600; }
+.mcard-status-head .btn { display: inline-flex; align-items: center; gap: 5px; }
+.mcard-status-detail { margin: 0; font-size: var(--fs-1); line-height: 1.5; color: var(--fg-1); overflow-wrap: anywhere; }
+.mcard-progress { display: grid; gap: 6px; }
+.mcard-bar { height: 6px; border-radius: 999px; background: var(--line-1); overflow: hidden; }
+.mcard-bar-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 180ms ease-out; }
+.mcard-progress-line { margin: 0; font-size: var(--fs-0); color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.mcard-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.mcard-step { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-size: var(--fs-0); color: var(--fg-2); }
+.mcard-step-name { font-weight: 500; color: var(--fg-1); }
+.mcard-step.s-done .mcard-step-state { color: var(--ok); }
+.mcard-step.s-running .mcard-step-state { color: var(--accent-text); font-weight: 600; }
+.mcard-step.s-failed .mcard-step-state { color: var(--danger); }
+.mcard-step.s-stopped .mcard-step-state { color: var(--warn); }
+.mcard-step-detail { color: var(--fg-3); overflow-wrap: anywhere; }
+.mcard-foot { gap: 4px; }
+.mcard-blocked { color: var(--fg-2); }
+
+@container cmp (max-width: 680px) {
+  .mcard-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* the recommendation (slice 2): one candidate's column at a time, so the card keeps a reading width */
+.cmp-card.mcard.dq { max-width: min(100%, 760px); }
+.mcard.dq .mcard-grid { grid-template-columns: minmax(0, 1fr); }
+.mcard.dq .mcard-grid[data-cols='1'] { max-width: none; }
+.mcard-cand:not([hidden]) { display: contents; }
+/* Details and options: the shown candidate's column, window choice and other buttons, closed at rest (slice 2 review) */
+.mcard-more > summary { display: inline-flex; align-items: center; gap: 6px; width: fit-content; list-style: none; cursor: pointer; border-radius: var(--dp-r-tag); font-size: var(--fs-1); font-weight: 500; color: var(--fg-2); transition: color 120ms var(--dq-ease); }
+.mcard-more > summary::-webkit-details-marker { display: none; }
+.mcard-more > summary:hover { color: var(--fg-0); }
+.mcard-more > summary:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.mcard-more-chev { transition: transform 200ms var(--dq-ease); }
+.mcard-more[open] .mcard-more-chev { transform: rotate(90deg); }
+.mcard-more[open] > .mcard-grid { margin-top: 10px; animation: dq-fade 200ms var(--dq-ease) both; }
+/* what the primary waits for, beside it */
+.mcard-needs { flex: 1 1 18ch; min-width: 0; font-size: var(--fs-0); line-height: 1.4; color: var(--warn); text-align: right; overflow-wrap: anywhere; }
+.cmp-card > .mcard-decide { padding-block: 9px; }
+/* the app action (slice 2): its detail block is left out when it holds nothing */
+.cmp-card > .aa-detail:empty { display: none; }
+.aa-detail > p { margin: 0; font-size: var(--fs-1); line-height: 1.5; color: var(--fg-1); overflow-wrap: anywhere; }
+
+@keyframes dq-arrive {
+  from { opacity: 0; transform: translateY(6px); }
+}
+@keyframes dq-fade {
+  from { opacity: 0; }
+}
+@keyframes dq-open {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes dq-roll-up {
+  from { opacity: 0; transform: translateY(0.9em); }
+}
+@keyframes dq-roll-down {
+  from { opacity: 0; transform: translateY(-0.9em); }
+}
+/* reduced motion (the system's, unless Settings turns motion on; or Settings' own off), as turn.css: the card arrives,
+   the alternatives open, a question and a detail show at once; no height easing, no roll, no squash; RequestCard does not
+   move to the next question by itself (ui/motion.ts reducedMotion) */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='on']) :is(.cmp-card.dq, .dq .dq-line, .dq-pane, .dq-digit, .cmp-card > .dq-alts, .pr-step-more[open] > .cq-detail, .mcard-more[open] > .mcard-grid) { animation: none; }
+  :root:not([data-motion='on']) :is(.dq-stack, .cq-option, .cq-mark > input, .cq-tick, .cq-label, .dq-alt, .dq-step-btn, .pr-step-chev, .cq-option.own .cq-other, .mcard-more-chev, .mcard-more > summary) { transition: none; }
+  :root:not([data-motion='on']) :is(.cq-option, .dq-alt):active { transform: none; }
+}
+:root[data-motion='off'] :is(.cmp-card.dq, .dq .dq-line, .dq-pane, .dq-digit, .cmp-card > .dq-alts, .pr-step-more[open] > .cq-detail, .mcard-more[open] > .mcard-grid) { animation: none; }
+:root[data-motion='off'] :is(.dq-stack, .cq-option, .cq-mark > input, .cq-tick, .cq-label, .dq-alt, .dq-step-btn, .pr-step-chev, .cq-option.own .cq-other, .mcard-more-chev, .mcard-more > summary) { transition: none; }
+:root[data-motion='off'] :is(.cq-option, .dq-alt):active { transform: none; }
+
+/* a narrow dock */
+@container cmp (max-width: 440px) {
+  .mcard-actions > .btn { flex: 1 1 auto; justify-content: center; }
+  .mcard-spec-row > dd { text-align: left; }
+  .pr-actions > .btn { flex: 1 1 100%; justify-content: center; }
+  .pr-step { padding: 8px; }
+  .pr-choices .cq-option { padding: 4px 7px; gap: 5px; }
+  .pr-step-main .cq-detail { padding-left: 0; }
+  .srs-actions > .btn { flex: 1 1 auto; justify-content: center; }
+  .cmp-card > * { padding-inline: 11px; }
+  .cmp-head .grow { display: none; }
+  .cmp-foot { justify-items: stretch; }
+  .cq-reply { justify-content: center; }
+  .cq-option { padding: 8px; gap: 8px; }
+  .rq-actions > .btn { flex: 1 1 auto; justify-content: center; }
+}
+@media (forced-colors: active) {
+  .cmp-state, .cq-option:has(input:checked) { border: 1px solid CanvasText; }
+  .rq.s-pending { border: 2px solid CanvasText; }
+  /* the drawn ring has no shadow in forced colours: a border, and the system's highlight once chosen */
+  .cq-mark > input { border: 1.5px solid CanvasText; }
+  .cq-mark > input:checked { background: Highlight; border-color: Highlight; }
+  .cq-tick { color: HighlightText; }
+}
+
+.rq-codepoint {
+  color: var(--fg-0);
+  background: color-mix(in srgb, var(--warn) 22%, var(--bg-1));
+  border: 1px solid var(--warn);
+  border-radius: var(--radius-1);
+  font-family: var(--font-mono);
+  padding: 0 2px;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}

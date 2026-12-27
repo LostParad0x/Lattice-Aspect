@@ -1,0 +1,18 @@
+<!doctype html>
+<!--
+  Test-only harness for package P1's tabs (not built into the app: client/vite.config.ts builds index.html and touch.html
+  only). The Vite dev server serves it for screenshots in a stand-in; it stands in for the shared project's workspace shell
+  (package 3E) until the director registers the tabs there.
+-->
+<html lang="en" data-theme="dark" data-shell="spatial">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Shared project tabs (test harness)</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./p1-harness.tsx"></script>
+  </body>
+</html>

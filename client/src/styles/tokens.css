@@ -1,0 +1,170 @@
+/*
+  Agentic OS design tokens — "Halo" (2026-10-07), from the concept board the owner gave ("I'd like it to look something
+  like this"), replacing "Meridian" (2026-10-01: blues instead of orange, more elegant, more interaction, 3D and
+  animation). Values measured from the concept itself (2026-10-07, after the owner: "the color and layout are not right"):
+  ocean-navy darks with no red in them (panels ~#000b17), thin grey-blue window frames, crisp azure edges only where
+  something is lit (the map, a selection, a primary button), very dark cards, cobalt icon tiles, gold kept to marks
+  (the logo, the active view, the selected node: the owner’s choice, 2026-10-07), and one colour per kind of observed
+  activity. Display face: Outfit (titles, numerals); body: Inter; data: JetBrains Mono.
+*/
+:root {
+  color-scheme: dark;
+
+  /* stage + surfaces (measured: page #000911, panels #000b17, cards #04111a) */
+  --bg-0: #000911;
+  --bg-1: #000c17;
+  --bg-2: #03111d;
+  --bg-3: #061a2b;
+  --bg-4: #0b2236;
+  --bg-hover: rgba(40, 130, 230, 0.08);
+  --bg-selected: rgba(0, 80, 180, 0.22);
+  --glass: rgba(0, 11, 23, 0.72);
+  --glass-strong: rgba(0, 11, 23, 0.94);
+  --glass-blur: blur(12px) saturate(130%);
+
+  /*
+    panels: the concept's bevelled frame, measured at its edges: a soft blue glow outside (to about rgb 11,34,61), a
+    steel line (rgb 60-95, 85-115, 104-131; brighter along the top), a dark line just inside it, then the fill
+  */
+  --panel-bg: linear-gradient(180deg, #021322 0%, #000c18 22%, #000a15 100%);
+  --panel-border: rgba(100, 126, 152, 0.82);
+  --panel-border-top: rgba(128, 152, 176, 0.95);
+  --panel-border-strong: rgba(70, 150, 225, 0.85);
+  --panel-radius: 10px;
+  --panel-shadow: 0 0 0 1px rgba(12, 38, 66, 0.75), 0 0 14px rgba(30, 100, 190, 0.26), 0 16px 36px rgba(0, 0, 0, 0.55);
+  --panel-inset: inset 0 0 0 1px rgba(0, 3, 10, 0.9), inset 0 1px 0 1px rgba(150, 190, 230, 0.07);
+  /* the map's lit frame: azure sides, a bright top edge with a glow below it */
+  --lit-edge: rgba(43, 110, 170, 0.9);
+  --lit-top: #2a5a8e;
+  --lit-glow: 0 0 0 1px rgba(40, 120, 200, 0.25), 0 0 22px rgba(20, 110, 220, 0.18);
+
+  /* cards inside panels (the feed, events): a hairline edge (about rgb 22,34,46) and a dark line inside it */
+  --card-bg: linear-gradient(180deg, #071422, #04101b);
+  --card-border: rgba(64, 92, 120, 0.62);
+  --card-inset: inset 0 0 0 1px rgba(0, 3, 12, 0.85), inset 0 1px 0 1px rgba(150, 190, 230, 0.05);
+
+  /* selected rows and tabs: deep cobalt, an ice-azure edge, a glow out and a light in from below (the concept's) */
+  --sel-bg: linear-gradient(180deg, #002a56 0%, #001f43 60%, #00264f 100%);
+  --sel-border: #4aa8ff;
+  --sel-glow: 0 0 0 1px rgba(10, 70, 150, 0.7), 0 0 16px rgba(40, 150, 255, 0.5), inset 0 0 0 1px rgba(0, 10, 30, 0.6), inset 0 -10px 18px rgba(40, 150, 255, 0.22);
+
+  /* hairlines (steel-cyan, no red) */
+  --line-0: rgba(80, 130, 175, 0.08);
+  --line-1: rgba(80, 130, 175, 0.16);
+  --line-2: rgba(80, 130, 175, 0.26);
+  --line-3: rgba(90, 145, 195, 0.4);
+  --line-accent: rgba(60, 160, 245, 0.7);
+
+  /* text */
+  --fg-0: #ffffff;
+  --fg-1: #c6d3e6;
+  --fg-2: #8796ad;
+  --fg-3: #5f6e84;
+  --fg-inverse: #00070f;
+
+  /* accent: cobalt to azure to ice (measured: tiles #0364be, highlights #6cb7fe, #aaecff) */
+  --accent: #1f86ec;
+  --accent-strong: #6cb7fe;
+  --accent-text: #6d8bb1;
+  --accent-dim: #0b5aa8;
+  --accent-deep: #072750;
+  --accent-ink: #00101f;
+  --accent-wash: rgba(31, 134, 236, 0.12);
+  --accent-wash-strong: rgba(31, 134, 236, 0.22);
+  --accent-glow: 0 0 0 1px rgba(60, 160, 245, 0.45), 0 0 22px rgba(30, 140, 255, 0.32);
+  --accent-grad: linear-gradient(180deg, #2a8ff2 0%, #0b64c4 100%);
+  --ice-grad: linear-gradient(180deg, #ffffff 0%, #d4f1ff 45%, #8ccaff 100%);
+  --signal: #6fe3ff;
+
+  /* gold: marks only (the logo, the active view, the selected node) */
+  --gold: #f0b44c;
+  --gold-strong: #ffd98c;
+  --gold-grad: linear-gradient(135deg, #ffe6a8 0%, #f0b44c 48%, #b8741e 100%);
+  --gold-glow: 0 0 10px rgba(240, 180, 76, 0.6);
+
+  /* semantics */
+  --ok: #38d27e;
+  --ok-wash: rgba(56, 210, 126, 0.12);
+  --warn: #f5a623;
+  --warn-wash: rgba(245, 166, 35, 0.13);
+  --danger: #f0506e;
+  --danger-wash: rgba(240, 80, 110, 0.13);
+  --info: #a9bbd6;
+  --info-wash: rgba(169, 187, 214, 0.1);
+
+  /* observed activity (the concept's legend): one colour each, always with a shape or a word */
+  --act-read: #3c8cf0;
+  --act-search: #28b4e6;
+  --act-pending: #f5a623;
+  --act-applied: #3cc878;
+  --act-failed: #e65064;
+  --act-command: #f7d046;
+  --act-change: #8b9ab6;
+
+  /* epistemic classes (distinct hues, never one blended "confidence") */
+  --cls-mandatory: #f2c46d;
+  --cls-decision: #1f86ec;
+  --cls-verified: #38d27e;
+  --cls-report: #c6d3e6;
+  --cls-inferred: #b490ff;
+  --cls-reference: #8ea2c0;
+  --cls-superseded: #5b6a80;
+
+  /* providers (the concept: Claude a violet sphere, Codex a blue one) */
+  --claude: #b294ff;
+  --codex: #3fa2ff;
+
+  /* geometry */
+  --radius-0: 3px;
+  --radius-1: 5px;
+  --radius-2: 7px;
+  --radius-3: 10px;
+  --radius-pill: 999px;
+
+  /* type */
+  /* the concept's face (measured by the 2026-10-08 review): Segoe UI at 400/600; Inter and Outfit where it is absent */
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI', 'Outfit Variable', 'Inter Variable', system-ui, sans-serif;
+  --font-ui: 'Segoe UI Variable Text', 'Segoe UI', 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'Cascadia Mono', Consolas, monospace;
+  --fs-0: 11px;
+  --fs-1: 12px;
+  --fs-2: 13px;
+  --fs-3: 14px;
+  --fs-4: 16px;
+  --fs-5: 22px;
+  --track-head: 0.01em;
+
+  /* motion: graceful, never bouncy */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 140ms;
+  --dur-2: 280ms;
+  --dur-3: 560ms;
+
+  /* depth */
+  --inset-hi: inset 0 1px 0 rgba(170, 210, 245, 0.06);
+  --elev-1: 0 1px 0 rgba(0, 0, 0, 0.5), 0 0 0 1px var(--line-1);
+  --elev-2: 0 28px 70px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line-2);
+
+  /* fine dot grid (the Canvas); use with a background-size of 28px */
+  --grain: radial-gradient(circle at center, rgba(120, 180, 235, 0.07) 0.8px, transparent 1.3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+  }
+}
+:root[data-motion='off'] {
+  --dur-1: 0ms;
+  --dur-2: 0ms;
+  --dur-3: 0ms;
+}
+:root[data-motion='on'] {
+  --dur-1: 140ms;
+  --dur-2: 280ms;
+  --dur-3: 560ms;
+}

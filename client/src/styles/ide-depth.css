@@ -1,0 +1,1526 @@
+/*
+  The depth pass (2026-11-09). the owner, after a review of the look on a stand-in and on his own window: "make the styling
+  better, make it look more sleek/Futuristic/Modern. I'd also like all of the points you've called out addressed."
+
+  What this layer does, over Signal's black glass and the workspace frame (it loads last, main.tsx):
+  - depth: the scene stays behind the dock, and the panels are real glass above it (translucent, blurred, lit along the
+    top edge, shadowed), with three levels inside a panel: wells, the panel, raised cards. Menus and dialogs float above.
+  - hierarchy: one filled action (the primary button). Every other button is a quiet key with no outline; state, permission
+    and provider tags are words with a dot, tinted only when they signal something.
+  - the waveform means "an agent is working now" and nothing else: it stays in a working agent's card and in the top bar
+    while someone works, and leaves the tab strips.
+  - type: the five sizes of tokens.css (--fs-0 … --fs-4) in two faces, Inter for the interface and Outfit for titles and
+    figures from 16px up. Mono is for paths, code and commands.
+  - motion only under data-fx (Settings > Motion), short and eased; nothing bounces.
+
+  Still one accent (the identity's violet), agents in their identity hues, green, amber and red as signals (AGENTS.md
+  rule 7). Scoped to the spatial shell with the frame on, so popout windows take it too (ownWindows.ts copies the look).
+  The sections below: tokens and the stage; the top bar; the navigation; panels; the status bar; buttons, fields and
+  choice lists; overlays; tags; the agent strip; the Team panel; conversations; changes; quiet states; motion.
+*/
+
+/* ==================================================================== tokens and the stage */
+/*
+  The theme bridge (Theme Studio, 2026-11-20). Every name the stylesheets ask for is given here from the theme's own
+  properties (--th-*, styles/theme-tokens.css for their Signal values; a document's theme host sets them for any other
+  theme). This is the one place the older names are defined for the workspace as it ships (the frame and an identity
+  on); the blocks in the sheets below this one in the cascade are what ?frame=off and ?identity=off still show.
+
+  Four ideas carry a palette across dark and light:
+  - a veil (--th-veil-rgb) lifts or edges a surface: white on a dark theme, the ink on a light one;
+  - a sheen (--th-sheen-rgb) is light on a surface, white in both;
+  - a shade (--th-shade-rgb, scaled by --th-shade-k) is a shadow, far lighter on a light theme;
+  - the solids (--th-solid-*) are the same surfaces flattened, for what must be opaque under any material.
+
+  It is declared for a document and for a preview scope alike: an element with .th-scope (Theme Studio's preview) sets
+  its own --th-* values, and because a custom property is worked out where it is declared, the names below are worked
+  out again there from that element's values. Nothing outside the scope changes.
+*/
+html[data-shell='spatial'][data-frame][data-identity],
+html[data-shell='spatial'][data-frame][data-identity] .th-scope {
+  /* ink: four steps */
+  --fg-0: var(--th-text-primary);
+  --fg-1: var(--th-text-secondary);
+  --fg-2: var(--th-text-muted);
+  --fg-3: var(--th-text-faint);
+  --fg-inverse: var(--th-accent-ink);
+  --ide-text: var(--th-text-primary);
+  --ide-text-2: var(--th-text-secondary);
+  --ide-muted: var(--th-text-muted);
+  --ide-faint: var(--th-text-faint);
+
+  /* hairlines */
+  --line-0: color-mix(in srgb, var(--th-border-hair) 67%, transparent);
+  --line-1: var(--th-border-hair);
+  --line-2: var(--th-border-subtle);
+  --line-3: var(--th-border-strong);
+  --ide-line: var(--th-border-hair);
+  --ide-line-2: var(--th-border-subtle);
+  --ide-line-3: var(--th-border-strong);
+  --hz-hair-faint: color-mix(in srgb, var(--th-border-hair) 92%, transparent);
+  --hz-hair: var(--th-border-subtle);
+  --hz-hair-strong: var(--th-border-strong);
+  --lit-top: rgb(var(--th-sheen-rgb) / 0.12);
+
+  /* surfaces, from the back: the well (fields, code), the panel glass (a step lighter than the stage, so a panel reads
+     as an object in front of it), a raised card, an overlay */
+  --dp-well: var(--th-surface-well);
+  --dp-glass: linear-gradient(180deg, rgb(var(--th-sheen-rgb) / 0.07), rgb(var(--th-sheen-rgb) / 0.022) 140px, rgb(var(--th-sheen-rgb) / 0.014)), rgb(var(--th-surface-panel-rgb) / var(--th-panel-a));
+  --dp-glass-blur: blur(var(--th-blur)) saturate(150%);
+  --dp-raised: var(--th-surface-raised);
+  --dp-raised-hi: var(--th-surface-raised-hi);
+  --dp-overlay: linear-gradient(180deg, rgb(var(--th-sheen-rgb) / 0.06), rgb(var(--th-sheen-rgb) / 0.02) 90px), rgb(var(--th-surface-overlay-rgb) / var(--th-overlay-a));
+  --dp-overlay-blur: blur(var(--th-blur-overlay)) saturate(170%);
+  --dp-edge: var(--th-border-edge);
+  --dp-edge-top: var(--th-border-edge-top);
+  --dp-shadow: 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.5 * var(--th-shade-k))), 0 22px 46px -22px rgb(var(--th-shade-rgb) / calc(0.85 * var(--th-shade-k)));
+  --dp-shadow-overlay: 0 0 0 1px rgb(var(--th-shade-rgb) / calc(0.5 * var(--th-shade-k))), 0 28px 70px -18px rgb(var(--th-shade-rgb) / calc(0.9 * var(--th-shade-k))), 0 8px 22px -10px rgb(var(--th-shade-rgb) / calc(0.6 * var(--th-shade-k)));
+  --dp-lit: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.07);
+  --inset-hi: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.05);
+  --card-inset: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.025);
+  --elev-1: 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.5 * var(--th-shade-k))), 0 0 0 1px var(--line-1);
+  --elev-2: 0 28px 70px rgb(var(--th-shade-rgb) / calc(0.6 * var(--th-shade-k))), 0 0 0 1px var(--line-2);
+  --grain: radial-gradient(circle at center, rgb(var(--th-veil-rgb) / 0.06) 0.8px, transparent 1.3px);
+
+  /* the accent as light: a lit key for the one primary action, a wash for selection */
+  --dp-accent: rgb(var(--id-rgb));
+  --dp-accent-hi: rgb(var(--id-hi-rgb));
+  --dp-accent-fill: linear-gradient(180deg, var(--th-accent-fill-hi) 0%, var(--th-accent-fill) 46%, var(--th-accent-fill-lo) 100%);
+  --dp-accent-fill-hi: linear-gradient(180deg, color-mix(in srgb, var(--th-accent-fill-hi), white 42%) 0%, color-mix(in srgb, var(--th-accent-fill), white 24%) 46%, color-mix(in srgb, var(--th-accent-fill-lo), white 12%) 100%);
+  --dp-accent-ink: var(--th-accent-ink);
+  --dp-accent-wash: rgb(var(--id-rgb) / var(--th-control-selected));
+  --dp-accent-wash-2: rgb(var(--id-rgb) / calc(var(--th-control-selected) + 0.08));
+  --dp-bloom: 0 0 0 1px rgb(var(--id-rgb) / calc(0.2 * var(--th-glow-k))), 0 0 44px -14px rgb(var(--id-rgb) / calc(0.6 * var(--th-glow-k)));
+  --accent-ink: var(--th-accent-ink);
+  /* text on something filled with the accent itself (a tile, a bubble, a badge): never --fg-0, which is dark on paper */
+  --accent-on: var(--th-accent-on-base);
+  --accent-deep: color-mix(in srgb, rgb(var(--id-rgb)) 16%, var(--th-solid-nav));
+  --accent-wash: rgb(var(--th-veil-rgb) / 0.06);
+  --accent-wash-strong: rgb(var(--th-veil-rgb) / 0.09);
+  --ide-gold-wash: rgb(var(--th-veil-rgb) / 0.06);
+  --ide-gold-wash-2: rgb(var(--th-veil-rgb) / 0.09);
+  --bg-hover: rgb(var(--th-veil-rgb) / calc(var(--th-control-hover) * 0.65));
+  --bg-selected: rgb(var(--th-veil-rgb) / 0.06);
+  --sel-bg: rgb(var(--th-veil-rgb) / 0.06);
+  --lit-glow: 0 0 0 1px rgb(var(--id-rgb) / 0.18);
+
+  /* geometry: panels, cards, controls, tags */
+  --dp-r-panel: var(--th-shape-panel);
+  --dp-r-card: var(--th-shape-card);
+  --dp-r-ctl: var(--th-shape-control);
+  --dp-r-tag: var(--th-shape-tag);
+  --radius-0: var(--th-shape-tag);
+  --radius-1: max(0px, calc(var(--th-shape-control) - 1px));
+  --radius-2: max(0px, calc(var(--th-shape-card) - 2px));
+  --radius-3: var(--th-shape-card);
+  --sw-radius: var(--dp-r-panel);
+  --ide-radius: var(--dp-r-panel);
+  --fr-panel-r: var(--dp-r-panel);
+  --fr-card-r: var(--dp-r-card);
+  --fr-ctl-r: var(--dp-r-ctl);
+  --sw-gap: calc(10px * var(--th-space-k));
+
+  /* the frame's own glass follows */
+  --fr-glass: var(--dp-glass);
+  --fr-glass-2: var(--dp-raised);
+  --fr-glass-3: var(--dp-raised-hi);
+  --fr-edge: var(--dp-edge);
+  --fr-edge-top: var(--dp-edge-top);
+  --fr-shadow: var(--dp-shadow);
+  --fr-glow: var(--dp-bloom);
+  --hz-overlay: rgb(var(--th-surface-overlay-rgb));
+  --glass: rgb(var(--th-solid-panel-rgb) / min(1, calc(var(--th-panel-a) + 0.06)));
+  --glass-strong: rgb(var(--th-solid-panel-rgb) / 0.96);
+  --glass-blur: blur(min(14px, var(--th-blur))) saturate(120%);
+
+  /* the solid surfaces the older sheets ask for by name (sticky headers and footers need them opaque) */
+  --ide-bg: var(--th-surface-stage);
+  --ide-top: var(--th-solid-nav);
+  --ide-nav: var(--th-solid-nav);
+  --ide-panel: var(--th-solid-panel);
+  --ide-panel-2: rgb(var(--th-surface-panel-rgb));
+  --ide-editor: var(--th-code-background);
+  --ide-term: var(--th-terminal-background);
+  --ide-raised: var(--th-solid-raised);
+  --ide-raised-2: var(--th-solid-raised-hi);
+  --sw-raised: var(--th-solid-raised);
+  --card-bg: color-mix(in srgb, var(--th-solid-panel), var(--th-solid-raised) 60%);
+  --card-border: var(--line-1);
+  --sw-field: var(--dp-well);
+  --bg-0: var(--th-solid-nav);
+  --bg-1: var(--th-solid-panel);
+  --bg-2: rgb(var(--th-surface-panel-rgb));
+  --bg-3: var(--th-solid-raised);
+  --bg-4: var(--th-solid-raised-hi);
+  --hz-canvas: var(--th-stage-deep);
+  --hz-base: var(--th-solid-nav);
+  --hz-band: var(--th-solid-panel);
+  --hz-raised: color-mix(in srgb, var(--th-solid-panel), var(--th-solid-raised) 50%);
+  --hz-raised-2: var(--th-solid-raised);
+  --hz-channel: var(--th-solid-well);
+  --hz-channel-shadow: inset 0 1px 3px rgb(var(--th-shade-rgb) / calc(0.7 * var(--th-shade-k)));
+
+  /* signals: each has its word, icon or shape wherever it is used; the softer --ide-* tones are the same colour, quieter */
+  --ok: var(--th-status-ok);
+  --warn: var(--th-status-warn);
+  --danger: var(--th-status-danger);
+  --info: var(--th-status-info);
+  --ok-wash: rgb(var(--th-status-ok-rgb) / 0.12);
+  --warn-wash: rgb(var(--th-status-warn-rgb) / 0.13);
+  --danger-wash: rgb(var(--th-status-danger-rgb) / 0.13);
+  --info-wash: rgb(var(--th-status-info-rgb) / 0.09);
+  --ide-green: color-mix(in srgb, var(--th-status-ok), var(--th-text-muted) 22%);
+  --ide-red: color-mix(in srgb, var(--th-status-danger), var(--th-text-muted) 22%);
+  --ide-amber: color-mix(in srgb, var(--th-status-warn), var(--th-text-muted) 28%);
+  --ide-green-wash: rgb(var(--th-status-ok-rgb) / 0.11);
+  --ide-red-wash: rgb(var(--th-status-danger-rgb) / 0.12);
+  /* what an agent was seen doing, and how sure a statement is: meanings, so they follow the signals and the ink */
+  --act-read: var(--th-text-secondary);
+  --act-search: color-mix(in srgb, var(--th-status-warn), var(--th-text-secondary) 60%);
+  --act-pending: var(--th-status-warn);
+  --act-applied: var(--th-status-ok);
+  --act-failed: var(--th-status-danger);
+  /* a yellow of its own, between the warning's amber and the green, so a command is not read as "waiting" */
+  --act-command: color-mix(in oklch, var(--th-status-warn), var(--th-status-ok) 30%);
+  --act-change: var(--th-text-muted);
+  --cls-mandatory: color-mix(in srgb, var(--th-status-warn), var(--th-text-primary) 30%);
+  --cls-decision: var(--th-status-warn);
+  --cls-verified: var(--th-status-ok);
+  --cls-report: var(--th-text-secondary);
+  --cls-inferred: color-mix(in srgb, var(--th-status-warn), var(--th-text-muted) 55%);
+  --cls-reference: var(--th-text-muted);
+  --cls-superseded: color-mix(in srgb, var(--th-text-faint), var(--th-solid-panel) 35%);
+
+  /* type: the theme's three faces; data is the interface face with even digits */
+  --font-ui: var(--th-font-ui);
+  --font-display: var(--th-font-heading);
+  --font-mono: var(--th-font-mono);
+  --hz-display: var(--font-display);
+  --hz-data: var(--font-ui);
+  --track-head: 0;
+
+  /* motion */
+  --dp-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dp-fast: 120ms;
+  --dp-med: 220ms;
+
+  font-feature-settings: 'cv11', 'calt';
+  -webkit-font-smoothing: antialiased;
+
+  /* the scene stays behind the dock: a veil for contrast instead of the cover the identity painted over it */
+  .sw-shell:has(.dv-groupview) > .hz-deep {
+    background: radial-gradient(130% 100% at 50% 0%, rgb(var(--th-surface-stage-rgb) / 0.34), rgb(var(--th-surface-stage-rgb) / 0.66) 78%);
+  }
+  .hz-room-light {
+    background: radial-gradient(720px circle at 50% 50%, rgb(var(--id-rgb) / 0.075), rgb(var(--id-rgb) / 0.02) 40%, transparent 64%);
+  }
+}
+
+/* ==================================================================== the top bar: a strip of glass, no keyline */
+html[data-shell='spatial'][data-frame][data-identity] {
+  .ide-top.sw-top {
+    background: linear-gradient(180deg, rgb(var(--th-solid-nav-rgb) / 0.78), rgb(var(--th-solid-nav-rgb) / 0.5));
+    backdrop-filter: blur(22px) saturate(140%);
+    border-bottom: 1px solid rgb(var(--th-veil-rgb) / 0.05);
+    box-shadow: none;
+  }
+  .ide-top.sw-top::after {
+    display: none;
+  }
+  .ide-brand-text b {
+    font: 600 var(--fs-4) var(--font-display);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--fg-0);
+  }
+  .ide-top :is(.ide-chip, .ide-search.sw-search, .tb-icon) {
+    border: 0;
+    border-radius: var(--dp-r-ctl);
+    background: rgb(var(--th-veil-rgb) / 0.045);
+    box-shadow: var(--dp-lit);
+    color: var(--fg-1);
+    transition: background-color var(--dp-fast) ease, color var(--dp-fast) ease, box-shadow var(--dp-med) ease;
+  }
+  .ide-top :is(.ide-chip, .tb-icon):hover,
+  .ide-top .ide-search.sw-search:hover {
+    background: var(--dp-raised-hi);
+    color: var(--fg-0);
+  }
+  .ide-top .ide-chip.quiet {
+    color: var(--fg-2);
+  }
+  .ide-top .ide-chip .ide-chip-text {
+    font: 600 var(--fs-2) var(--font-ui);
+  }
+  .ide-top .ide-branch {
+    background: transparent;
+    box-shadow: none;
+    color: var(--fg-2);
+  }
+  .ide-top .ide-search.sw-search {
+    background: var(--dp-well);
+    box-shadow: inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.07), inset 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.5 * var(--th-shade-k)));
+    color: var(--fg-2);
+    font: 400 var(--fs-2) var(--font-ui);
+  }
+  .ide-top .ide-search.sw-search kbd {
+    font: 500 var(--fs-0) var(--font-ui);
+    letter-spacing: 0.02em;
+    color: var(--fg-3);
+  }
+  /* who is working: words and a dot, lit only while someone works */
+  .ide-top .ide-exec {
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--fg-2);
+    font: 500 var(--fs-1) var(--font-ui);
+    text-shadow: none;
+  }
+  .ide-top .ide-exec.busy {
+    background: var(--dp-accent-wash);
+    color: var(--dp-accent-hi);
+  }
+  .ide-top .ide-exec.waits {
+    background: rgb(var(--th-status-warn-rgb) / 0.13);
+    color: color-mix(in srgb, var(--warn), var(--fg-0) 50%);
+  }
+  /* the running trace shows only while someone is working */
+  .id-trace {
+    opacity: 0;
+    transition: opacity 500ms ease;
+  }
+  &[data-crew='busy'] .id-trace {
+    opacity: 0.6;
+  }
+  .fr-avatar {
+    border: 0;
+    background: linear-gradient(180deg, rgb(var(--id-rgb) / 0.5), rgb(var(--id-lo-rgb) / 0.7));
+    box-shadow: var(--dp-lit), 0 0 0 1px rgb(var(--id-rgb) / 0.35);
+    color: var(--fg-0);
+    font: 600 var(--fs-1) var(--font-display);
+  }
+}
+
+/* ==================================================================== the navigation: the same glass, quieter rows */
+html[data-shell='spatial'][data-frame][data-identity] {
+  .ide-nav.sw-rail {
+    border: 1px solid var(--dp-edge);
+    border-top-color: var(--dp-edge-top);
+    border-radius: var(--dp-r-panel);
+    background: var(--dp-glass);
+    backdrop-filter: var(--dp-glass-blur);
+    box-shadow: var(--dp-lit), var(--dp-shadow);
+  }
+  :is(.ide-nav-title, .fr-usage-title) {
+    font: 600 var(--fs-0) var(--font-ui);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+  }
+  .ide-places::before {
+    display: none;
+  }
+  .ide-place {
+    border-radius: var(--dp-r-ctl);
+    color: var(--fg-1);
+    font: 500 var(--fs-2) var(--font-ui);
+    text-shadow: none;
+    transition: background-color var(--dp-fast) ease, color var(--dp-fast) ease;
+  }
+  .ide-place svg {
+    color: var(--fg-3);
+    filter: none;
+    transition: color var(--dp-fast) ease;
+  }
+  .ide-place:hover {
+    background: rgb(var(--th-veil-rgb) / 0.055);
+    color: var(--fg-0);
+  }
+  .ide-place:hover svg {
+    color: var(--fg-1);
+  }
+  /* where you are (Home or a workspace): the one lit row */
+  .ide-place.on {
+    background: linear-gradient(90deg, rgb(var(--id-rgb) / 0.26), rgb(var(--id-rgb) / 0.1));
+    box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.08), 0 6px 18px -10px rgb(var(--id-rgb) / 0.7);
+    color: var(--fg-0);
+    text-shadow: none;
+  }
+  .ide-place.on svg {
+    color: var(--dp-accent-hi);
+    filter: none;
+  }
+  .ide-place.on::before {
+    display: none;
+  }
+  /* the tool in use: named with a dot, not lit a second time (it was the same lit row as the workspace) */
+  .ide-places:not(.ide-ws-list) .ide-place.on {
+    background: transparent;
+    box-shadow: none;
+    color: var(--fg-0);
+  }
+  .ide-places:not(.ide-ws-list) .ide-place.on::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: var(--dp-accent);
+    box-shadow: 0 0 8px rgb(var(--id-rgb) / 0.9);
+  }
+  .ide-places:not(.ide-ws-list) .ide-place.on:hover {
+    background: rgb(var(--th-veil-rgb) / 0.055);
+  }
+  .ide-nav.collapsed .ide-places:not(.ide-ws-list) .ide-place.on::after {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    margin: 0;
+  }
+  .ide-home-row {
+    margin-bottom: 2px;
+  }
+  .ide-ws-card {
+    border: 0;
+    border-radius: var(--dp-r-card);
+    background: var(--dp-raised);
+    box-shadow: var(--dp-lit);
+    transition: background-color var(--dp-fast) ease;
+  }
+  .ide-ws-card:hover {
+    background: var(--dp-raised-hi);
+  }
+  .ide-ws-text small {
+    color: var(--fg-3);
+    font: 400 var(--fs-1) var(--font-ui);
+  }
+  .ide-ws-tile {
+    border: 0;
+    border-radius: var(--dp-r-ctl);
+    background: linear-gradient(180deg, rgb(var(--id-rgb) / 0.34), rgb(var(--id-rgb) / 0.14));
+    box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.14), 0 0 18px -6px rgb(var(--id-rgb) / 0.7);
+    color: color-mix(in srgb, var(--fg-0) 75%, rgb(var(--id-hi-rgb)));
+  }
+  .ide-nav-note {
+    color: var(--fg-3);
+    font: 400 var(--fs-1)/1.45 var(--font-ui);
+  }
+  .ide-nav .ide-nav-foot .ide-add-tool:not(.icon) {
+    border: 0;
+    border-radius: var(--dp-r-ctl);
+    background: var(--dp-raised);
+    box-shadow: var(--dp-lit);
+    color: var(--fg-1);
+    font: 500 var(--fs-2) var(--font-ui);
+    text-shadow: none;
+  }
+  .ide-nav .ide-nav-foot .ide-add-tool:not(.icon):hover {
+    background: var(--dp-raised-hi);
+    color: var(--fg-0);
+  }
+  /* the weekly usage: a section of its own, set apart from the places above it */
+  .ide-nav-sec.s-usage {
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-1);
+  }
+  /* the first block opens the section; the local servers under it keep their own rule and space (seen tight on the owner’s window) */
+  .ide-nav-sec.s-usage .fr-usage:not(.fr-local) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  /* a reading past its age limit: the figure and its meter step back, so an old number is not read as a current one */
+  .fr-usage-row.stale .fr-usage-head b {
+    color: var(--fg-2);
+  }
+  .fr-usage-row.stale .fr-usage-head span {
+    color: var(--fg-3);
+  }
+  .fr-usage-row.stale .fr-usage-bar {
+    opacity: 0.6;
+  }
+  .fr-usage-row.stale .fr-usage-bar i {
+    background: repeating-linear-gradient(135deg, var(--fg-3) 0 3px, transparent 3px 6px);
+  }
+  .ide-nav-sec.s-usage .fr-local {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-1);
+  }
+}
+
+/* ==================================================================== panels: glass above the stage */
+html[data-shell='spatial'][data-frame][data-identity] {
+  .dockview-theme-aos {
+    --dv-border-radius: var(--dp-r-panel);
+    --dv-tab-border-radius: 0px;
+    --dv-group-view-background-color: transparent;
+    --dv-tabs-and-actions-container-background-color: transparent;
+  }
+  .dockview-theme-aos .dv-groupview,
+  .dockview-theme-aos .dv-groupview:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+    border: 1px solid var(--dp-edge);
+    border-top-color: var(--dp-edge-top);
+    border-radius: var(--dp-r-panel);
+    background: var(--dp-glass);
+    backdrop-filter: var(--dp-glass-blur);
+    box-shadow: var(--dp-lit), var(--dp-shadow);
+    clip-path: none;
+    overflow: hidden;
+    transition: border-color var(--dp-med) ease, box-shadow var(--dp-med) ease;
+  }
+  /* the panel in use: a violet edge and a bloom under it; no chamfer, no scope line */
+  .dockview-theme-aos .dv-groupview.dv-active-group,
+  .dockview-theme-aos .dv-groupview.dv-active-group:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+    border-color: rgb(var(--id-rgb) / 0.3);
+    border-top-color: rgb(var(--id-hi-rgb) / 0.55);
+    background: var(--dp-glass);
+    box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.09), var(--dp-bloom), var(--dp-shadow);
+    clip-path: none;
+  }
+  /* a working agent's panel: its own hue along the top edge (the waveform stays in its card) */
+  .dockview-theme-aos .dv-groupview[data-heat] {
+    border-color: var(--dp-edge);
+    border-top-color: color-mix(in srgb, var(--heat-ident, var(--dp-accent)) 70%, transparent);
+  }
+  .dockview-theme-aos .dv-groupview[data-heat='waits'] {
+    border-top-color: rgb(var(--th-status-warn-rgb) / 0.75);
+  }
+  .dockview-theme-aos :is(.dv-groupview, .dv-groupview.dv-active-group, .dv-groupview[data-heat]) .dv-tabs-and-actions-container::after {
+    content: none;
+    animation: none;
+  }
+  .dockview-theme-aos .dv-tabs-and-actions-container,
+  .dockview-theme-aos .dv-groupview:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) .dv-tabs-and-actions-container {
+    background: transparent;
+    border-bottom: 1px solid rgb(var(--th-veil-rgb) / 0.055);
+    box-shadow: none;
+    padding: 0 6px 0 4px;
+  }
+  /* tabs: words on the glass; the open one is brighter and underlined, in the accent only in the panel in use */
+  .dockview-theme-aos .dv-tab,
+  .dockview-theme-aos .dv-tab:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+    padding: 0 6px 0 12px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--fg-3);
+    transition: color var(--dp-fast) ease;
+  }
+  .dockview-theme-aos .dv-tab:hover {
+    background: transparent;
+    color: var(--fg-1);
+  }
+  .dockview-theme-aos .dv-tab.dv-active-tab,
+  .dockview-theme-aos .dv-groupview:not(.dv-active-group) .dv-tab.dv-active-tab,
+  .dockview-theme-aos .dv-tab.dv-active-tab:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']),
+  .dockview-theme-aos .dv-groupview:not(.dv-active-group) .dv-tab.dv-active-tab:has(.sw-tab[data-type='editor'], .sw-tab[data-type='media']) {
+    background: transparent;
+    box-shadow: none;
+    color: var(--fg-0);
+  }
+  .dockview-theme-aos .dv-tab.dv-active-tab::before {
+    left: 12px;
+    right: 10px;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: rgb(var(--th-veil-rgb) / 0.24);
+    box-shadow: none;
+  }
+  .dockview-theme-aos .dv-active-group .dv-tab.dv-active-tab::before {
+    background: linear-gradient(90deg, var(--dp-accent), var(--dp-accent-hi));
+    box-shadow: 0 0 12px rgb(var(--id-rgb) / 0.8);
+  }
+  .sw-tab {
+    font: 500 var(--fs-2) var(--font-ui);
+    letter-spacing: 0;
+  }
+  .dv-active-group .dv-active-tab .sw-tab-icon,
+  .sw-ph > svg {
+    color: var(--dp-accent-hi);
+    filter: none;
+  }
+  .dv-groupview:not(.dv-active-group) .dv-active-tab .sw-tab-icon {
+    color: var(--fg-2);
+  }
+  .sw-ph {
+    height: 44px;
+    border-bottom-color: rgb(var(--th-veil-rgb) / 0.05);
+    background: transparent;
+  }
+  /* Outfit carries titles from 16px up; names and small headings at 14px and under stay in Inter, where it is crisper */
+  :is(.sw-ph-title, .ide-tool-pop-head b, .empty h4, .team-title strong) {
+    font: 500 var(--fs-4) var(--font-display);
+    letter-spacing: 0;
+  }
+  :is(.fr-agent-name b, .ide-ws-text b, .team-card-top strong, .room-review-text b) {
+    font: 600 var(--fs-3)/1.25 var(--font-ui);
+    letter-spacing: -0.01em;
+  }
+  .sw-context {
+    border-bottom-color: rgb(var(--th-veil-rgb) / 0.045);
+    background: transparent;
+  }
+  .sw-context-btn {
+    color: var(--fg-3);
+    font: 400 var(--fs-1) var(--font-ui);
+  }
+}
+
+/* ==================================================================== the status bar: quiet words on the stage */
+html[data-shell='spatial'][data-frame][data-identity] {
+  .ide-status {
+    border-top: 0;
+    background: transparent;
+    color: var(--fg-3);
+    font: 400 var(--fs-1) var(--font-ui);
+    font-variant-numeric: tabular-nums;
+  }
+  .ide-status .ide-st-item {
+    color: var(--fg-3);
+  }
+  .ide-status .ide-st-item:is(button):hover {
+    color: var(--fg-0);
+  }
+  /* and a page from another build than the service's (StatusBar.tsx, Issues and Releases A2) */
+  .ide-status .ide-st-agents.waits,
+  .ide-status .ide-st-item.ide-st-stale {
+    color: color-mix(in srgb, var(--warn), var(--fg-0) 50%);
+  }
+  /* a pause that is on (PauseControl.tsx, upgrade plan 1.2) is the other amber line here */
+  .ide-status .ide-st-item.ide-st-pause {
+    color: color-mix(in srgb, var(--warn), var(--fg-0) 50%);
+  }
+  .ide-status .ide-st-item.ide-st-pause:hover {
+    color: color-mix(in srgb, var(--warn), var(--fg-0) 65%);
+  }
+  /* the health dot (Health.tsx, upgrade plan 1.7) keeps its signal over the bar's quiet grey: amber, or red */
+  .ide-status .ide-st-item.hl-st.warning {
+    color: color-mix(in srgb, var(--warn), var(--fg-0) 50%);
+  }
+  .ide-status .ide-st-item.hl-st.failing {
+    color: var(--ide-red);
+  }
+  /* one home for a fact: the weekly usage is in the navigation; the status bar says it only while the navigation cannot */
+  @media (min-width: 1401px) {
+    .ide-shell:has(.ide-nav:not(.collapsed) .fr-usage-rows) .ide-status .pf-st-usage {
+      display: none;
+    }
+  }
+}
+
+/* ==================================================================== buttons, fields and choice lists */
+html[data-shell='spatial'][data-frame][data-identity] {
+  /* buttons: one filled action, quiet keys, bare text */
+  .btn {
+    border: 1px solid transparent;
+    border-radius: var(--dp-r-ctl);
+    background: rgb(var(--th-veil-rgb) / 0.065);
+    box-shadow: var(--dp-lit);
+    color: var(--fg-1);
+    font-weight: 500;
+    text-shadow: none;
+    transition: background-color var(--dp-fast) ease, color var(--dp-fast) ease, box-shadow var(--dp-med) ease, transform 320ms var(--dp-ease);
+  }
+  .btn:is(:hover, .ths-ctl-hover *):not(:disabled) {
+    border-color: transparent;
+    background: rgb(var(--th-veil-rgb) / 0.11);
+    color: var(--fg-0);
+  }
+  .btn:active:not(:disabled) {
+    box-shadow: inset 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.5 * var(--th-shade-k)));
+    transform: translateY(1px);
+    transition-duration: 60ms;
+  }
+  .btn.ghost {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--fg-2);
+  }
+  .btn.ghost:is(:hover, .ths-ctl-hover *):not(:disabled) {
+    border-color: transparent;
+    background: rgb(var(--th-veil-rgb) / 0.07);
+    color: var(--fg-0);
+  }
+  /* the one filled action: a lit key in the accent, dark ink on it */
+  :is(.btn.primary, .btn.gold, .ed-task.btn, .ig-approve.btn.primary) {
+    border-color: transparent;
+    background: var(--dp-accent-fill);
+    box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.55), inset 0 -1px 0 rgb(var(--id-lo-rgb) / 0.35), 0 0 22px -6px rgb(var(--id-rgb) / 0.85), 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.5 * var(--th-shade-k)));
+    color: var(--dp-accent-ink);
+    font-weight: 600;
+    text-shadow: none;
+  }
+  :is(.btn.primary, .btn.gold, .ed-task.btn, .ig-approve.btn.primary):is(:hover, .ths-ctl-hover *):not(:disabled) {
+    border-color: transparent;
+    background: var(--dp-accent-fill-hi);
+    box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.7), inset 0 -1px 0 rgb(var(--id-lo-rgb) / 0.35), 0 0 30px -6px rgb(var(--id-rgb) / 1), 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.5 * var(--th-shade-k)));
+    color: var(--dp-accent-ink);
+  }
+  :is(.btn.primary, .btn.gold, .ed-task.btn) svg {
+    color: currentColor;
+  }
+  .btn.danger {
+    border-color: transparent;
+    color: color-mix(in srgb, var(--danger), var(--fg-0) 35%);
+  }
+  .btn.danger:is(:hover, .ths-ctl-hover *):not(:disabled) {
+    border-color: transparent;
+    background: rgb(var(--th-status-danger-rgb) / 0.16);
+    color: color-mix(in srgb, var(--danger), var(--fg-0) 65%);
+  }
+  .btn[aria-pressed='true'] {
+    border-color: transparent;
+    background: var(--dp-accent-wash-2);
+    box-shadow: inset 0 0 0 1px rgb(var(--id-rgb) / 0.32);
+    color: var(--dp-accent-hi);
+  }
+  .btn:disabled {
+    box-shadow: none;
+    opacity: 0.45;
+  }
+  :is(.btn.primary, .btn.gold):disabled {
+    background: rgb(var(--id-rgb) / 0.2);
+    color: rgb(var(--id-hi-rgb) / 0.75);
+    opacity: 0.7;
+  }
+  .sw-icon-btn {
+    border: 0;
+    border-radius: var(--dp-r-ctl);
+    background: transparent;
+    color: var(--fg-3);
+    transition: background-color var(--dp-fast) ease, color var(--dp-fast) ease;
+  }
+  .sw-icon-btn:hover:not(:disabled) {
+    background: rgb(var(--th-veil-rgb) / 0.08);
+    color: var(--fg-0);
+  }
+  kbd {
+    border: 0;
+    border-radius: 5px;
+    background: rgb(var(--th-veil-rgb) / 0.07);
+    box-shadow: none;
+    color: var(--fg-2);
+  }
+
+  /* fields: wells in the glass */
+  :is(.input, .textarea, .select, input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), textarea, select) {
+    border: 1px solid transparent;
+    border-radius: var(--dp-r-ctl);
+    background-color: var(--dp-well);
+    box-shadow: inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.07), inset 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.45 * var(--th-shade-k)));
+    color: var(--fg-0);
+    transition: box-shadow var(--dp-med) ease, background-color var(--dp-fast) ease;
+  }
+  :is(.input, .textarea, .select, input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), textarea, select):is(:hover, .ths-ctl-hover *):not(:disabled, :focus) {
+    box-shadow: inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.13), inset 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.45 * var(--th-shade-k)));
+  }
+  :is(.input, .textarea, .select, input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), textarea, select):focus {
+    outline: none;
+    box-shadow: inset 0 0 0 1px rgb(var(--id-rgb) / 0.75), 0 0 0 3px rgb(var(--id-rgb) / 0.2), inset 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.45 * var(--th-shade-k)));
+  }
+  ::placeholder {
+    color: var(--fg-3);
+  }
+  /* segmented choices: one track, the choice a raised key */
+  .seg {
+    border: 0;
+    border-radius: var(--dp-r-ctl);
+    background: var(--dp-well);
+    box-shadow: inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.06);
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg button {
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--fg-2);
+    transition: background-color var(--dp-fast) ease, color var(--dp-fast) ease;
+  }
+  .seg button:hover:not(:disabled, .on, [aria-pressed='true'], [aria-checked='true']) {
+    background: rgb(var(--th-veil-rgb) / 0.06);
+    color: var(--fg-0);
+  }
+  .seg button:is(.on, .active, [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
+    border: 0;
+    background: rgb(var(--th-veil-rgb) / 0.11);
+    box-shadow: var(--dp-lit), 0 1px 2px rgb(var(--th-shade-rgb) / calc(0.4 * var(--th-shade-k)));
+    color: var(--fg-0);
+  }
+
+  /* a choice list is the app's own glass, not the system's grey box (Chromium's customisable select; an engine without it keeps its own) */
+  @supports (appearance: base-select) {
+    select:not([multiple], [size]) {
+      appearance: base-select;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 10px;
+      background-image: none;
+      cursor: pointer;
+    }
+    select:not([multiple], [size])::picker-icon {
+      content: '';
+      flex: none;
+      width: 6px;
+      height: 6px;
+      margin: -3px 2px 0 0;
+      border-right: 1.5px solid var(--fg-3);
+      border-bottom: 1.5px solid var(--fg-3);
+      rotate: 45deg;
+      transition: rotate var(--dp-med) var(--dp-ease), margin var(--dp-med) var(--dp-ease);
+    }
+    select:not([multiple], [size]):open::picker-icon {
+      margin-top: 3px;
+      rotate: 225deg;
+    }
+    select:not([multiple], [size])::picker(select) {
+      appearance: base-select;
+      margin-block: 6px;
+      padding: 5px;
+      max-height: min(60vh, 440px);
+      border: 1px solid rgb(var(--th-veil-rgb) / 0.1);
+      border-top-color: rgb(var(--th-veil-rgb) / 0.2);
+      border-radius: var(--dp-r-panel);
+      background: var(--dp-overlay);
+      backdrop-filter: var(--dp-overlay-blur);
+      box-shadow: var(--dp-shadow-overlay);
+      color: var(--fg-1);
+      scrollbar-width: thin;
+    }
+    select:not([multiple], [size]) option {
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--fg-1);
+      font: 400 var(--fs-2) var(--font-ui);
+      cursor: pointer;
+    }
+    select:not([multiple], [size]) option:is(:hover, :focus-visible) {
+      background: var(--dp-raised-hi);
+      color: var(--fg-0);
+      outline: none;
+    }
+    select:not([multiple], [size]) option:checked {
+      color: var(--fg-0);
+      font-weight: 600;
+    }
+    select:not([multiple], [size]) option::checkmark {
+      color: var(--dp-accent-hi);
+    }
+    select:not([multiple], [size]) option:disabled {
+      color: var(--fg-3);
+      cursor: default;
+    }
+    select:not([multiple], [size]) optgroup {
+      color: var(--fg-3);
+      font: 600 var(--fs-0) var(--font-ui);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+  }
+}
+
+/* ==================================================================== overlays: menus, the palette, dialogs, toasts */
+html[data-shell='spatial'][data-frame][data-identity] {
+  :is(.sw-menu, .ide-tool-pop, .sw-palette, .modal, .toast, .tb-pop) {
+    border: 1px solid rgb(var(--th-veil-rgb) / 0.1);
+    border-top-color: rgb(var(--th-veil-rgb) / 0.2);
+    border-radius: var(--dp-r-panel);
+    background: var(--dp-overlay);
+    backdrop-filter: var(--dp-overlay-blur);
+    box-shadow: var(--dp-shadow-overlay);
+  }
+  /* the top bar already blurs what is behind it, so a menu hanging from it cannot blur the page: it is solid instead */
+  .sw-top .tb-pop {
+    background: linear-gradient(180deg, rgb(var(--th-sheen-rgb) / 0.06), rgb(var(--th-sheen-rgb) / 0.02) 90px), rgb(var(--th-surface-overlay-rgb));
+  }
+  .sw-menu-item {
+    border-radius: 7px;
+    color: var(--fg-1);
+    font: 400 var(--fs-2) var(--font-ui);
+  }
+  .sw-menu-item:is(:hover, :focus-visible, .focus):not(:disabled) {
+    background: var(--dp-raised-hi);
+    color: var(--fg-0);
+  }
+  .sw-menu-item.danger {
+    color: color-mix(in srgb, var(--danger), var(--fg-0) 35%);
+  }
+  .sw-menu-sep {
+    background: rgb(var(--th-veil-rgb) / 0.07);
+  }
+  .sw-menu-head {
+    color: var(--fg-3);
+    font: 600 var(--fs-0) var(--font-ui);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+}
+
+/* ==================================================================== tags: words with a dot, tinted only as a signal */
+html[data-shell='spatial'][data-frame][data-identity] {
+  /* who runs it, what it may do, what state it is in: metadata reads as a line of text, not a row of outlined pills */
+  :is(.agent-provider, .perm-tag, .acc-badge, .team-state, .team-run-state, .team-kind, .team-owner, .team-wait, .team-task-status, .ig-chip, .ig-pill, .fr-chip, .room-outcome, .team-access, .sw-badge, .badge, .pj-chip) {
+    border: 0;
+    border-radius: var(--dp-r-tag);
+    background: transparent;
+    box-shadow: none;
+    padding-inline: 0;
+    color: var(--fg-2);
+    font: 500 var(--fs-0) var(--font-ui);
+    letter-spacing: 0;
+  }
+  /* after the word, not before the next one: a line that wraps never starts with the dot */
+  .perm-tag:has(+ .perm-tag)::after,
+  .agent-provider:has(+ .perm-tag)::after {
+    content: '·';
+    color: var(--fg-3);
+  }
+  .perm-tag.n-on,
+  .acc-badge.incompatible {
+    color: color-mix(in srgb, var(--warn), var(--fg-0) 40%);
+  }
+  .acc-badge .acc-label {
+    color: var(--fg-1);
+    font-weight: 500;
+  }
+  .team-kind {
+    letter-spacing: 0.06em;
+    color: var(--fg-3);
+  }
+  .team-owner {
+    color: var(--fg-1);
+  }
+  /* a state that asks for a look gets a tint; a resting one is plain */
+  :is(.team-state, .team-run-state, .team-wait, .team-task-status, .ig-pill, .fr-chip, .sw-badge, .badge) {
+    padding: 1px 8px;
+    border-radius: 999px;
+  }
+  :is(.team-state, .team-wait, .team-task-status) {
+    background: var(--dp-raised);
+    color: var(--fg-2);
+  }
+  .team-state:is(.s-working, .s-running-tools, .s-preparing),
+  .team-run-state.r-running,
+  .team-wait.w-running,
+  .team-task-status.st-in-progress,
+  .ig-pill.t-busy,
+  .fr-chip.s-in-progress {
+    background: var(--dp-accent-wash);
+    color: var(--dp-accent-hi);
+  }
+  .team-state:is(.s-waiting-approval, .s-queued, .s-conflict),
+  .team-run-state:is(.r-limit, .r-paused),
+  .team-wait:is(.w-ready, .w-integration, .w-capacity, .w-queued, .w-owner-busy),
+  .team-task-status.st-review,
+  .fr-chip:is(.s-review, .s-blocked) {
+    border-style: none;
+    background: rgb(var(--th-status-warn-rgb) / 0.13);
+    color: color-mix(in srgb, var(--warn), var(--fg-0) 50%);
+  }
+  .team-state:is(.s-blocked, .s-failed),
+  .team-task-status.st-blocked,
+  .ig-pill.t-bad {
+    background: rgb(var(--th-status-danger-rgb) / 0.14);
+    color: color-mix(in srgb, var(--danger), var(--fg-0) 45%);
+  }
+  .team-task-status.st-done,
+  .ig-pill:is(.t-ok, .t-done),
+  .fr-chip.s-done {
+    background: rgb(var(--th-status-ok-rgb) / 0.13);
+    color: color-mix(in srgb, var(--ok), var(--fg-0) 40%);
+  }
+  .ig-chip {
+    padding: 0;
+  }
+  .ig-chip.attn {
+    padding: 1px 8px;
+    background: var(--dp-accent-wash);
+    color: var(--dp-accent-hi);
+  }
+}
+
+/* ==================================================================== the agent strip: glass cards on the stage */
+html[data-shell='spatial'][data-frame][data-identity] {
+  .fr-agent {
+    border: 1px solid var(--dp-edge);
+    border-top-color: var(--dp-edge-top);
+    border-radius: var(--dp-r-card);
+    background: var(--dp-glass);
+    backdrop-filter: var(--dp-glass-blur);
+    box-shadow: var(--dp-lit), 0 14px 30px -20px rgb(var(--th-shade-rgb) / calc(0.9 * var(--th-shade-k)));
+    transition: border-color var(--dp-med) ease, box-shadow var(--dp-med) ease;
+  }
+  .fr-agent:hover {
+    border-color: color-mix(in srgb, var(--ident) 34%, var(--dp-edge));
+    border-top-color: color-mix(in srgb, var(--ident) 60%, var(--dp-edge-top));
+  }
+  /* working: its own hue along the top edge and a bloom under the card; this is where the waveform lives */
+  .fr-agent:is(.t-busy, .t-tools) {
+    border-color: color-mix(in srgb, var(--ident) 30%, var(--dp-edge));
+    border-top-color: color-mix(in srgb, var(--ident) 85%, transparent);
+    box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.1), inset 0 18px 30px -24px var(--ident), 0 16px 34px -18px color-mix(in srgb, var(--ident) 55%, transparent);
+  }
+  .fr-agent.t-waits {
+    border-top-color: rgb(var(--th-status-warn-rgb) / 0.8);
+    box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.08), inset 0 18px 30px -24px rgb(var(--th-status-warn-rgb) / 0.9), 0 14px 30px -20px rgb(var(--th-shade-rgb) / calc(0.9 * var(--th-shade-k)));
+  }
+  .fr-agent.on {
+    border-color: color-mix(in srgb, var(--ident) 70%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ident) 30%, transparent), inset 0 0 26px -12px var(--ident), 0 0 16px -6px var(--ident);
+  }
+  .fr-agent-state {
+    font: 500 var(--fs-1)/1.35 var(--font-ui);
+    color: var(--fg-1);
+  }
+  .fr-agent-state em {
+    color: var(--fg-3);
+  }
+  .fr-agent-doing {
+    font: 400 var(--fs-1)/1.35 var(--font-ui);
+    color: var(--fg-3);
+  }
+  /* a Local agent whose model is not running (2026-11-23; ide-frame.css): the signal colour beside its words */
+  .fr-agent-doing.fr-agent-down {
+    color: var(--warn);
+  }
+  .fr-dot {
+    background: color-mix(in srgb, var(--fg-3), var(--ide-panel) 22%);
+  }
+  .fr-bar {
+    height: 2px;
+    background: rgb(var(--th-veil-rgb) / 0.09);
+  }
+  .fr-add {
+    border: 1px solid var(--dp-edge);
+    border-radius: var(--dp-r-card);
+    background: rgb(var(--th-veil-rgb) / 0.02);
+    color: var(--fg-3);
+    font: 500 var(--fs-1) var(--font-ui);
+    transition: background-color var(--dp-fast) ease, color var(--dp-fast) ease, border-color var(--dp-fast) ease;
+  }
+  .fr-add:hover {
+    border-color: rgb(var(--id-rgb) / 0.4);
+    background: var(--dp-accent-wash);
+    color: var(--fg-0);
+  }
+}
+
+/* ==================================================================== the Team panel */
+html[data-shell='spatial'][data-frame][data-identity] {
+  .team-title {
+    font: 400 var(--fs-1) var(--font-ui);
+    letter-spacing: 0;
+  }
+  .team-objective {
+    border: 0;
+    border-radius: var(--dp-r-ctl);
+    background: transparent;
+    padding: 2px 0;
+    color: var(--fg-1);
+  }
+  .team-objective:is(:hover, :focus-visible) {
+    background: rgb(var(--th-veil-rgb) / 0.04);
+  }
+  .team-run {
+    border: 0;
+    border-radius: var(--dp-r-card);
+    background: var(--dp-raised);
+    box-shadow: var(--dp-lit);
+    padding: 10px 12px;
+  }
+  .team-run.r-running {
+    box-shadow: var(--dp-lit), inset 0 0 0 1px rgb(var(--id-rgb) / 0.4);
+  }
+  .team-run:is(.r-limit, .r-paused) {
+    box-shadow: var(--dp-lit), inset 0 0 0 1px rgb(var(--th-status-warn-rgb) / 0.45);
+  }
+  /* what happens next: one line; the whole sentence is its tooltip */
+  .team-next {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--fg-3);
+    font: 400 var(--fs-1) var(--font-ui);
+  }
+  .team-conv {
+    border: 0;
+    border-radius: 999px;
+    background: rgb(var(--th-veil-rgb) / 0.06);
+    padding: 2px 10px;
+    color: var(--fg-1);
+    font: 500 var(--fs-0) var(--font-ui);
+  }
+  .team-conv:hover {
+    background: rgb(var(--th-veil-rgb) / 0.11);
+    color: var(--fg-0);
+  }
+  .team-conv.busy {
+    background: var(--dp-accent-wash);
+    color: var(--dp-accent-hi);
+  }
+  .team-conv.add {
+    border-style: none;
+    background: transparent;
+    color: var(--fg-3);
+  }
+  .team-concurrency-limit {
+    border: 0;
+    border-radius: var(--dp-r-ctl);
+    background: var(--dp-well);
+    box-shadow: inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.06);
+  }
+  .team-section-head h4 {
+    margin: 0;
+    font: 600 var(--fs-0) var(--font-ui);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+  }
+  /* the offer of an Orchestrator: a quiet row; what one is stays a hover away */
+  .orch-add {
+    border: 0;
+    border-radius: var(--dp-r-ctl);
+    background: transparent;
+    padding: 2px 0;
+    color: var(--fg-3);
+    font: 400 var(--fs-1) var(--font-ui);
+  }
+  .orch-add svg {
+    color: var(--fg-3);
+  }
+  /* a teammate: one raised card, its hue down the leading edge; its actions are quiet until the card is used */
+  .team-card {
+    border: 0;
+    border-radius: var(--dp-r-card);
+    background: linear-gradient(100deg, var(--ident-wash, transparent), transparent 180px), var(--dp-raised);
+    box-shadow: var(--dp-lit), inset 2px 0 0 var(--ident, var(--fg-3));
+    padding: 10px 12px;
+    gap: 6px;
+    transition: background-color var(--dp-fast) ease, box-shadow var(--dp-med) ease;
+  }
+  .team-card:hover {
+    border: 0;
+    background: linear-gradient(100deg, var(--ident-wash, transparent), transparent 220px), var(--dp-raised-hi);
+  }
+  .team-card.selected {
+    border: 0;
+    box-shadow: var(--dp-lit), inset 2px 0 0 var(--ident, var(--fg-3)), inset 0 0 0 1px color-mix(in srgb, var(--ident, rgb(var(--id-rgb))) 55%, transparent), 0 0 22px -10px var(--ident, rgb(var(--id-rgb)));
+  }
+  .team-card-wt-line {
+    flex-wrap: wrap;
+  }
+  /* where a teammate works and what it may touch there: one line that opens; a warning rides on the line itself */
+  .team-card-more summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+    color: var(--fg-3);
+    font: 500 var(--fs-0) var(--font-ui);
+    cursor: pointer;
+    list-style: none;
+    transition: color var(--dp-fast) ease;
+  }
+  .team-card-more summary::-webkit-details-marker {
+    display: none;
+  }
+  .team-card-more summary::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform var(--dp-med) var(--dp-ease);
+  }
+  .team-card-more[open] summary::before {
+    transform: rotate(45deg);
+  }
+  .team-card-more summary:hover {
+    color: var(--fg-1);
+  }
+  .team-card-more summary:focus-visible {
+    outline: none;
+    box-shadow: var(--sw-focus);
+  }
+  .team-card-more[open] summary {
+    margin-bottom: 6px;
+  }
+  .team-card-warn {
+    color: color-mix(in srgb, var(--warn), var(--fg-0) 40%);
+  }
+  .team-card-actions .btn {
+    padding-inline: 8px;
+    color: var(--fg-3);
+  }
+  .team-card:is(:hover, :focus-within, .selected) .team-card-actions .btn:not(:disabled) {
+    color: var(--fg-1);
+  }
+  .team-card-actions .btn:hover:not(:disabled) {
+    color: var(--fg-0);
+  }
+  .team-task {
+    border: 0;
+    border-radius: var(--dp-r-ctl);
+    background: var(--dp-raised);
+  }
+  .team-task.open {
+    background: var(--dp-raised-hi);
+  }
+}
+
+/* ==================================================================== conversations */
+html[data-shell='spatial'][data-frame][data-identity] {
+  .fr-ctabs {
+    border-bottom-color: rgb(var(--th-veil-rgb) / 0.05);
+  }
+  .fr-ctab {
+    color: var(--fg-3);
+    font: 500 var(--fs-2) var(--font-ui);
+  }
+  .fr-ctab.on {
+    color: var(--fg-0);
+  }
+  .fr-count {
+    border: 0;
+    background: rgb(var(--th-veil-rgb) / 0.08);
+    color: var(--fg-2);
+    font: 600 var(--fs-0) var(--font-ui);
+  }
+  /* an agent beside what it said: its orb, as in the strip (AgentPortrait) */
+  .room-tile.orb,
+  .room-tile.orb:not(.you) {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    box-shadow: none;
+  }
+  .room-tile.you {
+    border: 0;
+    background: rgb(var(--th-veil-rgb) / 0.09);
+    box-shadow: var(--dp-lit);
+    color: var(--fg-1);
+  }
+  /* a message of yours: a raised bubble on the right, no coloured rule around it */
+  .room-request.user {
+    border: 0;
+    border-radius: 14px 14px 4px 14px;
+    background: rgb(var(--th-veil-rgb) / 0.065);
+    box-shadow: var(--dp-lit);
+  }
+  .room-group + .room-group,
+  .room-column > .room-notice + .room-group,
+  .room-group + .room-notice {
+    border-top-color: rgb(var(--th-veil-rgb) / 0.05);
+  }
+  .shared-room .room-notice {
+    border: 0;
+    border-radius: var(--dp-r-ctl);
+    background: rgb(var(--th-veil-rgb) / 0.03);
+    color: var(--fg-3);
+  }
+  .room-notice-by {
+    color: var(--fg-2);
+    font-weight: 600;
+  }
+  /* what happened to a message for each recipient: a finished one is a quiet word, a turn in progress is lit */
+  .room-delivery {
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    padding: 1px 0;
+    color: var(--fg-3);
+    font: 500 var(--fs-0) var(--font-ui);
+  }
+  .room-delivery:is(.sending, .queued) {
+    border: 0;
+    background: var(--dp-accent-wash);
+    padding: 2px 4px 2px 10px;
+    color: var(--dp-accent-hi);
+  }
+  .room-delivery.queued:is(.w-capacity, .w-participant, .w-sequence, .w-release, .w-refresh, .w-blocked, .w-paused) {
+    border: 0;
+    background: var(--dp-raised);
+    color: var(--fg-2);
+  }
+  .room-delivery.queued.w-conflict,
+  .room-delivery:is(.failed, .unknown, .held) {
+    border: 0;
+    background: rgb(var(--th-status-warn-rgb) / 0.12);
+    padding: 2px 10px;
+    color: color-mix(in srgb, var(--warn), var(--fg-0) 50%);
+  }
+  .room-delivery.passed {
+    border: 0;
+  }
+  .room-delivery .btn {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgb(var(--th-veil-rgb) / 0.08);
+    color: var(--fg-1);
+    font-size: var(--fs-0);
+  }
+  /* the queue, folded: one quiet count; opened, the same rows as before, each with its Cancel */
+  .room-queue {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .room-queue[open] {
+    flex-basis: 100%;
+  }
+  .room-queue summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgb(var(--th-veil-rgb) / 0.055);
+    color: var(--fg-2);
+    font: 500 var(--fs-0) var(--font-ui);
+    cursor: pointer;
+    list-style: none;
+    transition: background-color var(--dp-fast) ease, color var(--dp-fast) ease;
+  }
+  .room-queue summary::-webkit-details-marker {
+    display: none;
+  }
+  .room-queue summary::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-1px) rotate(45deg);
+    transition: transform var(--dp-med) var(--dp-ease);
+  }
+  .room-queue[open] summary::after {
+    transform: translateY(1px) rotate(-135deg);
+  }
+  .room-queue summary:hover {
+    background: rgb(var(--th-veil-rgb) / 0.1);
+    color: var(--fg-0);
+  }
+  .room-queue summary:focus-visible {
+    outline: none;
+    box-shadow: var(--sw-focus);
+  }
+  .room-queue-rows {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  :is(.room-chip, .room-roster-all, .room-roster-item, .room-tick) {
+    border: 0;
+    border-radius: 999px;
+    background: rgb(var(--th-veil-rgb) / 0.055);
+    box-shadow: none;
+    color: var(--fg-1);
+  }
+  :is(.room-chip, .room-roster-all):hover:not(:disabled),
+  .room-tick:hover:not(.off) {
+    background: rgb(var(--th-veil-rgb) / 0.1);
+    color: var(--fg-0);
+  }
+  /* a box not ticked reads quieter than a ticked one; the tick itself is the one accent */
+  .room-tick:not(:has(input:checked)) {
+    background: rgb(var(--th-veil-rgb) / 0.025);
+    color: var(--fg-3);
+  }
+  .room-tick:has(input:checked) {
+    color: var(--fg-0);
+  }
+  .room-tick:has(input:focus-visible) {
+    outline: none;
+    box-shadow: var(--sw-focus);
+  }
+  :is(.room-chip, .room-roster-all, .room-roster-item).on {
+    border: 0;
+    background: var(--ident-wash, var(--dp-accent-wash));
+    box-shadow: inset 0 0 0 1px var(--ident-line, rgb(var(--id-rgb) / 0.4));
+    color: var(--fg-0);
+  }
+  .room-roster-item {
+    border-radius: var(--dp-r-ctl);
+    box-shadow: inset 2px 0 0 var(--ident, var(--fg-3));
+  }
+  /* what needs you in this conversation: the one lit card in the column */
+  .room-review-card {
+    border: 0;
+    border-radius: var(--dp-r-card);
+    background: linear-gradient(100deg, rgb(var(--id-rgb) / 0.2), rgb(var(--id-rgb) / 0.06) 60%), rgb(var(--th-veil-rgb) / 0.03);
+    box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.1), inset 0 0 0 1px rgb(var(--id-rgb) / 0.34), 0 12px 30px -18px rgb(var(--id-rgb) / 0.7);
+  }
+  .room-review-card.st-conflict {
+    background: linear-gradient(100deg, rgb(var(--th-status-warn-rgb) / 0.18), rgb(var(--th-status-warn-rgb) / 0.05) 60%), rgb(var(--th-veil-rgb) / 0.03);
+    box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.1), inset 0 0 0 1px rgb(var(--th-status-warn-rgb) / 0.4);
+  }
+  .room-review-text b {
+    color: var(--fg-0);
+  }
+  .room-review-go.btn {
+    border: 0;
+    background: rgb(var(--th-veil-rgb) / 0.1);
+    color: var(--fg-0);
+  }
+  .room-review-go.btn:hover {
+    background: rgb(var(--th-veil-rgb) / 0.17);
+  }
+  /* the composer: a well that lights when you type in it */
+  :is(.room-composer, .ag-composer) {
+    border: 0;
+    border-radius: var(--dp-r-panel);
+    background: var(--dp-well);
+    box-shadow: inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.075), inset 0 1px 3px rgb(var(--th-shade-rgb) / calc(0.5 * var(--th-shade-k)));
+    transition: box-shadow var(--dp-med) ease;
+  }
+  :is(.room-composer, .ag-composer):focus-within {
+    box-shadow: inset 0 0 0 1px rgb(var(--id-rgb) / 0.6), 0 0 0 3px rgb(var(--id-rgb) / 0.16), inset 0 1px 3px rgb(var(--th-shade-rgb) / calc(0.5 * var(--th-shade-k)));
+  }
+  :is(.room-composer, .ag-composer) textarea {
+    background: transparent;
+    box-shadow: none;
+  }
+  :is(.room-composer, .ag-composer) textarea:is(:hover, :focus) {
+    box-shadow: none;
+  }
+}
+
+/* ==================================================================== changes (the integration panel) */
+html[data-shell='spatial'][data-frame][data-identity] {
+  .ig-status {
+    border: 0;
+    border-radius: 5px;
+    background: rgb(var(--th-veil-rgb) / 0.07);
+    font: 600 var(--fs-0) var(--font-ui);
+  }
+  .ig-decide {
+    border: 0;
+    border-radius: 7px;
+    background: rgb(var(--th-veil-rgb) / 0.045);
+  }
+  .ig-request.btn {
+    border: 0;
+    background: rgb(var(--th-veil-rgb) / 0.065);
+    color: var(--fg-1);
+  }
+  .ig-file {
+    border-radius: var(--dp-r-ctl);
+  }
+  .ig-file.sel {
+    border-color: transparent;
+    background: var(--dp-accent-wash);
+    box-shadow: inset 2px 0 0 var(--dp-accent);
+  }
+}
+
+/* ==================================================================== quiet states */
+html[data-shell='spatial'][data-frame][data-identity] {
+  /* a panel with nothing to show (components/EmptyState.tsx): centred, said once, with its next step */
+  .dp-empty {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 8px;
+    min-height: min(60%, 340px);
+    padding: 36px 24px;
+    text-align: center;
+    color: var(--fg-2);
+  }
+  .dp-empty-mark {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    margin-bottom: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 30%, rgb(var(--id-rgb) / 0.3), rgb(var(--id-rgb) / 0.06) 70%);
+    box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.14), inset 0 0 0 1px rgb(var(--id-rgb) / 0.26), 0 0 34px -8px rgb(var(--id-rgb) / 0.55);
+    color: var(--dp-accent-hi);
+  }
+  .dp-empty b {
+    font: 500 var(--fs-4) var(--font-display);
+    color: var(--fg-0);
+  }
+  .dp-empty p {
+    margin: 0;
+    max-width: 46ch;
+    font: 400 var(--fs-2)/1.5 var(--font-ui);
+    color: var(--fg-2);
+  }
+  .dp-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  /* the plain one-line notes the other panels use: the same voice, without the mark */
+  :is(.sw-quiet, .act-empty, .ag-empty, .fr-empty, .tl-empty, .hm-empty) {
+    color: var(--fg-3);
+    font: 400 var(--fs-2)/1.5 var(--font-ui);
+  }
+}
+
+/* ==================================================================== motion (Settings > Motion): things arrive, they
+   do not appear; a working agent's card breathes; nothing bounces */
+html[data-shell='spatial'][data-frame][data-identity][data-fx] {
+  :is(.fr-agent, .room-reply, .room-group, .team-card, .dp-empty, .room-review-card) {
+    @starting-style {
+      opacity: 0;
+      translate: 0 6px;
+    }
+    transition-property: opacity, translate, border-color, box-shadow, background-color;
+    transition-duration: 320ms, 320ms, var(--dp-med), var(--dp-med), var(--dp-fast);
+    transition-timing-function: var(--dp-ease);
+  }
+  .fr-agent:hover {
+    translate: 0 -1px;
+  }
+  .fr-agent:is(.t-busy, .t-tools) {
+    animation: dp-breathe 2.8s ease-in-out infinite;
+  }
+  .dockview-theme-aos .dv-tab.dv-active-tab::before {
+    animation: dp-underline 260ms var(--dp-ease) both;
+  }
+  .room-queue[open] .room-queue-rows {
+    animation: dp-rise 220ms var(--dp-ease) both;
+  }
+}
+@keyframes dp-breathe {
+  50% {
+    box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.12), inset 0 22px 34px -24px var(--ident), 0 18px 40px -16px color-mix(in srgb, var(--ident) 75%, transparent);
+  }
+}
+@keyframes dp-underline {
+  from {
+    opacity: 0;
+    scale: 0.4 1;
+  }
+}
+@keyframes dp-rise {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-shell='spatial'][data-frame][data-identity][data-fx]:not([data-motion='on']) :is(.fr-agent, .room-reply, .room-group, .team-card, .dp-empty, .room-review-card) {
+    animation: none;
+    transition: none;
+  }
+}

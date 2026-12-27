@@ -1,0 +1,159 @@
+/* One composition in the dock and on Home. Palette derives from the active theme.
+   Series colours are data markers; all controls retain the workspace accent. */
+.uv {
+  --uv-series-0: var(--accent);
+  --uv-series-1: oklch(from var(--accent) l c calc(h + 170));
+  --uv-series-2: oklch(from var(--accent) l c calc(h + 255));
+  --uv-series-3: oklch(from var(--accent) l c calc(h + 81));
+  --uv-series-4: oklch(from var(--accent) l c calc(h + 312));
+  --uv-series-5: oklch(from var(--accent) l c calc(h + 130));
+  --uv-series-6: oklch(from var(--accent) l c calc(h + 215));
+  --uv-series-7: var(--fg-2);
+  gap: 12px;
+}
+.uv-nav > nav { flex: 1 1 auto; }
+.uv-nav .uv-import[open] { flex: 1 0 100%; min-width: 0; }
+.uv .uv-import input { max-width: 100%; }
+.uv-home { flex: none; min-width: 0; margin: 12px 0; position: relative; }
+.uv-home:focus-within { z-index: 3; }
+.uv-home .uv { max-width: none; }
+.uv-home-body { background: var(--hm-glass); border-radius: var(--hm-r); border: 1px solid var(--hm-edge); padding: 14px 18px; }
+.uv-compact h2 { font-size: var(--fs-3); }
+.uv .ua-header { position: relative; z-index: 3; }
+.uv :is(.ua-header, .uv-snapshot, .uv-explorer) > * { min-width: 0; }
+.uv .up-range, .uv-dates, .uv-filters, .uv-key, .uv-sources, .uv-counts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 100%; }
+.uv .up-range { gap: 2px; }
+.uv-dates .up-range-key { display: inline-flex; align-items: center; gap: 5px; }
+.uv .uv-dates .ua-field { max-width: 100%; }
+.uv :is(.uv-filters, .uv-snapshot, .uv-table) button:not(.btn) {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  text-align: left;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+}
+.uv :is(.uv-pick, .uv-sources button:not(.btn)) {
+  display: inline-flex;
+  align-items: center;
+  color: var(--fg-1);
+  font-size: var(--fs-1);
+  background: var(--dp-well);
+  border-radius: var(--dp-r-ctl);
+  border: 1px solid var(--line-2);
+  max-width: 100%;
+}
+.uv .uv-pick button:not(.btn), .uv .uv-sources button:not(.btn) { padding: 5px 9px; min-height: 30px; }
+.uv .uv-pick button:not(.btn) + button { padding-inline: 4px 8px; }
+.uv .uv-pick span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(170px, 54cqi); }
+.uv :is(.uv-pick, .uv-sources button:not(.btn)):is(:hover, :focus-within, [data-active=true], [aria-pressed=true]) {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2));
+  background: var(--dp-accent-wash-2, rgb(var(--id-rgb) / .14));
+  color: var(--fg-0);
+}
+.uv-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(440px, 100%);
+  max-height: min(425px, 58vh);
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: var(--dp-r-card);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--dp-shadow);
+  background: var(--ide-panel);
+  overflow: auto;
+  z-index: 4;
+}
+.uv .uv-menu .ua-between { padding: 8px 5px; }
+.uv .uv-menu .ua-between button { color: var(--accent); }
+.uv-find, .uv-choice { display: flex; align-items: center; gap: 6px; }
+.uv-find { padding: 0 8px; background: var(--dp-well); border-radius: var(--dp-r-ctl); }
+.uv-find input { background: transparent; color: var(--fg-0); border: 0; padding: 9px 4px; min-width: 0; flex: 1; font: inherit; }
+.uv-options { min-height: 75px; overflow-y: auto; overscroll-behavior: contain; padding: 3px; }
+.uv-options > div > small { display: block; padding: 7px; border-bottom: 1px solid var(--line-1); }
+.uv .uv-choice button:not(.btn) { min-height: 32px; padding: 4px 7px; border-radius: var(--dp-r-ctl); }
+.uv .uv-choice button.uv-option { flex: 1; justify-content: space-between; }
+.uv-choice .uv-option span { overflow-wrap: anywhere; min-width: 0; }
+.uv .uv-choice button:is(:hover,[aria-pressed=true]), .uv .uv-leaders button:not(.btn):is(:hover,[aria-pressed=true]) {
+  background: var(--dp-accent-wash-2, rgb(var(--id-rgb) / .14));
+  color: var(--accent);
+}
+.uv .uv-import { font-size: var(--fs-1); color: var(--fg-2); }
+.uv .uv-import[open] { padding: 10px 14px; border: 1px solid var(--line-2); border-radius: var(--dp-r-card); }
+.uv .uv-import[open] > * + * { margin-top: 8px; }
+.uv-snapshot {
+  display: grid;
+  grid-template-columns: minmax(320px, 1.12fr) minmax(260px, 1.3fr) minmax(220px, .92fr);
+  gap: 18px 24px;
+  align-items: stretch;
+  border: 1px solid var(--line-2);
+  border-radius: var(--dp-r-card);
+  background: linear-gradient(110deg, rgb(var(--id-rgb) / .07), transparent 43%), var(--dp-raised);
+  padding: 20px;
+}
+.uv-compact .uv-snapshot { padding: 5px 0 0; border: none; background: transparent; gap: 10px 22px; }
+.uv-highlights { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(164px, 1.22fr); gap: 18px; align-items: center; }
+.uv-total { display: grid; gap: 3px; }
+.uv-total strong { font: 600 clamp(28px, 3cqi, 46px)/1.15 var(--font-display); letter-spacing: -.05em; }
+.uv-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.uv-stats b, .uv-counts b { display: block; font: 550 var(--fs-3)/1.35 var(--font-display); letter-spacing: -.018em; }
+.uv small { font-variant-numeric: tabular-nums; }
+.uv-plot { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; }
+.uv .uv-plot .uv-canvas { position: relative; width: 100%; min-height: 94px; flex: 1; touch-action: pan-y; }
+.uv .uv-compact .uv-canvas, .uv-compact .uv-plot .uv-canvas { min-height: 66px; }
+.uv-canvas svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.uv-key { gap: 5px 12px; }
+.uv-key small { display: inline-flex; align-items: center; gap: 5px; }
+.uv-snapshot i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.uv-leaders { display: flex; flex-direction: column; }
+.uv-leaders .ua-between { padding: 0 6px 4px; }
+.uv .uv-leaders button:not(.btn) { padding: 5px 6px; border-radius: var(--dp-r-ctl); flex: 1; font-size: var(--fs-1); }
+.uv-leaders button span, .uv-table button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.uv-leaders button small { text-align: right; min-width: 4.5ch; }
+.uv-sources { grid-column: 1/-1; border-top: 1px solid var(--line-1); padding-top: 12px; gap: 8px; }
+.uv .uv-sources button:not(.btn) { flex: 1 1 auto; gap: 8px; }
+.uv-sources button b { margin-left: auto; }
+.uv-counts { gap: 15px 0; padding: 5px 0; }
+.uv-counts > div { flex: 1 1 120px; padding-inline: 14px; border-inline-start: 1px solid var(--line-2); }
+.uv-table { overflow: auto; max-height: 335px; scrollbar-gutter: stable; }
+.uv-table table { width: 100%; border-spacing: 0; white-space: nowrap; font-size: var(--fs-1); }
+.uv-table :is(th, td) { color: var(--fg-1); font-weight: 400; text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line-1); }
+.uv-table th:first-child { text-align: left; padding-left: 4px; }
+.uv-table tr > :nth-child(2) { font-weight: 600; color: var(--fg-0); }
+.uv-table thead th { position: sticky; top: 0; z-index: 1; background: var(--ide-panel); color: var(--fg-2); }
+.uv-table tbody tr:hover { background: var(--dp-raised-hi); }
+.uv-table th button:hover, .uv-table th[aria-sort] button { color: var(--accent); }
+.uv-table tbody button { width: 100%; max-width: min(26cqi, 285px); }
+.uv-table button svg { flex-shrink: 0; }
+.uv .uv-table button:focus-visible { outline-offset: 0; }
+.uv-explorer summary { color: var(--fg-2); font-size: var(--fs-1); }
+@container up (min-width: 1250px) {
+  .uv-compact .uv-highlights { grid-template-columns: minmax(130px, 1fr) 1.45fr; }
+}
+@container up (max-width: 980px) {
+  .uv-snapshot { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 14px; }
+  .uv-highlights { grid-column: 1/-1; grid-template-columns: 1fr 3fr; }
+  .uv-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .uv-compact .uv-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .uv-table tbody button { max-width: 200px; }
+}
+@container up (max-width: 610px) {
+  .uv-snapshot, .uv-compact .uv-snapshot { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .uv-highlights { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .uv-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+  .uv-compact .uv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .uv .uv-sources button:not(.btn) { flex-basis: 135px; }
+  .uv-counts > div { padding-inline: 7px; flex-basis: 100px; }
+  .uv .uv-table th, .uv .uv-table td { padding-inline: 7px; }
+}
+@media (pointer: coarse) {
+  .uv .uv-choice button:not(.btn), .uv .uv-leaders button:not(.btn), .uv .uv-sources button:not(.btn) { min-height: 38px; }
+}

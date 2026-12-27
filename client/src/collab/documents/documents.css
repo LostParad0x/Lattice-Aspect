@@ -1,0 +1,485 @@
+/*
+  Shared documents (package 4E, 2026-11-22): the Documents tab of a shared project. Built on the Shared projects panel's
+  language (shared-projects.css: cards, hairlines, small uppercase headings, the app's buttons and fields). Every colour is
+  the theme's (docs/THEMES.md); the only other colour is a person's identity hue on their caret, selection and dot, which
+  the page sets inline as --ident (the same hue as their mark everywhere), always beside their name.
+*/
+.sdoc {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.sdoc-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 4px;
+}
+.sdoc-head h4 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: 600 var(--fs-0) var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.sdoc-head .faint {
+  font-size: var(--fs-1);
+}
+.sdoc .grow {
+  flex: 1;
+}
+
+/* the list beside the open document; one column in a narrow panel */
+.sdoc-main {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@container (min-width: 980px) {
+  .sdoc-main.with-pane {
+    grid-template-columns: minmax(260px, 0.42fr) minmax(0, 1.58fr);
+  }
+  .sdoc-main:not(.with-pane) .sdoc-list-col {
+    max-width: 760px;
+  }
+}
+.sdoc-list-col,
+.sdoc-pane-col {
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--ide-line, var(--th-border-hair));
+  border-radius: var(--fr-card-r, var(--dp-r-card));
+  background: var(--fr-glass-2, var(--dp-raised));
+}
+.sdoc-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.sdoc-list > li {
+  padding: 2px 0;
+  border-top: 1px solid var(--line-0);
+}
+.sdoc-list > li:first-child {
+  border-top: 0;
+}
+.sdoc-list > li.open {
+  border-radius: var(--dp-r-ctl);
+  background: rgb(var(--th-accent-base-rgb) / 0.08);
+  box-shadow: inset 2px 0 0 rgb(var(--th-accent-base-rgb) / 0.7);
+}
+.sdoc-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 7px 4px;
+  border: 0;
+  border-radius: var(--dp-r-ctl);
+  background: none;
+  color: var(--fg-1);
+  font: var(--fs-2) var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.sdoc-row.static {
+  cursor: default;
+}
+.sdoc-row:not(.static):hover {
+  background: var(--dp-raised-hi);
+}
+.sdoc-row:focus-visible,
+.sdoc-quote-btn:focus-visible {
+  outline: 2px solid rgb(var(--id-hi-rgb) / 0.8);
+  outline-offset: 1px;
+}
+.sdoc-row-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.sdoc-row-head b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--fg-0);
+}
+.sdoc-row-meta {
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.sdoc-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 0 4px 6px;
+}
+.sdoc-confirm {
+  font-size: var(--fs-1);
+  color: var(--warn);
+}
+.sdoc-create,
+.sdoc-rename,
+.sdoc-compose,
+.sdoc-bridge-form {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0;
+}
+.sdoc-create .field,
+.sdoc-rename .field,
+.sdoc-compose .field,
+.sdoc-bridge-form .field {
+  margin: 0;
+}
+.sdoc-empty {
+  margin: 10px 0 4px;
+  font-size: var(--fs-2);
+}
+.sdoc-deleted-toggle {
+  margin-top: 8px;
+}
+
+/* the open document */
+.sdoc-pane {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.sdoc-pane-head {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.sdoc-pane-title {
+  min-width: 0;
+}
+.sdoc-pane-title h4 {
+  margin: 0 0 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 var(--fs-3) var(--font-mono);
+  color: var(--fg-0);
+}
+.sdoc-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: var(--fs-1);
+}
+.sdoc-note {
+  margin: 0;
+  font-size: var(--fs-1);
+}
+.sdoc-pane .shp-banner {
+  margin: 0;
+}
+.sdoc-work {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  min-width: 0;
+}
+@container (min-width: 1240px) {
+  .sdoc-main.with-pane .sdoc-work {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  }
+}
+.sdoc-editor-col {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+.sdoc label.field {
+  display: grid;
+  gap: 4px;
+}
+.sdoc-bridge-form label.field {
+  max-width: 640px;
+}
+.sdoc-here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 22px;
+  font-size: var(--fs-1);
+  color: var(--fg-1);
+}
+.sdoc-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.sdoc-person i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--ident, var(--fg-3));
+}
+.sdoc-editor {
+  min-height: 320px;
+  max-height: 68vh;
+  overflow: auto;
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+}
+.sdoc-editor.waiting {
+  opacity: 0.6;
+}
+.sdoc-editor .cm-editor {
+  min-height: 320px;
+}
+.sdoc-loading {
+  margin: 0;
+  font-size: var(--fs-1);
+}
+
+/* other people in the text: their selection tinted with their hue, their caret with their name always beside it */
+.sdoc-editor .cm-peer-sel {
+  background: color-mix(in srgb, var(--ident) 22%, transparent);
+  border-radius: 2px;
+}
+.sdoc-editor .cm-peer-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.2em;
+  margin: 0 -1px;
+  border-left: 2px solid var(--ident);
+  vertical-align: text-bottom;
+}
+.sdoc-editor .cm-peer-name {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  padding: 0 5px;
+  border: 1px solid var(--ident);
+  border-radius: 3px 3px 3px 0;
+  background: rgb(var(--th-solid-panel-rgb));
+  color: var(--fg-0);
+  font: 600 var(--fs-0) / 1.5 var(--font-ui);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+.sdoc-editor .cm-doc-anchor.comment {
+  text-decoration: underline dotted rgb(var(--th-accent-base-rgb) / 0.9);
+  text-underline-offset: 3px;
+  background: rgb(var(--th-accent-base-rgb) / 0.08);
+}
+.sdoc-editor .cm-doc-anchor.suggestion {
+  text-decoration: underline wavy rgb(var(--th-status-warn-rgb) / 0.9);
+  text-underline-offset: 3px;
+}
+.sdoc-editor .cm-doc-anchor.focused {
+  background: rgb(var(--th-accent-base-rgb) / 0.2);
+}
+
+/* comments and suggestions beside the text */
+.sdoc-side {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+.sdoc-side-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sdoc-sub {
+  margin: 8px 0 4px;
+  font: 600 var(--fs-0) var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.sdoc-threads,
+.sdoc-drafts,
+.sdoc-held,
+.sdoc-conflicts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sdoc-thread {
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-raised);
+}
+.sdoc-thread.focus {
+  border-color: rgb(var(--th-accent-base-rgb) / 0.7);
+}
+.sdoc-thread.resolved {
+  opacity: 0.75;
+}
+.sdoc-quote-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: italic var(--fs-1) var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.sdoc-quote-btn:disabled {
+  color: var(--fg-3);
+  cursor: default;
+}
+.sdoc-quote {
+  margin: 0;
+  font: italic var(--fs-1) var(--font-ui);
+  color: var(--fg-2);
+  overflow-wrap: anywhere;
+}
+.sdoc-by {
+  margin: 4px 0 0;
+  font-size: var(--fs-1);
+  font-weight: 600;
+  color: var(--fg-1);
+}
+.sdoc-body {
+  margin: 2px 0 4px;
+  font-size: var(--fs-2);
+  line-height: 1.45;
+  color: var(--fg-1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sdoc-reply {
+  margin: 4px 0 0 10px;
+  padding-left: 8px;
+  border-left: 2px solid var(--line-1);
+}
+.sdoc-replacement {
+  margin: 4px 0;
+  padding: 6px 8px;
+  max-height: 160px;
+  overflow: auto;
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+  color: var(--fg-0);
+  font: var(--fs-1) var(--font-mono);
+  white-space: pre-wrap;
+}
+
+/* what is held for the person */
+.sdoc-held-cols {
+  margin-top: 0;
+}
+.sdoc-drafts > li,
+.sdoc-held > li,
+.sdoc-conflicts > li {
+  padding: 8px 0;
+  border-top: 1px solid var(--line-0);
+}
+.sdoc-drafts > li:first-child,
+.sdoc-held > li:first-child,
+.sdoc-conflicts > li:first-child {
+  border-top: 0;
+}
+.sdoc-draft-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: var(--fs-2);
+}
+.sdoc-draft-head b {
+  font-weight: 600;
+  color: var(--fg-0);
+}
+.sdoc-drafts textarea,
+.sdoc-kept textarea {
+  width: 100%;
+  font: var(--fs-1) var(--font-mono);
+}
+.sdoc-said {
+  color: var(--accent-text);
+}
+.sdoc-path {
+  font: var(--fs-1) var(--font-mono);
+  color: var(--fg-1);
+  overflow-wrap: anywhere;
+}
+.sdoc-kept {
+  padding: 8px 10px;
+  border: 1px solid rgb(var(--th-status-warn-rgb) / 0.35);
+  border-radius: var(--dp-r-card);
+  background: rgb(var(--th-status-warn-rgb) / 0.06);
+}
+.sdoc-kept p {
+  margin: 0 0 6px;
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+}
+
+/* a conflict: base, shared and proposed side by side once there is room */
+.sdoc-hunk {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 8px 0;
+}
+@container (min-width: 980px) {
+  .sdoc-hunk {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.sdoc-hunk-side {
+  min-width: 0;
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+}
+.sdoc-hunk-side.current {
+  border-color: rgb(var(--th-accent-base-rgb) / 0.45);
+}
+.sdoc-hunk-side.proposed {
+  border-color: rgb(var(--th-status-warn-rgb) / 0.45);
+}
+.sdoc-hunk-label {
+  margin: 0;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line-0);
+  font-size: var(--fs-0);
+  color: var(--fg-2);
+}
+.sdoc-hunk-side pre {
+  margin: 0;
+  padding: 6px 8px;
+  max-height: 220px;
+  overflow: auto;
+  font: var(--fs-1) var(--font-mono);
+  color: var(--fg-0);
+  white-space: pre-wrap;
+}
+.sdoc-choices {
+  margin-top: 6px;
+}
+.sdoc-choice-about {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}

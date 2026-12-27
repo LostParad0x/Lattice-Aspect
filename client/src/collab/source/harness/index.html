@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Source tab harness (test only)</title>
+    <style>
+      html, body, #root { height: 100%; margin: 0; }
+      body { background: var(--ide-bg, var(--bg-0)); color: var(--fg-1); font-family: var(--font-ui); }
+      .p2-frame { display: flex; flex-direction: column; height: 100%; }
+      .p2-tabs { display: flex; gap: 2px; padding: 6px 12px 0; border-bottom: 1px solid var(--line-1); font: var(--fs-2) var(--font-ui); }
+      .p2-tabs span { padding: 6px 12px; color: var(--fg-2); border-bottom: 2px solid transparent; }
+      .p2-tabs span[aria-selected='true'] { color: var(--fg-0); border-bottom-color: rgb(var(--th-accent-base-rgb) / 0.9); }
+      .p2-frame > .src { flex: 1; min-height: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

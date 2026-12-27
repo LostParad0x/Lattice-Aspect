@@ -1,0 +1,31 @@
+name: Something is wrong
+description: Report a problem in Lattice Aspect
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Leave out keys, session transcripts and private paths. Report a security problem on the Security tab instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you got. A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: 1.0.0-beta.18 (in Settings)
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 25H2
+  - type: input
+    id: tools
+    attributes:
+      label: AI tools involved
+      placeholder: Claude Code, Codex, a local model…

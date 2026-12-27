@@ -1,0 +1,1287 @@
+/*
+  The Build workspace's panels (2026-10-11, docs/design/build-ide-reference-2026-10-11.webp): the conversation, the
+  editor's breadcrumb and actions, the terminal, and the review inspector (Changes, Tests, Tasks). Scoped to the
+  spatial shell, loaded after ide.css; class names are the panels' own, so nothing here changes behaviour.
+*/
+
+/* ------------------------------------------------------------------ conversation (shared and managed) */
+html[data-shell='spatial'] .shared-room,
+html[data-shell='spatial'] .managed-conversation {
+  background: var(--ide-panel);
+}
+html[data-shell='spatial'] .room-title-head.managed-header {
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 14px 10px 18px;
+  background: var(--ide-panel);
+  border-bottom: 0;
+  box-shadow: none;
+}
+.room-title {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.room-title h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 600 var(--fs-4) var(--font-ui);
+  color: var(--ide-text);
+  min-width: 0;
+}
+.room-title h2 svg {
+  flex: none;
+  color: var(--ide-gold);
+}
+.room-title h2 span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.room-title p {
+  margin: 0;
+  font: var(--fs-2)/1.45 var(--font-ui);
+  color: var(--ide-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+html[data-shell='spatial'] .room-title-head .btn.sm {
+  height: 28px;
+  padding: 0 9px;
+  font-size: var(--fs-2);
+  color: var(--ide-muted);
+}
+html[data-shell='spatial'] .room-title-head .btn.sm:hover,
+html[data-shell='spatial'] .room-roster-toggle.on {
+  color: var(--ide-text);
+}
+html[data-shell='spatial'] .shared-room .managed-scope {
+  padding: 0 18px 10px;
+  border-bottom: 1px solid var(--ide-line);
+  font-size: var(--fs-1);
+  color: var(--ide-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: transparent;
+}
+/* the participant strip: on request (the navigation's roster shows the team) */
+html[data-shell='spatial'] .shared-room:not(.roster-open) .room-roster {
+  display: none;
+}
+html[data-shell='spatial'] .shared-room:not(.roster-open) .room-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-shell='spatial'] .room-stream.managed-transcript {
+  padding: 16px 18px 12px;
+  background: var(--ide-panel);
+}
+html[data-shell='spatial'] .room-column {
+  max-width: 820px;
+  margin: 0 auto;
+}
+html[data-shell='spatial'] .room-group {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+html[data-shell='spatial'] .room-replies {
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 18px;
+}
+html[data-shell='spatial'] .room-replies-head {
+  font-size: var(--fs-1);
+  color: var(--ide-faint);
+  margin: -4px 0 -6px 46px;
+}
+html[data-shell='spatial'] .shared-room .managed-message,
+html[data-shell='spatial'] .managed-conversation .managed-message {
+  border: 0;
+  border-top: 0;
+  box-shadow: none;
+}
+html[data-shell='spatial'] .room-request,
+html[data-shell='spatial'] .room-reply {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+html[data-shell='spatial'] .room-request {
+  padding: 12px 14px;
+  border: 1px solid var(--ide-line) !important;
+  border-radius: 11px;
+  background: var(--ide-raised);
+}
+html[data-shell='spatial'] .room-request.assignment {
+  background: transparent;
+  border-style: dashed !important;
+  border-color: rgb(var(--id-rgb) / 0.28) !important;
+}
+html[data-shell='spatial'] .room-reply {
+  padding: 2px 0;
+  background: none;
+  border-left: 0 !important;
+}
+html[data-shell='spatial'] .room-reply.flash {
+  background: rgb(var(--id-rgb) / 0.06);
+  border-radius: 10px;
+}
+.room-tile {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--ident-line, rgb(var(--th-veil-rgb) / 0.14));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ident, #9a9792) 32%, rgb(var(--th-solid-overlay-rgb))), color-mix(in srgb, var(--ident, #9a9792) 15%, var(--ide-panel))); /* identity: the #9a9792 fallback is the no-slot grey */
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.07);
+  color: var(--ident, var(--ide-text-2));
+}
+.room-tile .agent-mark {
+  width: 14px;
+  height: 14px;
+}
+.room-tile.you {
+  border-radius: 50%;
+  border-color: rgb(var(--th-veil-rgb) / 0.14);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--ide-raised-2), var(--fg-0) 10%), var(--ide-raised-2));
+  color: var(--ide-text-2);
+}
+/* Aura and Nova through the MCP gateway (2026-10-25): their initial in the tile, the one warm accent on its ring */
+.room-group.from-external .room-tile.you {
+  border-color: var(--ide-gold-line);
+}
+.room-ext-initial {
+  font: 600 var(--fs-2) var(--font-ui);
+  color: var(--ide-text);
+}
+.room-you.room-ext {
+  gap: 6px;
+}
+/* the team's Watcher (2026-11-23): an eye in the tile and a dashed ring, a notice the app wrote rather than a person's message */
+.room-group.from-watcher .room-tile.you {
+  border-style: dashed;
+  border-color: var(--ide-line-3, var(--th-border-strong));
+}
+.room-you.room-watch {
+  gap: 6px;
+}
+.room-msg-body {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+html[data-shell='spatial'] .room-request-meta,
+html[data-shell='spatial'] .room-reply-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 22px;
+  font-size: var(--fs-2);
+  color: var(--ide-muted);
+}
+html[data-shell='spatial'] .room-you {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 600 var(--fs-3) var(--font-ui);
+  color: var(--ide-text);
+}
+html[data-shell='spatial'] .room-you svg {
+  display: none;
+}
+html[data-shell='spatial'] .room-reply-head .agent-handle {
+  font: 600 var(--fs-3) var(--font-ui);
+  color: var(--ide-text);
+}
+html[data-shell='spatial'] .room-reply-head .agent-label > .agent-mark {
+  display: none;
+}
+html[data-shell='spatial'] .room-reply-head .agent-role,
+html[data-shell='spatial'] .room-reply-head .agent-provider {
+  font-size: var(--fs-2);
+}
+html[data-shell='spatial'] .room-seq {
+  display: none;
+}
+html[data-shell='spatial'] .room-reply-head time,
+html[data-shell='spatial'] .room-request-meta time {
+  color: var(--ide-faint);
+  font-size: var(--fs-2);
+}
+html[data-shell='spatial'] .shared-room .managed-message-text,
+html[data-shell='spatial'] .managed-conversation .managed-message-text {
+  font: var(--fs-3)/1.56 var(--font-ui);
+  color: var(--ide-text-2);
+  max-width: 76ch;
+}
+html[data-shell='spatial'] .room-request .managed-message-text {
+  color: var(--ide-text);
+}
+html[data-shell='spatial'] .room-deliveries {
+  margin-top: 4px;
+  gap: 6px;
+}
+html[data-shell='spatial'] .room-delivery {
+  font-size: var(--fs-1);
+  border-radius: 7px;
+}
+html[data-shell='spatial'] .team-actions-card {
+  margin-top: 8px;
+  padding: 0;
+  border: 1px solid var(--ide-line-2);
+  border-radius: 9px;
+  background: var(--ide-raised);
+  overflow: hidden;
+}
+html[data-shell='spatial'] .team-action {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 7px 11px;
+  font-size: var(--fs-2);
+  color: var(--ide-text-2);
+}
+html[data-shell='spatial'] .team-action + .team-action {
+  border-top: 1px solid var(--ide-line);
+}
+html[data-shell='spatial'] .team-action-fate {
+  font: 600 var(--fs-0) var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ide-green);
+}
+html[data-shell='spatial'] .team-action.f-proposed .team-action-fate {
+  color: var(--ide-amber);
+}
+html[data-shell='spatial'] .team-action-inspect.btn {
+  margin-left: auto;
+  color: var(--ide-gold-hi);
+}
+.room-review-cards {
+  display: grid;
+  gap: 8px;
+  padding: 0 14px 10px;
+}
+.room-review-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px 11px 14px;
+  border: 1px solid var(--ide-gold-line);
+  border-radius: 11px;
+  background: linear-gradient(100deg, rgb(var(--id-rgb) / 0.14), rgb(var(--id-rgb) / 0.05) 60%, rgb(var(--id-rgb) / 0.03));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.06);
+}
+.room-review-card.st-conflict {
+  border-color: rgb(var(--th-status-danger-rgb) / 0.5);
+  background: linear-gradient(100deg, rgb(var(--th-status-danger-rgb) / 0.12), rgb(var(--th-status-danger-rgb) / 0.04));
+}
+.room-review-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgb(var(--id-rgb) / 0.18);
+  color: var(--ide-gold-hi);
+}
+.room-review-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.room-review-text b {
+  font: 600 var(--fs-3) var(--font-ui);
+  color: var(--ide-gold-hi);
+}
+.room-review-text span {
+  font: var(--fs-2) var(--font-ui);
+  color: var(--ide-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-shell='spatial'] .room-review-go.btn {
+  flex: none;
+  height: 32px;
+  gap: 6px;
+  border-color: var(--ide-gold-line);
+  background: rgb(var(--th-shade-rgb) / calc(0.2 * var(--th-shade-k)));
+  color: var(--ide-gold-hi);
+  font-weight: 550;
+}
+html[data-shell='spatial'] .room-review-go.btn:hover {
+  border-color: var(--ide-gold);
+  background: rgb(var(--id-rgb) / 0.12);
+}
+html[data-shell='spatial'] .room-composer.ag-composer {
+  margin: 0 14px 14px;
+  padding: 10px 10px 8px 14px;
+  border: 1px solid var(--ide-line-2);
+  border-radius: 12px;
+  background: var(--ide-raised);
+  box-shadow: none;
+  width: auto;
+}
+html[data-shell='spatial'] .room-composer.ag-composer:focus-within {
+  border-color: rgb(var(--id-rgb) / 0.45);
+  box-shadow: 0 0 0 3px rgb(var(--id-rgb) / 0.08);
+}
+html[data-shell='spatial'] .room-composer textarea {
+  width: 100%;
+  min-height: 26px;
+  max-height: 30vh;
+  field-sizing: content;
+  resize: none;
+  padding: 4px 0;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ide-text);
+  font: var(--fs-3)/1.55 var(--font-ui);
+}
+html[data-shell='spatial'] .room-composer textarea::placeholder {
+  color: var(--ide-faint);
+}
+html[data-shell='spatial'] .room-recipients {
+  flex-wrap: nowrap;
+  gap: 5px;
+  margin-bottom: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html[data-shell='spatial'] .room-recipients > * {
+  flex: none;
+}
+html[data-shell='spatial'] .room-chip {
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 7px;
+  font-size: var(--fs-1);
+}
+html[data-shell='spatial'] .room-recipients > .faint {
+  font-size: var(--fs-1);
+}
+html[data-shell='spatial'] .room-composer .ag-composer-bar {
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid var(--ide-line);
+  gap: 6px;
+}
+.room-bar-note {
+  font-size: var(--fs-1);
+}
+html[data-shell='spatial'] .room-send.btn {
+  height: 32px;
+  gap: 6px;
+  padding: 0 12px;
+}
+
+/* the single managed conversation */
+html[data-shell='spatial'] .managed-conversation:not(.shared-room) .managed-transcript {
+  padding: 16px 18px;
+}
+html[data-shell='spatial'] .managed-conversation:not(.shared-room) .managed-message {
+  padding: 4px 0 14px;
+}
+html[data-shell='spatial'] .managed-conversation:not(.shared-room) .managed-message.user {
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border: 1px solid var(--ide-line);
+  border-radius: 11px;
+  background: var(--ide-raised);
+}
+html[data-shell='spatial'] .managed-message-meta {
+  font-size: var(--fs-2);
+  color: var(--ide-muted);
+}
+html[data-shell='spatial'] .managed-composer.ag-composer:not(.room-composer) {
+  margin: 0 14px 14px;
+  border: 1px solid var(--ide-line-2);
+  border-radius: 12px;
+  background: var(--ide-raised);
+}
+
+/* ------------------------------------------------------------------ editor */
+html[data-shell='spatial'] .sw-editor {
+  background: var(--ide-editor);
+}
+html[data-shell='spatial'] .ed-head.sw-ph {
+  height: 42px;
+  gap: 8px;
+  padding: 0 10px 0 16px;
+  background: var(--ide-editor);
+  border-bottom: 1px solid var(--ide-line);
+}
+.ed-crumbs {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: var(--fs-2) var(--font-ui);
+  color: var(--ide-muted);
+}
+.ed-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.ed-crumb svg {
+  color: var(--ide-faint);
+}
+.ed-crumb.root {
+  color: var(--ide-faint);
+}
+html[data-shell='spatial'] .ed-crumb.file.sw-ph-title {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: none;
+  font: 500 var(--fs-2) var(--font-ui);
+  color: var(--ide-text);
+}
+html[data-shell='spatial'] .ed-state.s-saved {
+  display: none;
+}
+html[data-shell='spatial'] .ed-act.btn {
+  height: 30px;
+  gap: 6px;
+  padding: 0 11px;
+  border-color: var(--ide-line-2);
+  background: var(--ide-raised);
+  color: var(--ide-text-2);
+  font: 500 var(--fs-2) var(--font-ui);
+}
+html[data-shell='spatial'] .ed-act.btn:hover {
+  color: var(--ide-text);
+  border-color: var(--ide-line-3);
+  background: var(--ide-raised-2);
+}
+html[data-shell='spatial'] .ed-task.btn {
+  background: var(--ide-gold-fill);
+  border-color: rgb(var(--id-2-rgb));
+  color: var(--dp-accent-ink);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.35);
+}
+html[data-shell='spatial'] .ed-task.btn:hover {
+  background: var(--ide-gold-fill);
+  border-color: rgb(var(--id-hi-rgb));
+  color: var(--dp-accent-ink);
+  filter: brightness(1.06);
+}
+.ide-shell .ed-status {
+  display: none;
+}
+html[data-shell='spatial'] .ed-main {
+  background: var(--ide-editor);
+}
+
+/* ------------------------------------------------------------------ terminal */
+html[data-shell='spatial'] .sw-terminal {
+  background: var(--ide-term);
+}
+html[data-shell='spatial'] .tm-head.sw-ph {
+  height: 36px;
+  padding: 0 10px 0 14px;
+  background: var(--ide-term);
+  border-bottom: 1px solid var(--ide-line);
+  font-size: var(--fs-2);
+}
+html[data-shell='spatial'] .tm-head .sw-ph-title {
+  font-size: var(--fs-2);
+  color: var(--ide-text-2);
+}
+html[data-shell='spatial'] .tm-cwd {
+  color: var(--ide-faint);
+}
+html[data-shell='spatial'] .tm-host {
+  padding: 8px 6px 4px 14px;
+  background: var(--ide-term);
+}
+html[data-shell='spatial'] .tm-new {
+  background: var(--ide-term);
+}
+html[data-shell='spatial'] .tm-new-card {
+  box-sizing: border-box;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--ide-line);
+  border-radius: 11px;
+  background: var(--ide-raised);
+}
+
+/* ------------------------------------------------------------------ inspector: Changes */
+html[data-shell='spatial'] .ig {
+  font-size: var(--fs-2);
+  border-left: 0;
+  background: var(--ide-panel);
+}
+.ig-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid var(--ide-line);
+}
+.ig-hero-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.ig-hero-title h3 {
+  margin: 0;
+  min-width: 0;
+  font: 600 var(--fs-4)/1.3 var(--font-ui);
+  color: var(--ide-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ig-pill {
+  flex: none;
+  padding: 3px 9px;
+  border: 1px solid var(--ide-line-2);
+  border-radius: 7px;
+  font: 600 var(--fs-1) var(--font-ui);
+  color: var(--ide-text-2);
+}
+.ig-pill.t-ok {
+  border-color: rgb(var(--th-status-ok-rgb) / 0.55);
+  background: var(--ide-green-wash);
+  color: color-mix(in srgb, var(--ok), var(--fg-0) 35%);
+}
+.ig-pill.t-gold,
+.ig-pill.t-done {
+  border-color: var(--ide-gold-line);
+  background: var(--ide-gold-wash);
+  color: var(--ide-gold-hi);
+}
+.ig-pill.t-bad {
+  border-color: rgb(var(--th-status-danger-rgb) / 0.55);
+  background: var(--ide-red-wash);
+  color: color-mix(in srgb, var(--danger), var(--fg-0) 30%);
+}
+.ig-pill.t-busy {
+  border-color: rgb(var(--th-status-warn-rgb) / 0.5);
+  color: var(--ide-amber);
+}
+.ig-hero-desc {
+  margin: 9px 0 10px;
+  font: var(--fs-3)/1.55 var(--font-ui);
+  color: var(--ide-text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ig-hero-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: var(--fs-2);
+  color: var(--ide-muted);
+}
+.ig-tid {
+  font: 600 var(--fs-1) var(--font-mono);
+  color: var(--ide-text-2);
+}
+html[data-shell='spatial'] .ig-hero-meta .ig-route {
+  font-size: var(--fs-1);
+  color: var(--ide-faint);
+}
+.ig-hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 176px;
+}
+html[data-shell='spatial'] .ig-approve.btn {
+  height: 38px;
+  justify-content: center;
+  gap: 7px;
+  font-size: var(--fs-3);
+}
+html[data-shell='spatial'] .ig-request.btn {
+  height: 36px;
+  justify-content: center;
+  gap: 7px;
+  border-color: var(--ide-line-2);
+  background: var(--ide-raised);
+  color: var(--ide-text);
+  font-size: var(--fs-2);
+}
+html[data-shell='spatial'] .ig-request.btn:hover {
+  border-color: var(--ide-line-3);
+  background: var(--ide-raised-2);
+}
+@container (max-width: 560px) {
+  .ig-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ig-hero-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .ig-hero-actions .btn {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+}
+html[data-shell='spatial'] .ig-state {
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--ide-line);
+  background: none;
+  font-size: var(--fs-2);
+}
+.ig-filesum {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 14px 18px 8px;
+  font: var(--fs-2) var(--font-ui);
+  color: var(--ide-text-2);
+}
+.ig-filesum > strong {
+  font: 600 var(--fs-3) var(--font-ui);
+  color: var(--ide-text);
+}
+.ig-add {
+  color: var(--ide-green);
+  font-variant-numeric: tabular-nums;
+}
+.ig-del {
+  color: var(--ide-red);
+  font-variant-numeric: tabular-nums;
+}
+html[data-shell='spatial'] .ig-filesum .ig-summary {
+  display: inline-flex;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+}
+html[data-shell='spatial'] .ig-chip {
+  padding: 2px 8px;
+  border-radius: 7px;
+  font-size: var(--fs-1);
+}
+html[data-shell='spatial'] .ig-filesum .ig-task {
+  max-width: 220px;
+  height: 28px;
+  font-size: var(--fs-2);
+  border-radius: 7px;
+}
+html[data-shell='spatial'] .ig-body {
+  grid-template-columns: minmax(0, 1fr);
+  border-bottom: 0;
+}
+@container (min-width: 1000px) {
+  html[data-shell='spatial'] .ig-body {
+    grid-template-columns: minmax(360px, 44%) minmax(0, 1fr);
+  }
+}
+html[data-shell='spatial'] .ig-files {
+  padding: 2px 10px 12px;
+  gap: 2px;
+}
+html[data-shell='spatial'] .ig-group-head {
+  padding: 10px 8px 4px;
+  font-size: var(--fs-0);
+}
+html[data-shell='spatial'] .ig-file {
+  grid-template-columns: 24px minmax(0, 1fr) auto auto 22px auto;
+  grid-template-areas: 'type path merge counts st decide';
+  gap: 10px;
+  min-height: 32px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-left-width: 1px;
+  border-radius: 8px;
+}
+html[data-shell='spatial'] .ig-file > .ide-ftype {
+  grid-area: type;
+}
+html[data-shell='spatial'] .ig-file:hover {
+  background: rgb(var(--th-veil-rgb) / 0.035);
+}
+html[data-shell='spatial'] .ig-file.sel {
+  border-color: var(--ide-gold-line);
+  background: linear-gradient(90deg, rgb(var(--id-rgb) / 0.12), rgb(var(--id-rgb) / 0.04));
+}
+html[data-shell='spatial'] .ig-path {
+  display: flex;
+  min-width: 0;
+  font: var(--fs-3) var(--font-ui);
+}
+html[data-shell='spatial'] .ig-path .ig-dir {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-shell='spatial'] .ig-path .ig-name,
+html[data-shell='spatial'] .ig-path .ig-from {
+  flex: none;
+  white-space: nowrap;
+}
+html[data-shell='spatial'] .ig-dir {
+  color: var(--ide-muted);
+}
+html[data-shell='spatial'] .ig-name {
+  color: var(--ide-text);
+}
+html[data-shell='spatial'] .ig-counts {
+  display: inline-flex;
+  gap: 7px;
+  font: var(--fs-2) var(--font-mono);
+}
+html[data-shell='spatial'] .ig-status {
+  grid-area: st;
+  align-self: center;
+  margin: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border-color: var(--ide-gold-line);
+  color: var(--ide-gold-hi);
+  font: 600 var(--fs-1)/1 var(--font-ui);
+}
+html[data-shell='spatial'] .ig-status.s-added {
+  border-color: rgb(var(--th-diff-added-rgb) / 0.55);
+  color: color-mix(in srgb, var(--th-diff-added), var(--fg-0) 35%);
+}
+html[data-shell='spatial'] .ig-status.s-deleted {
+  border-color: rgb(var(--th-diff-removed-rgb) / 0.55);
+  color: color-mix(in srgb, var(--th-diff-removed), var(--fg-0) 30%);
+}
+html[data-shell='spatial'] .ig-merge {
+  grid-area: merge;
+}
+html[data-shell='spatial'] .ig-decide {
+  border-radius: 7px;
+  border-color: var(--ide-line-2);
+}
+html[data-shell='spatial'] .ig-opt {
+  height: 24px;
+  padding: 0 7px;
+  font-size: var(--fs-1);
+}
+html[data-shell='spatial'] .ig-opt.on.d-include {
+  background: rgb(var(--th-status-ok-rgb) / 0.12);
+  color: color-mix(in srgb, var(--ok), var(--fg-0) 55%);
+}
+html[data-shell='spatial'] .ig-opt.on.d-exclude {
+  background: rgb(var(--th-veil-rgb) / 0.07);
+}
+html[data-shell='spatial'] .ig-opt.on.d-review {
+  background: rgb(var(--id-rgb) / 0.14);
+  color: var(--ide-gold-hi);
+  box-shadow: none;
+}
+/* in a narrow inspector the decision keeps its icon; the words stay in the tooltip and for screen readers */
+@container (max-width: 720px) {
+  html[data-shell='spatial'] .ig-opt span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  html[data-shell='spatial'] .ig-opt {
+    width: 26px;
+    justify-content: center;
+    padding: 0;
+  }
+}
+html[data-shell='spatial'] .ig-diff {
+  margin: 4px 10px 12px;
+  padding: 0;
+  gap: 0;
+  border: 1px solid var(--ide-line);
+  border-radius: 10px;
+  background: var(--ide-editor);
+  overflow: hidden;
+}
+html[data-shell='spatial'] .ig-diff-head {
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ide-line);
+  background: rgb(var(--th-veil-rgb) / 0.02);
+  font-size: var(--fs-1);
+}
+html[data-shell='spatial'] .ig-diff-head code {
+  font: 600 var(--fs-2) var(--font-mono);
+}
+html[data-shell='spatial'] .ig-evidence {
+  padding: 8px 12px 0 28px;
+  font-size: var(--fs-1);
+}
+html[data-shell='spatial'] .ig-diff > .ig-note,
+html[data-shell='spatial'] .ig-diff > .sw-quiet {
+  padding: 8px 12px;
+}
+html[data-shell='spatial'] .ig-hunk {
+  margin: 8px 10px 10px;
+  border-color: var(--ide-line);
+  border-radius: 8px;
+  background: var(--ide-editor);
+}
+html[data-shell='spatial'] .ig-hunk-head {
+  padding: 5px 10px;
+  font: var(--fs-1) var(--font-mono);
+  color: var(--ide-muted);
+}
+html[data-shell='spatial'] .ig-lines {
+  font: var(--fs-2)/1.65 var(--font-mono);
+  max-height: 460px;
+}
+html[data-shell='spatial'] .ig-lines .l-add {
+  background: rgb(var(--th-diff-added-rgb) / 0.22);
+  box-shadow: inset 3px 0 0 rgb(var(--th-diff-added-rgb) / 0.7);
+  color: color-mix(in srgb, var(--th-diff-added), var(--fg-0) 90%);
+}
+html[data-shell='spatial'] .ig-lines .l-del {
+  background: rgb(var(--th-diff-removed-rgb) / 0.24);
+  box-shadow: inset 3px 0 0 rgb(var(--th-diff-removed-rgb) / 0.75);
+  color: color-mix(in srgb, var(--th-diff-removed), var(--fg-0) 80%);
+}
+.ig-tests {
+  margin: 0 10px 12px;
+  padding: 4px 0 6px;
+  border: 1px solid var(--ide-line);
+  border-radius: 10px;
+  background: var(--ide-raised);
+}
+.ig-tests-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px 8px;
+}
+.ig-tests-head h4 {
+  margin: 0;
+  font: 600 var(--fs-3) var(--font-ui);
+  color: var(--ide-text);
+}
+.ig-tests-icon {
+  display: grid;
+  place-items: center;
+  color: var(--ide-faint);
+}
+.ig-tests.v-pass .ig-tests-icon {
+  color: var(--ide-green);
+}
+.ig-tests.v-fail .ig-tests-icon {
+  color: var(--ide-red);
+}
+.ig-tests-sum {
+  font: var(--fs-2) var(--font-ui);
+  color: var(--ide-text-2);
+}
+html[data-shell='spatial'] .ig-test {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  margin: 0 8px;
+  padding: 7px 6px;
+  border-top: 1px solid var(--ide-line);
+  font-size: var(--fs-2);
+}
+html[data-shell='spatial'] .ig-test code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--fs-2) var(--font-mono);
+  color: var(--ide-text);
+}
+.ig-test-icon {
+  display: grid;
+  place-items: center;
+  color: var(--ide-faint);
+}
+.ig-test.v-pass .ig-test-icon,
+.ig-test.v-pass .ig-test-result {
+  color: var(--ide-green);
+}
+.ig-test.v-fail .ig-test-icon,
+.ig-test.v-fail .ig-test-result {
+  color: var(--ide-red);
+}
+.ig-test-result {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 22ch;
+}
+.ig-test-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ide-muted);
+  white-space: nowrap;
+}
+.ig-tests-note {
+  margin: 4px 14px 6px;
+  font: var(--fs-1)/1.45 var(--font-ui);
+  color: var(--ide-faint);
+}
+@container (max-width: 520px) {
+  html[data-shell='spatial'] .ig-test {
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+  }
+  .ig-test-by {
+    display: none;
+  }
+}
+.ig-more {
+  margin: 0 10px 10px;
+  border: 1px solid var(--ide-line);
+  border-radius: 10px;
+}
+.ig-more > summary {
+  padding: 10px 14px;
+  font: 500 var(--fs-2) var(--font-ui);
+  color: var(--ide-muted);
+  cursor: pointer;
+  list-style-position: inside;
+}
+.ig-more[open] > summary {
+  border-bottom: 1px solid var(--ide-line);
+}
+html[data-shell='spatial'] .ig-panel-sec {
+  font-size: var(--fs-2);
+}
+html[data-shell='spatial'] .ig-foot {
+  padding: 4px 18px 16px;
+  font-size: var(--fs-1);
+}
+
+/* ------------------------------------------------------------------ inspector: Tasks, Requests, Runtime */
+html[data-shell='spatial'] .team-tasks-view .team-head {
+  padding: 14px 16px 10px;
+}
+.team-objective-line {
+  font: var(--fs-3)/1.5 var(--font-ui);
+  color: var(--ide-text-2);
+  margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+html[data-shell='spatial'] .team-task-line {
+  font-size: var(--fs-3);
+}
+html[data-shell='spatial'] .managed-tool {
+  background: var(--ide-panel);
+}
+/* the terminal's tab names it; its own line keeps the folder, the state and End session */
+.ide-shell .tm-head > svg:first-child,
+.ide-shell .tm-head > .sw-ph-title {
+  display: none;
+}
+/* a project path in a reply opens the file */
+.room-path {
+  display: inline;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--dp-raised);
+  color: var(--ide-gold-hi, var(--accent-strong));
+  font: 0.92em var(--font-mono);
+  cursor: pointer;
+}
+.room-path:hover {
+  background: rgb(var(--id-rgb) / 0.12);
+  text-decoration: underline;
+}
+.room-path.task {
+  font: 600 0.92em var(--font-mono);
+}
+/* a long message shows its first lines until opened */
+html[data-shell='spatial'] .managed-message-text.folded {
+  display: -webkit-box;
+  -webkit-line-clamp: 9;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, #000 70%, transparent); /* mask */
+}
+.room-fold {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--ide-gold-hi, var(--accent-strong));
+  font: 500 var(--fs-2) var(--font-ui);
+  cursor: pointer;
+}
+.room-fold:hover {
+  text-decoration: underline;
+}
+.ig-next {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 10px 0 0;
+  font: var(--fs-2)/1.5 var(--font-ui);
+  color: var(--ide-text-2);
+}
+.ig-next svg {
+  flex: none;
+  align-self: center;
+  color: var(--ide-gold);
+}
+.ig-next.st-conflict svg,
+.ig-next.st-failed svg {
+  color: var(--ide-red);
+}
+.ig-next.st-integrated svg {
+  color: var(--ide-green);
+}
+
+/* ------------------------------------------------------------------ review round 1 (2026-10-11) */
+/* the conversation's folder line moves into its title's tooltip; the review card and Tasks say what is next */
+.ide-shell .shared-room .managed-scope {
+  display: none;
+}
+html[data-shell='spatial'] .room-composer textarea::-webkit-resizer {
+  display: none;
+}
+html[data-shell='spatial'] .team-action > span:nth-child(2) {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+/* identity tiles: solid, like the reference's agent marks (identity: the slot colour lightened and darkened, and the white ink on it, keep their literals) */
+.room-tile:not(.you) {
+  border-color: color-mix(in srgb, var(--ident, #9a9792) 70%, #ffffff 10%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ident, #9a9792) 82%, #ffffff 6%), color-mix(in srgb, var(--ident, #9a9792) 62%, #0b0c0e));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.18), 0 2px 8px rgb(var(--th-shade-rgb) / calc(0.35 * var(--th-shade-k)));
+}
+.room-tile:not(.you) .agent-mark,
+.room-tile:not(.you) .agent-mark * {
+  fill: rgba(255, 255, 255, 0.94); /* identity */
+  stroke: rgba(255, 255, 255, 0.94); /* identity */
+}
+/* the inspector: one meta line, the diff kept to about a third of the screen so the test results show */
+.ig-hero-meta {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+}
+html[data-shell='spatial'] .ig-hero-meta .ig-route {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-shell='spatial'] .ig-hero-meta > * {
+  flex: none;
+}
+html[data-shell='spatial'] .ig-hero-meta > .ig-route {
+  flex: 0 1 auto;
+}
+html[data-shell='spatial'] .ig-diff {
+  max-height: 36vh;
+  overflow: auto;
+}
+html[data-shell='spatial'] .ig-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0;
+  padding: 7px 12px 0;
+  list-style: none;
+  font-size: var(--fs-1);
+  color: var(--ide-muted);
+}
+html[data-shell='spatial'] .ig-hunk {
+  margin: 8px 8px 8px;
+}
+html[data-shell='spatial'] .ig-approve.btn.primary {
+  height: 36px;
+  font-weight: 600;
+}
+/* the composer never scrolls sideways: the message box grows downward only */
+html[data-shell='spatial'] .room-composer.ag-composer {
+  overflow: hidden;
+}
+html[data-shell='spatial'] .room-composer textarea {
+  min-width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+html[data-shell='spatial'] .ig-diff {
+  max-height: 30vh;
+}
+.ig-hero {
+  padding: 15px 16px 12px;
+}
+.ig-hero-desc {
+  -webkit-line-clamp: 2;
+  margin: 7px 0 8px;
+}
+.ig-next {
+  margin-top: 8px;
+}
+.ig-filesum {
+  padding: 11px 16px 6px;
+}
+html[data-shell='spatial'] .ig-file {
+  min-height: 30px;
+}
+html[data-shell='spatial'] .room-composer.ag-composer {
+  align-self: stretch;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+}
+html[data-shell='spatial'] .room-recipients {
+  min-width: 0;
+  max-width: 100%;
+}
+/* the hunk note lives in the checkbox's tooltip in the Build workspace */
+.ide-shell .ig-diff > .ig-hunk-note {
+  display: none;
+}
+html[data-shell='spatial'] .ig-diff {
+  max-height: 28vh;
+}
+
+/* ------------------------------------------------------------------ review round 2 (2026-10-11) */
+html[data-shell='spatial'] .managed-message-text.folded.short {
+  -webkit-line-clamp: 3;
+  mask-image: linear-gradient(180deg, #000 55%, transparent); /* mask */
+}
+/* the composer's tick boxes (2026-11-13, in place of the recipients menu and @) */
+html[data-shell='spatial'] .room-tick {
+  border-color: var(--ide-line-2);
+  background: rgb(var(--th-veil-rgb) / 0.03);
+  color: var(--ide-text-2);
+  font: 500 var(--fs-1) var(--font-ui);
+}
+html[data-shell='spatial'] .room-tick:hover:not(.off) {
+  border-color: var(--ide-line-3);
+  color: var(--ide-text);
+}
+html[data-shell='spatial'] .room-tick:has(input:checked) {
+  color: var(--ide-text);
+}
+html[data-shell='spatial'] :is(.room-ticks-to, .room-tick-role, .room-ticks-note) {
+  color: var(--ide-faint);
+}
+html[data-shell='spatial'] .room-ticks-note.none {
+  color: var(--ide-text-2);
+}
+html[data-shell='spatial'] .room-composer.ag-composer {
+  padding: 8px 8px 6px 12px;
+}
+html[data-shell='spatial'] .team-action > span:nth-child(2) {
+  -webkit-line-clamp: 1;
+}
+/* the inspector: the diff flows (no inner cap) and its long lines wrap; the test results stay pinned at the bottom */
+html[data-shell='spatial'] .ig-diff {
+  max-height: none;
+  overflow: visible;
+}
+html[data-shell='spatial'] .ig-lines {
+  max-height: none;
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+html[data-shell='spatial'] .ig-lines .l-more {
+  color: var(--ide-faint);
+  font-style: italic;
+}
+/* pinned under the files, in a panel tall enough to show both; in a low one it follows them (2026-12-23) */
+@container panel (min-height: 420px) {
+  html[data-shell='spatial'] .ig-tests {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    margin-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 -14px 24px rgb(var(--th-shade-rgb) / calc(0.45 * var(--th-shade-k)));
+  }
+}
+.ig-route-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-shell='spatial'] .ig-hero-meta .ig-route {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ig-hero-title h3 {
+  font-size: var(--fs-4);
+}
+.ig-hero-actions {
+  min-width: 164px;
+}
+html[data-shell='spatial'] .ig-approve.btn.primary,
+html[data-shell='spatial'] .ig-request.btn {
+  height: 34px;
+}
+html[data-shell='spatial'] .room-composer .ag-composer-bar {
+  flex-wrap: nowrap;
+}
+html[data-shell='spatial'] .room-composer .room-bar-note {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-shell='spatial'] .room-composer .ag-composer-bar > .grow {
+  display: none;
+}
+html[data-shell='spatial'] .room-composer .room-send.btn {
+  flex: none;
+}
+.ig-tests-head h4 {
+  white-space: nowrap;
+}
+.ig-tests-sum {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- reading text size (2026-10-11, ScaleControls.tsx) */
+/* Conversation text grows with the text size while the panel chrome (headers, rosters, composers) keeps its size. */
+html[data-shell='spatial'] .managed-transcript {
+  zoom: var(--reading-scale, 1);
+}

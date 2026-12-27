@@ -1,0 +1,255 @@
+From: Agentic OS maintainer <maintainer@example.com>
+Date: Fri, 25 Dec 2026 02:30:00 -0500
+Subject: [PATCH] Agentic OS local patch 0013: start with the Codex that is
+ installed
+
+Codex 0.180.0 has no tools.view_image setting (it became features.view_image) and quits on a -c field it does not know, so every headless call failed after a 25 s wait. The switches now follow `codex features list`, and a Codex that ended is reported at once (codex_stopped).
+---
+ dashboard/headless_stdio.py        |  2 ++
+ dashboard/plugin_api.py            | 50 +++++++++++++++++++++++-----
+ tests/test_agentic_os_patches.py   | 68 ++++++++++++++++++++++++++++++++++++++
+ tests/test_headless_stdio.py       |  3 +-
+ tests/test_real_codex_isolation.py |  2 ++
+ 5 files changed, 115 insertions(+), 10 deletions(-)
+
+diff --git a/dashboard/headless_stdio.py b/dashboard/headless_stdio.py
+index a66f5a92..8be3b9d0 100644
+--- a/dashboard/headless_stdio.py
++++ b/dashboard/headless_stdio.py
+@@ -175,6 +175,8 @@ def error_category(exc: BaseException) -> str:
+     crossing the pipe."""
+     if isinstance(exc, ProtocolError):
+         return "protocol"
++    if type(exc).__name__ == "CodexStopped":  # patch 0013: by name, the backend is loaded as its own module
++        return "codex_stopped"
+     text = str(exc).lower()
+     if any(k in text for k in ("token_revoked", "401", "unauthorized", "not signed", "invalidated", "re-authenticate")):
+         return "auth"
+diff --git a/dashboard/plugin_api.py b/dashboard/plugin_api.py
+index c5f07a5a..907499ce 100644
+--- a/dashboard/plugin_api.py
++++ b/dashboard/plugin_api.py
+@@ -809,10 +809,15 @@ _CL: dict = {"proc": None, "notifs": [], "seq": 0, "thread_id": None}
+ _CL_LOCK = threading.Lock()
+ 
+ 
++# Agentic OS patch 0013: a Codex that refuses its own launch (an argument it no longer knows) quits in milliseconds.
++class CodexStopped(RuntimeError):
++    """The app-server process ended before it answered."""
++
++
+ def _cl_send(obj: dict) -> None:
+     proc = _CL["proc"]
+     if proc is None or proc.poll() is not None:
+-        raise RuntimeError("codex app-server no disponible")
++        raise CodexStopped("codex app-server no disponible")
+     proc.stdin.write(json.dumps(obj) + "\n")
+     proc.stdin.flush()
+ 
+@@ -884,6 +889,7 @@ def _cl_request(method: str, params: dict, timeout: float = 30.0):
+     rid = _CL["seq"]
+     _cl_send({"jsonrpc": "2.0", "id": rid, "method": method, "params": params})
+     t0 = time.time()
++    ended: list = []
+     while time.time() - t0 < timeout:
+         # Escanear por id: el pruner de _cl_reader borra el inicio del buffer, así
+         # que una posición `start` puede quedar stale y perder la respuesta.
+@@ -892,6 +898,13 @@ def _cl_request(method: str, params: dict, timeout: float = 30.0):
+                 if "error" in m:
+                     raise RuntimeError(str(m["error"].get("message") or m["error"])[:400])
+                 return m.get("result")
++        # Agentic OS patch 0013: stop waiting once the process is gone (one more pass reads what it said last).
++        if ended:
++            raise CodexStopped(f"codex app-server: {method}, exit code {ended[0]}")
++        proc = _CL.get("proc")
++        code = proc.poll() if proc is not None else None
++        if code is not None:
++            ended.append(code)
+         time.sleep(0.1)
+     raise TimeoutError(f"codex app-server: {method} sin respuesta")
+ 
+@@ -972,6 +985,32 @@ def _cl_stop_proc() -> None:
+             pass
+ 
+ 
++# Agentic OS patch 0013: what the hidden headless thread must not have. Codex ends at once on a -c field it does not
++# know, and it renames them (0.180.0 has features.view_image, not tools.view_image), so the switches follow the
++# features this Codex lists: one it does not list cannot be on. Unreadable list: every switch is sent, and a Codex
++# that refuses one refuses the call.
++_HEADLESS_OFF = ("apps", "shell_tool", "multi_agent", "plugins", "browser_use", "computer_use", "view_image")
++
++
++def _cl_headless_off(binary: str, env: dict) -> list[str]:
++    listed: set = set()
++    try:
++        done = subprocess.run([binary, "features", "list"], stdin=subprocess.DEVNULL, capture_output=True,
++                              text=True, encoding="utf-8", errors="replace", timeout=10, env=env)
++        if done.returncode == 0:
++            listed = {line.split()[0] for line in done.stdout.splitlines() if line.strip()}
++    except Exception:  # noqa: BLE001
++        pass
++    known = "shell_tool" in listed
++    args: list[str] = []
++    for name in _HEADLESS_OFF:
++        if not known or name in listed:
++            args += ["-c", f"features.{name}=false"]
++        elif name == "view_image":
++            args += ["-c", "tools.view_image=false"]  # Codex before it became a feature
++    return args
++
++
+ def _cl_spawn(binary: str, extra: list[str]) -> None:
+     env = os.environ.copy()
+     # Agentic OS patch 0005: join PATH with os.pathsep, and add ~/.npm-global/bin only where it exists.
+@@ -988,14 +1027,7 @@ def _cl_spawn(binary: str, extra: list[str]) -> None:
+     if os.environ.get("TALK_DESKTOP_HEADLESS_CLIENT_ONLY") == "1":
+         # An external audio client delegates work to Hermes, not this hidden
+         # Codex thread. Keep the existing desktop/server delegation lane intact.
+-        args += ["-c", "features.apps=false",
+-                 "-c", "features.shell_tool=false",
+-                 "-c", "features.multi_agent=false",
+-                 "-c", "features.plugins=false",
+-                 "-c", "features.browser_use=false",
+-                 "-c", "features.computer_use=false",
+-                 "-c", 'web_search="disabled"',
+-                 "-c", "tools.view_image=false"]
++        args += [*_cl_headless_off(binary, env), "-c", 'web_search="disabled"']
+     args += extra
+     proc = subprocess.Popen(
+         args,
+diff --git a/tests/test_agentic_os_patches.py b/tests/test_agentic_os_patches.py
+index 64df4752..04535d56 100644
+--- a/tests/test_agentic_os_patches.py
++++ b/tests/test_agentic_os_patches.py
+@@ -21,6 +21,41 @@ from test_plugin_api import PLUGIN_API, load_unit  # noqa: E402
+ HEADLESS = "TALK_DESKTOP_HEADLESS_CLIENT_ONLY"
+ 
+ 
++CODEX_0180 = """apps                     stable             true
++shell_tool               stable             true
++multi_agent              deprecated         true
++plugins                  stable             true
++browser_use              stable             true
++computer_use             stable             true
++view_image               stable             true
++"""
++
++
++def headless_off(listing, code=0):
++    """_cl_headless_off against a Codex whose `features list` prints `listing` (an exception is raised instead)."""
++    asked = []
++
++    def run(argv, **kw):
++        asked.append(argv)
++        if isinstance(listing, BaseException):
++            raise listing
++        return SimpleNamespace(returncode=code, stdout=listing)
++
++    ns = load_unit(PLUGIN_API, "_cl_headless_off")
++    ns["_HEADLESS_OFF"] = headless_off_names()
++    ns["subprocess"] = SimpleNamespace(DEVNULL=-2, run=run)
++    args = ns["_cl_headless_off"]("C:/codex/codex.exe", {})
++    assert asked == [["C:/codex/codex.exe", "features", "list"]]
++    assert args[::2] == ["-c"] * (len(args) // 2)
++    return args[1::2]
++
++
++def headless_off_names():
++    import ast
++    tree = ast.parse(PLUGIN_API.read_text(encoding="utf-8"))
++    return next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and n.targets[0].id == "_HEADLESS_OFF")
++
++
+ def ensure_ns(config_read, monkeypatch):
+     """_cl_ensure plus the real _cl_spawn, with a fake Popen that records every command line."""
+     ns = load_unit(PLUGIN_API, "_cl_ensure")
+@@ -38,6 +73,7 @@ def ensure_ns(config_read, monkeypatch):
+         threading=SimpleNamespace(Thread=lambda **kw: SimpleNamespace(start=lambda: None)),
+         _cl_reader=lambda *a: None,
+         _cl_request=request,
++        _cl_headless_off=lambda binary, env: ["-c", "features.shell_tool=false"],
+     )
+     ns.update(shared, _codex_binary=lambda: "C:/codex/codex.exe", _cl_spawn=spawn["_cl_spawn"],
+               _headless=lambda: os.environ.get(HEADLESS) == "1",
+@@ -60,6 +96,37 @@ def test_headless_relaunches_app_server_with_every_configured_mcp_server_disable
+     assert ns["_CL"]["mcp_off"] == sorted(names)
+ 
+ 
++def test_headless_switches_follow_the_features_codex_lists():
++    everything = [f"features.{n}=false" for n in ("apps", "shell_tool", "multi_agent", "plugins", "browser_use", "computer_use", "view_image")]
++    assert headless_off(CODEX_0180) == everything, "0.180.0 refuses tools.view_image and ends"
++    older = CODEX_0180.replace("view_image               stable             true\n", "")
++    assert headless_off(older) == [*everything[:-1], "tools.view_image=false"], "before it was a feature"
++    dropped = CODEX_0180.replace("multi_agent              deprecated         true\n", "")
++    assert headless_off(dropped) == [a for a in everything if "multi_agent" not in a], "a dropped feature is not sent"
++
++
++@pytest.mark.parametrize("listing,code", [("", 0), ("error: unknown command", 0), (CODEX_0180, 2), (OSError("no"), 0), (TimeoutError("slow"), 0)])
++def test_an_unreadable_feature_list_still_sends_every_switch(listing, code):
++    assert len(headless_off(listing, code)) == len(headless_off_names())
++
++
++def test_a_codex_that_ended_is_reported_at_once_not_after_the_timeout():
++    import time
++    ns = load_unit(PLUGIN_API, "_cl_request")
++
++    class CodexStopped(RuntimeError):
++        pass
++
++    ns.update(_CL={"seq": 0, "notifs": [], "proc": SimpleNamespace(poll=lambda: 1)}, _cl_send=lambda obj: None, CodexStopped=CodexStopped)
++    t0 = time.time()
++    with pytest.raises(CodexStopped, match="exit code 1"):
++        ns["_cl_request"]("initialize", {}, timeout=25)
++    assert time.time() - t0 < 5
++    # what it said before it ended still counts
++    ns["_cl_send"] = lambda obj: ns["_CL"]["notifs"].append({"id": obj["id"], "result": "last words"})
++    assert ns["_cl_request"]("initialize", {}, timeout=25) == "last words"
++
++
+ def test_headless_without_mcp_servers_launches_once(monkeypatch):
+     ns, captured, _ = ensure_ns({"config": {}}, monkeypatch)
+     ns["_cl_ensure"]()
+@@ -263,6 +330,7 @@ def test_failed_start_after_realtime_start_stops_the_tracked_thread():
+     (RuntimeError("codex live: an MCP server is not disabled for the voice thread; refusing"), "isolation"),
+     (RuntimeError("codex no encontrado (PATH del servicio sin ~/.npm-global/bin)"), "codex_missing"),
+     (TimeoutError("codex live: sin SDP de respuesta"), "timeout"),
++    (type("CodexStopped", (RuntimeError,), {})("codex app-server: initialize, exit code 1"), "codex_stopped"),
+     (RuntimeError("something else"), "backend"),
+ ])
+ def test_errors_carry_a_fixed_category_and_never_the_backend_text(exc, code):
+diff --git a/tests/test_headless_stdio.py b/tests/test_headless_stdio.py
+index 28c564ad..2a279dfe 100644
+--- a/tests/test_headless_stdio.py
++++ b/tests/test_headless_stdio.py
+@@ -166,9 +166,10 @@ def test_app_server_headless_tool_fences_are_opt_in(monkeypatch):
+         threading=SimpleNamespace(Thread=lambda **kw: SimpleNamespace(start=lambda: None)),
+         _cl_reader=lambda *a: None,
+         _cl_request=lambda *a, **k: None,
++        _cl_headless_off=lambda binary, env: ["-c", "features.shell_tool=false", "-c", "features.browser_use=false"],
+     )
+     # _cl_spawn now builds the app-server command line; it shares the stubs above.
+-    spawn.update({k: ns[k] for k in ("_CL", "os", "Path", "subprocess", "threading", "_cl_reader", "_cl_request")})
++    spawn.update({k: ns[k] for k in ("_CL", "os", "Path", "subprocess", "threading", "_cl_reader", "_cl_request", "_cl_headless_off")})
+     monkeypatch.delenv("TALK_DESKTOP_HEADLESS_CLIENT_ONLY", raising=False)
+     ns["_cl_ensure"]()
+     assert not any("features.shell_tool=false" == x for x in captured[0])
+diff --git a/tests/test_real_codex_isolation.py b/tests/test_real_codex_isolation.py
+index 9a4e703e..b3c63fcc 100644
+--- a/tests/test_real_codex_isolation.py
++++ b/tests/test_real_codex_isolation.py
+@@ -169,6 +169,7 @@ def test_hidden_voice_thread_cannot_reach_mcp_servers(isolated, tmp_path, monkey
+     report = {"isolated": isolated, "error": repr(error) if error else None, "turn_completed": turn_done,
+               "verified_disabled": statuses, "servers_started": sorted(records), "tool_calls": calls,
+               "model_requests": len(MockResponses.seen),
++              "tools_offered": sorted({t for s in MockResponses.seen for t in s["tools"]}),
+               "mcp_tools_offered": sorted({t for s in MockResponses.seen for t in s["tools"] if any(n.lower() in t.lower() for n in NAMES)}),
+               "declined_requests": backend._CL.get("declined", 0), "raw_mcp_tool": getattr(MockResponses, "raw", None), "leftover_stand_ins_ended": leftover,
+               "seconds": round(time.time() - t0, 1)}
+@@ -179,5 +180,6 @@ def test_hidden_voice_thread_cannot_reach_mcp_servers(isolated, tmp_path, monkey
+         assert statuses == len(NAMES), "Codex confirmed every configured MCP server disabled on the thread"
+         assert records == {}, "no stand-in MCP server was ever started"
+         assert report["mcp_tools_offered"] == [], "the model was offered no MCP tool"
++        assert "view_image" not in report["tools_offered"], "nor the tool that opens image files"
+     else:
+         assert records, "control: without the isolation Codex starts the configured MCP servers"
+-- 

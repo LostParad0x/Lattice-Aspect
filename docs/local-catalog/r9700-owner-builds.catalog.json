@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "engines": [
+    {
+      "id": "strata-r9700",
+      "name": "Strata (HIP engine) on the R9700",
+      "kind": "strata",
+      "homepage": "https://github.com/Niko1221/Strata",
+      "licence": "MIT",
+      "hardware": { "vendor": "amd", "deviceIds": ["7551"], "minVramGiB": 30 },
+      "notes": ["Strata Terminal 0.2.7 with HIP engine 0.1.52, started by the owner's own launcher."],
+      "linked": { "endpoint": "strata-flash-next" }
+    },
+    {
+      "id": "vllm-dflash-r9700",
+      "name": "vLLM with DFlash2 in Docker on the R9700",
+      "kind": "vllm",
+      "homepage": "https://github.com/vllm-project/vllm",
+      "licence": "Apache-2.0",
+      "hardware": { "vendor": "amd", "deviceIds": ["7551"], "minVramGiB": 30 },
+      "notes": ["A container built on this PC (image mbea-qwen38-dflash:2026.10.1), run in Docker Desktop through the WSL GPU bridge and started by the owner's own settings."],
+      "linked": { "endpoint": "qwen-27b-dflash" }
+    }
+  ],
+  "models": [
+    {
+      "id": "qwen38-flash-next-gsq-iq3xxs",
+      "name": "Qwen3.8 Flash Next GSQ-RCO IQ3_XXS",
+      "kind": "text",
+      "source": { "kind": "local", "from": "Strata's own download; MTP tensors from Qwen/Qwen3.8-Flash-Next at de4b8e4d43b917e7706784d8bb445c9af86a3540" },
+      "quantization": "IQ3_XXS",
+      "contextTokens": 262144,
+      "files": [
+        { "path": "Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf", "role": "shard", "bytes": 47039860096, "sha256": "219ea929900dfa9ef091f3aa473fdba6874b65fcb36526d7d851ac9e95856d15" },
+        { "path": "Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf", "role": "shard", "bytes": 28800138432 },
+        { "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf", "role": "projector", "bytes": 907543008 }
+      ]
+    },
+    {
+      "id": "qwen38-27b-mxfp4-dflash2",
+      "name": "Qwen3.8 27B MXFP4 with the DFlash2 FP8 draft",
+      "kind": "text",
+      "source": { "kind": "local", "from": "amd/Qwen3.8-27B-Quark-AWQ-MXFP4 and tcclaviger/Qwen3.8-27B-DFlash2-FP8, kept inside the WSL distribution" },
+      "contextTokens": 262144,
+      "files": []
+    },
+    {
+      "id": "qwen38-27b-q6k-qkv8-mtp",
+      "name": "Qwen3.8 27B Q6_K QKV8 with MTP head",
+      "kind": "text",
+      "source": { "kind": "local", "from": "GGUF files already on this PC" },
+      "quantization": "Q6_K",
+      "files": [
+        { "path": "Qwen3.8-27B-Q6_K-QKV8-MTP.gguf", "role": "model", "bytes": 23183967552 },
+        { "path": "Qwen3.8-27B-Q6_K-QKV8.gguf", "role": "model", "bytes": 22732646784 },
+        { "path": "mmproj-Qwen3.8-27B-F16.gguf", "role": "projector", "bytes": 927607008 }
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "strata-flash-next-262k",
+      "name": "Flash Next on Strata · 262,144 window",
+      "engine": "strata-r9700",
+      "model": "qwen38-flash-next-gsq-iq3xxs",
+      "hardware": { "vendor": "amd", "deviceIds": ["7551"], "minVramGiB": 30 },
+      "settings": { "contextTokens": 262144, "kvCacheType": "q8_0", "concurrentRequests": 1, "speculative": { "method": "mtp" } },
+      "measured": {
+        "on": "AMD Radeon AI PRO R9700 (32 GB), Windows 11",
+        "at": "2026-10-27",
+        "by": "Strata's installation validation on this PC",
+        "source": "installation-validation.md, 2026-10-27",
+        "build": "Strata Terminal 0.2.7, HIP engine 0.1.52",
+        "servedWindow": 262144,
+        "speeds": [
+          { "promptTokens": 57, "decodeTokPerSec": 92.3 },
+          { "promptTokens": 119988, "prefillTokPerSec": 1472.1 },
+          { "promptTokens": 239990, "prefillTokPerSec": 1221.1 }
+        ],
+        "notes": [
+          "92.3 is sustained decode over 2,048 generated tokens, greedy, thinking off.",
+          "First token after 196.8 s at 239,990 prompt tokens and after 81.7 s at 119,988.",
+          "MTP draft acceptance 65%.",
+          "Records placed early, in the middle and late were all recalled at 128K and at 262K."
+        ]
+      },
+      "notes": ["The KV cache is INT8 KV as Strata names it; q8_0 is the catalog's nearest name for it."]
+    },
+    {
+      "id": "qwen27-dflash-262k",
+      "name": "Qwen 27B with DFlash · 262,144 window",
+      "engine": "vllm-dflash-r9700",
+      "model": "qwen38-27b-mxfp4-dflash2",
+      "hardware": { "vendor": "amd", "deviceIds": ["7551"], "minVramGiB": 30 },
+      "settings": { "contextTokens": 262144, "concurrentRequests": 1, "speculative": { "method": "draft", "draftTokens": 7 } },
+      "measured": {
+        "on": "AMD Radeon AI PRO R9700 (32 GB), Windows 11",
+        "at": "2026-10-29",
+        "by": "The owner's 120K DFlash2 benchmark",
+        "source": "2026-10-29-120k-dflash2 report.txt, 2026-10-29",
+        "build": "mbea-qwen38-dflash:2026.10.1",
+        "servedWindow": 262144,
+        "speeds": [
+          { "promptTokens": 120000, "prefillTokPerSec": 2041, "decodeTokPerSec": 63.8 }
+        ],
+        "notes": [
+          "The speeds were measured on the earlier container, which served a 201,520 window with the same model and draft. The container run now serves 262,144 (first start 2026-11-04: 274,132 tokens of KV cache, up in 4 min 25 s).",
+          "Short-context decode from an earlier note: 144.9 tokens a second greedy, 147.6 sampled.",
+          "One request at a time; FP8 KV."
+        ]
+      }
+    },
+    {
+      "id": "qwen27-llamacpp-mtp-32k",
+      "name": "Qwen 27B on llama.cpp with MTP · 32,768 window",
+      "engine": "llama-cpp-winget",
+      "model": "qwen38-27b-q6k-qkv8-mtp",
+      "hardware": { "vendor": "amd", "deviceIds": ["7551"], "minVramGiB": 30 },
+      "settings": { "contextTokens": 32768, "gpuLayers": 999, "concurrentRequests": 1, "speculative": { "method": "mtp" }, "projector": false },
+      "measured": {
+        "on": "AMD Radeon AI PRO R9700 (32 GB), Windows 11",
+        "at": "2026-11-21",
+        "by": "Proof run G2 of the cockpit plan",
+        "source": "docs/LOCAL-COCKPIT-PLAN-2026-11-21.md, Gate results",
+        "build": "llama.cpp build 12395 (winget, Vulkan)",
+        "loadSeconds": 18.1,
+        "servedWindow": 32768,
+        "vramGiB": 23.8,
+        "speeds": [
+          { "promptTokens": 1617, "prefillTokPerSec": 743.1, "decodeTokPerSec": 50.1 },
+          { "promptTokens": 9558, "prefillTokPerSec": 790, "decodeTokPerSec": 47.7 }
+        ],
+        "notes": [
+          "Without MTP, the plain file with its vision projector decoded at 24.7 and 24.3 tokens a second at the same two depths.",
+          "Each figure is one run.",
+          "Card memory after load 24,375 MiB."
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "lattice-collab-relay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lattice Aspect relay and rendezvous service: a Circuit Relay v2 node for peers holding a service grant, expiring opaque rendezvous records and short-lived TURN credentials. It never sees project content.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "dist/main.js",
+  "bin": { "collab-relay": "dist/main.js" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --config vitest.config.ts --maxWorkers=2",
+    "start": "node dist/main.js serve"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@libp2p/circuit-relay-v2": "4.2.17",
+    "@libp2p/crypto": "5.2.0",
+    "@libp2p/identify": "4.1.18",
+    "@libp2p/interface": "3.4.0",
+    "@libp2p/noise": "17.0.7",
+    "@libp2p/peer-id": "6.0.18",
+    "@libp2p/ping": "3.1.17",
+    "@libp2p/tcp": "11.0.32",
+    "@libp2p/websockets": "10.1.25",
+    "@libp2p/yamux": "8.0.7",
+    "@multiformats/multiaddr": "13.0.3",
+    "libp2p": "3.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.4",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  },
+  "overrides": {
+    "multiformats": "14.0.5",
+    "ws": "8.21.3",
+    "netmask": "2.1.1"
+  }
+}

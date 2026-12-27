@@ -1,0 +1,400 @@
+/*
+ * Theme Studio's preview scenes: layout glue only (grids, gaps, sample sizes, and taking the app's overlays out of their
+ * fixed positions so they draw in place). Every look comes from the app's own classes; no colour literal belongs here,
+ * and text sizes stay on the type scale (docs/THEMES.md, "Colouring a stylesheet"). Every class starts with ths-.
+ */
+
+.ths-scene {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.ths-sample {
+  margin: 0;
+  font-size: var(--fs-0);
+  letter-spacing: 0.04em;
+}
+.ths-part {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  align-content: start;
+}
+.ths-part-title {
+  margin: 0;
+  font-size: var(--fs-0);
+}
+
+/* ------------------------------------------------------------------ Workspace */
+.ths-chrome-frame {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--dp-r-panel);
+}
+/* the sample top bar is far narrower than a real window's: its three parts sit in the flow and wrap, never overlap */
+.ths-chrome-frame .ths-top.ide-top.sw-top {
+  display: flex;
+  min-width: 0;
+  height: auto;
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.ths-top > .ide-top-start,
+.ths-top > .ide-top-mid,
+.ths-top > .ide-top-end {
+  position: static;
+  transform: none;
+  min-width: 0;
+}
+.ths-top > .ide-top-start {
+  flex: 1 1 360px;
+  flex-wrap: wrap;
+}
+.ths-top .ide-top-mid .ide-search.sw-search {
+  width: 100%;
+  max-width: 100%;
+}
+.ths-top > .ide-top-mid {
+  flex: 1 1 180px;
+}
+.ths-top > .ide-top-end {
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.ths-chrome-body {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  min-height: 0;
+}
+.ths-nav {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  max-height: 560px;
+}
+.ths-chrome-main {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  min-width: 0;
+  align-content: start;
+}
+.ths-dock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 10px minmax(0, 1fr);
+  height: 230px;
+  min-width: 0;
+}
+.ths-group {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.ths-sash {
+  position: relative;
+}
+.ths-sash-bar {
+  position: absolute;
+  inset: 0 3px;
+}
+.ths-palette-wrap {
+  justify-items: center;
+}
+.ths-palette {
+  width: 100%;
+  max-width: 640px;
+  max-height: none;
+}
+.ths-narrow .ths-top,
+.ths-narrow .ths-status {
+  flex-wrap: wrap;
+  height: auto;
+  row-gap: 6px;
+}
+.ths-narrow .ths-chrome-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ths-narrow .ths-nav {
+  max-height: 320px;
+}
+.ths-narrow .ths-dock {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 190px 10px 190px;
+  height: auto;
+}
+.ths-narrow .ths-sash-bar {
+  inset: 3px 0;
+}
+
+/* ------------------------------------------------------------------ Home and Usage */
+.ths-hm-stage {
+  height: auto;
+}
+.ths-hm {
+  height: auto;
+  overflow: visible;
+}
+.ths-narrow .ths-hm {
+  padding: 10px 12px;
+}
+.ths-narrow .hm-figures {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ths-narrow .ths-hm-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ths-up {
+  height: auto;
+  max-width: none;
+}
+.ths-narrow .ths-up .up-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ------------------------------------------------------------------ Issues and Releases */
+.ths-is {
+  display: grid;
+  gap: 14px;
+}
+.ths-is .is-board {
+  min-height: 0;
+}
+.ths-is-detail {
+  flex: none;
+}
+.ths-rl {
+  display: grid;
+  gap: 10px;
+}
+.ths-narrow .ths-is .is-board {
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+}
+
+/* ------------------------------------------------------------------ Conversation */
+.ths-convo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.ths-managed {
+  height: auto;
+  min-height: 0;
+}
+.ths-transcript {
+  flex: none;
+  max-height: none;
+  overflow: visible;
+}
+.ths-convo-side {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.ths-narrow .ths-convo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ------------------------------------------------------------------ Controls and overlays */
+.ths-ctls {
+  display: grid;
+  gap: 12px;
+}
+.ths-ctl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: start;
+}
+.ths-ctl-name {
+  flex: 0 0 min(100%, 140px);
+  margin: 4px 0 0;
+}
+.ths-ctl-cells {
+  flex: 1 1 28rem;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 8px;
+}
+.ths-ctl-cell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+}
+.ths-ctl-cell .field,
+.ths-ctl-cell input[type=range] {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+.ths-ctl-cell :is(.input, .select, .textarea) {
+  width: 100%;
+  box-sizing: border-box;
+}
+.ths-ctl-state {
+  font-size: var(--fs-0);
+}
+.ths-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.ths-overlays,
+.ths-states {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.ths-inplace {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+}
+.sw-menu.ths-inplace {
+  max-height: none;
+}
+.toasts.ths-inplace {
+  position: static;
+  pointer-events: auto;
+}
+.modal.ths-inplace {
+  width: min(560px, calc(100% - 24px));
+  max-height: none;
+}
+.ths-dim {
+  position: relative;
+  min-height: 250px;
+  overflow: hidden;
+  border-radius: var(--dp-r-card);
+}
+.modal-backdrop.ths-inplace-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.ths-states .sw-panel-unavailable {
+  height: auto;
+}
+.ths-narrow .ths-ctl-name {
+  flex-basis: 100%;
+}
+.ths-narrow .ths-overlays,
+.ths-narrow .ths-states {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ------------------------------------------------------------------ Code and terminal */
+.ths-code-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.ths-narrow .ths-code-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ths-editor {
+  padding: 6px 0;
+  border: 1px solid;
+  border-radius: var(--dp-r-card);
+  font-family: var(--font-mono);
+  font-size: var(--fs-1);
+  line-height: 1.6;
+  overflow-x: auto;
+}
+.ths-line {
+  display: flex;
+  white-space: pre;
+}
+.ths-gutter {
+  flex: none;
+  width: 2.4em;
+  padding-right: 1em;
+  text-align: right;
+  user-select: none;
+}
+.ths-src {
+  position: relative;
+  padding-right: 12px;
+}
+.ths-caret {
+  display: inline-block;
+  height: 1.2em;
+  margin-left: 1px;
+  border-left: 2px solid;
+  vertical-align: text-bottom;
+}
+.ths-swatches {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-0);
+}
+.ths-swatch-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: var(--dp-r-tag);
+}
+.ths-swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgb(var(--th-veil-rgb) / 0.3);
+}
+.ths-term {
+  padding: 10px 12px;
+  border-radius: var(--dp-r-card);
+  font-family: var(--font-mono);
+  font-size: var(--fs-1);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+.ths-cursor {
+  display: inline-block;
+  width: 0.6em;
+}
+.ths-ansi {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  white-space: normal;
+  font-size: var(--fs-0);
+}
+.ths-ansi-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.ths-ansi-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ths-ansi .ths-swatch {
+  width: 14px;
+  height: 14px;
+}
+.ths-narrow .ths-ansi {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}

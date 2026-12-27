@@ -1,0 +1,186 @@
+/*
+  The Hosting tab (package 7C), on the shared project tabs' language (shared-projects.css and tabkit/tabs.css). Every
+  colour and size is the theme's (docs/THEMES.md) or the type scale's: no literal here. A state is always said in words.
+*/
+.ho-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+  font-size: var(--fs-2);
+}
+.ho-facts dt {
+  color: var(--fg-2);
+}
+.ho-facts dd {
+  margin: 0;
+  color: var(--fg-0);
+  min-width: 0;
+}
+.ho-about {
+  color: var(--fg-2);
+  font-size: var(--fs-1);
+}
+p.ho-about {
+  margin: 4px 0 0;
+}
+.ho-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.ho-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.ho-row .input {
+  max-width: 320px;
+}
+.ho-form {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.ho-form .input {
+  max-width: 420px;
+}
+.ho-note {
+  margin: 0;
+}
+.ho-steps {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  counter-reset: ho-step;
+}
+.ho-steps li {
+  position: relative;
+  padding-left: 26px;
+  display: grid;
+  gap: 2px;
+  color: var(--fg-2);
+  counter-increment: ho-step;
+}
+.ho-steps li::before {
+  content: counter(ho-step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  display: grid;
+  place-items: center;
+  font: 600 var(--fs-0) var(--font-ui);
+}
+.ho-steps li.done {
+  color: var(--fg-1);
+}
+.ho-steps li.done::before {
+  content: '✓';
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.ho-steps li.now {
+  color: var(--fg-0);
+}
+.ho-steps li.now::before {
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+}
+.ho-steps li.off {
+  opacity: 0.6;
+}
+.ho-step-label {
+  font-weight: 600;
+}
+.ho-freeze-list {
+  margin: 8px 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-1);
+  color: var(--fg-1);
+}
+.ho-choices {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+.ho-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--radius-2, 8px);
+  cursor: pointer;
+}
+.ho-choice:has(input:checked) {
+  border-color: var(--accent-text);
+}
+.ho-choice:has(input:focus-visible) {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 1px;
+}
+.ho-choice.off {
+  cursor: default;
+  opacity: 0.75;
+}
+.ho-choice > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ho-sub {
+  margin: 10px 0 4px;
+  font: 600 var(--fs-1) var(--font-ui);
+  color: var(--fg-1);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ho-docs,
+.ho-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: var(--fs-2);
+}
+.ho-docs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ho-doc-path {
+  font-family: var(--font-mono);
+  color: var(--fg-0);
+}
+.ho-item {
+  padding: 8px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--radius-2, 8px);
+}
+.ho-item.pending {
+  border-color: var(--warn);
+}
+.ho-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ho-attention {
+  border-color: var(--warn);
+}

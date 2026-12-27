@@ -1,0 +1,669 @@
+/*
+  Shared projects (package 3A, 2026-11-22): the list, one project's detail, identity and connection, and their dialogs.
+  Built on the System and Connections panels' language (tools.css .sy-*, platform.css .pf-*): sections divided by a
+  hairline, small uppercase headings, plain rows, the app's buttons and fields. Every colour is the theme's (docs/THEMES.md):
+  no literal here. A state is always said in words; its dot only repeats it.
+*/
+.shp {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  container-type: inline-size;
+  background: var(--ide-panel, var(--panel-bg));
+}
+.shp-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-1);
+  color: var(--fg-2);
+}
+.shp-head h3 {
+  margin: 0;
+  font: 600 var(--fs-3) var(--font-ui);
+  color: var(--fg-0);
+}
+.shp-head .grow,
+.shp .grow {
+  flex: 1;
+}
+.shp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.shp-scroll:focus {
+  outline: none;
+}
+.shp-pad {
+  padding: 6px 4px 14px;
+}
+.shp-problem.shp-pad {
+  padding: 8px 12px 0;
+}
+.shp-quiet {
+  margin: 0;
+  padding: 14px 12px;
+  color: var(--fg-3);
+  font-size: var(--fs-2);
+}
+.shp-sec {
+  padding: 10px 12px 8px;
+}
+.shp-sec + .shp-sec {
+  border-top: 1px solid var(--line-0);
+}
+.shp-sec h4,
+.shp-preview h4,
+.shp-once h4 {
+  margin: 4px 0 6px;
+  font: 600 var(--fs-0) var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.shp-sec p,
+.shp-form p {
+  margin: 0 0 8px;
+  font-size: var(--fs-2);
+  line-height: 1.5;
+  color: var(--fg-1);
+}
+.shp-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 4px;
+  font: 600 var(--fs-4) var(--font-ui);
+  color: var(--fg-0);
+}
+.shp-title svg {
+  color: var(--accent-text);
+}
+.shp-back {
+  margin-bottom: 4px;
+}
+
+/* banners: something the person may need to act on, above the list */
+.shp-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 12px;
+  padding: 8px 10px;
+  border: 1px solid rgb(var(--th-status-warn-rgb) / 0.35);
+  border-radius: var(--dp-r-card);
+  background: rgb(var(--th-status-warn-rgb) / 0.08);
+  color: var(--fg-1);
+  font-size: var(--fs-2);
+  line-height: 1.45;
+}
+.shp-banner.bad {
+  border-color: rgb(var(--th-status-danger-rgb) / 0.45);
+  background: rgb(var(--th-status-danger-rgb) / 0.08);
+}
+.shp-msgs {
+  padding: 4px 8px 0;
+}
+.shp-msgs .shp-banner {
+  margin: 6px 4px;
+}
+.shp-banner svg {
+  flex: none;
+  color: var(--warn);
+}
+.shp-stale,
+.shp-error {
+  margin: 6px 12px;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.shp-error {
+  color: var(--warn);
+}
+.shp-sec .shp-error,
+.shp-sec .shp-stale {
+  margin: 0 0 8px;
+}
+
+/* a state: its word, with a dot of the signal colour before it */
+.shp-tone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-1);
+  color: var(--fg-1);
+  white-space: nowrap;
+}
+.shp-tone i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg-3);
+}
+.shp-tone.ok i {
+  background: var(--ok);
+}
+.shp-tone.busy i {
+  background: var(--info);
+}
+.shp-tone.warn i {
+  background: var(--warn);
+}
+.shp-tone.bad i {
+  background: var(--danger);
+}
+.shp-tone.bad {
+  color: var(--danger);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shp-tone.busy i {
+    animation: shp-pulse 1.4s ease-in-out infinite;
+  }
+}
+@keyframes shp-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* the list */
+.shp-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0 8px;
+}
+.shp-list > li + li {
+  margin-top: 6px;
+}
+.shp-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-card);
+  background: var(--dp-raised);
+  color: var(--fg-1);
+  font: var(--fs-2) var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.shp-row:hover {
+  background: var(--dp-raised-hi);
+  border-color: var(--line-2);
+}
+.shp-row:focus-visible,
+.shp-choice input:focus-visible + span,
+.shp-scroll button:focus-visible {
+  outline: 2px solid rgb(var(--id-hi-rgb) / 0.8);
+  outline-offset: 1px;
+}
+.shp-row-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.shp-row-head b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--fg-0);
+}
+.shp-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.shp-row-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.shp-row-pending {
+  font-size: var(--fs-1);
+  color: var(--accent-text);
+}
+.shp-row-error {
+  font-size: var(--fs-1);
+  color: var(--warn);
+}
+.shp-empty-actions {
+  justify-content: center;
+  margin-top: 10px;
+}
+
+/* ids stand in for names: a mark and a short id, the whole id in the tooltip */
+.shp-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.shp-id code {
+  font: var(--fs-1) var(--font-mono);
+  color: var(--fg-1);
+}
+
+/* detail */
+.shp-state {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.shp-next {
+  max-width: 72ch;
+}
+.shp-actions {
+  margin: 8px 0 6px;
+}
+.shp-people,
+.shp-devices,
+.shp-invites,
+.shp-pending {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.shp-people > li {
+  padding: 6px 0;
+  border-top: 1px solid var(--line-0);
+}
+.shp-people > li:first-child {
+  border-top: 0;
+}
+.shp-person {
+  font-size: var(--fs-2);
+  margin-bottom: 4px;
+}
+.shp-devices > li,
+.shp-invites > li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-height: 30px;
+  padding: 2px 0 2px 14px;
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.shp-sec > .shp-devices > li,
+.shp-invites > li {
+  padding-left: 0;
+  border-top: 1px solid var(--line-0);
+}
+.shp-sec > .shp-devices > li:first-child,
+.shp-invites > li:first-child {
+  border-top: 0;
+}
+.shp-pending > li {
+  position: relative;
+  padding: 2px 0 2px 12px;
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+}
+.shp-pending > li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.75em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--fg-3);
+}
+.shp-content {
+  padding: 4px 12px 10px;
+}
+
+/*
+  The page's composition (integration pass), as the Issues detail composes it (issues.css .is-d-cols, .is-sec): grouped
+  sections as cards, one column in a narrow panel and two side by side once there is room, and the whole page held to a
+  readable measure at very wide sizes instead of a narrow column stranded in one corner of a 3440 panel.
+*/
+.shp-page {
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
+}
+/*
+  Inside a project's workspace the header and the tabs sit at the left edge, so the first tab's cards start under them
+  instead of being centred far from them in a very wide panel (seen in the installed app at 3440, 2026-11-23).
+*/
+.shp-scroll.has-ws .shp-page {
+  max-width: 1760px;
+  margin-inline: 0;
+}
+.shp-identity.shp-page {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px 14px;
+}
+.shp-identity > .shp-problem,
+.shp-identity > .shp-quiet {
+  margin: 0;
+}
+.shp-cols {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.shp-col {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+@container (min-width: 980px) {
+  .shp-cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  /* a project: its summary and actions beside its members, the members the wider */
+  .shp-detail .shp-cols {
+    grid-template-columns: minmax(320px, 1fr) minmax(0, 1.55fr);
+  }
+}
+.shp-card {
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--ide-line, var(--th-border-hair));
+  border-radius: var(--fr-card-r, var(--dp-r-card));
+  background: var(--fr-glass-2, var(--dp-raised));
+}
+.shp-card > h4:first-child,
+.shp-card > .shp-title:first-child {
+  margin-top: 0;
+}
+.shp-card h4 {
+  margin: 4px 0 8px;
+  font: 600 var(--fs-0) var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.shp-card p {
+  margin: 0 0 8px;
+  font-size: var(--fs-2);
+  line-height: 1.5;
+  color: var(--fg-1);
+  max-width: 78ch;
+}
+.shp-card > p:last-child,
+.shp-card > .tl-row:last-child {
+  margin-bottom: 0;
+}
+.shp-card .sy-dl + h4,
+.shp-card .sy-dl + .tl-row,
+.shp-card .sy-dl + p {
+  margin-top: 14px;
+}
+.shp-state-card .shp-title {
+  font-size: var(--fs-3);
+}
+.shp-detail {
+  display: grid;
+  gap: 10px;
+  padding: 4px 8px 10px;
+}
+.shp-detail-head {
+  padding: 0 4px;
+}
+.shp-detail-head .shp-title {
+  margin-top: 2px;
+}
+
+/* a member: the name they chose, marked as theirs and with any hint, always beside the short id */
+.shp-name {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  min-width: 0;
+}
+.shp-name b {
+  font-weight: 600;
+  color: var(--fg-0);
+  overflow-wrap: anywhere;
+}
+.shp-chosen {
+  font-size: var(--fs-0);
+  color: var(--fg-3);
+}
+.shp-hint {
+  margin-left: 6px;
+  font-size: var(--fs-0);
+  color: var(--warn);
+}
+.shp-name .shp-hint {
+  margin-left: 0;
+}
+.shp-role {
+  font-size: var(--fs-1);
+  color: var(--fg-2);
+}
+.shp-person {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.shp-card .shp-nodev {
+  margin: 2px 0 0 14px;
+}
+.shp-people > li.focus,
+.shp-invites > li.focus {
+  margin-inline: -6px;
+  padding-inline: 6px;
+  border-radius: var(--dp-r-ctl);
+  /* what a notification was about: the app's own accent (never an identity hue), with aria-current saying it in words */
+  background: rgb(var(--th-accent-base-rgb) / 0.08);
+  box-shadow: inset 2px 0 0 rgb(var(--th-accent-base-rgb) / 0.7);
+}
+
+/* the host's addresses in a join preview, each with its kind */
+.shp-hostaddrs {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+.shp-hostaddrs > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 3px 0;
+}
+.shp-hostaddrs code {
+  font: var(--fs-1) var(--font-mono);
+  color: var(--fg-1);
+}
+
+/* forms and dialogs */
+.shp-form .field {
+  margin-bottom: 10px;
+}
+/* in a wide panel a form keeps a readable width instead of stretching its fields across the screen */
+.shp-identity .shp-form,
+.shp-connection .shp-form,
+.shp-connection .shp-sec > p {
+  max-width: 760px;
+}
+.shp-sec .sy-dl + h4,
+.shp-sec .sy-dl + .tl-row {
+  margin-top: 14px;
+}
+.shp-form .sy-dl + p {
+  margin-top: 10px;
+}
+.shp-fieldset {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+.shp-fieldset > legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+.shp-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+  cursor: pointer;
+}
+.shp-choice input {
+  flex: none;
+  margin-top: 3px;
+}
+.shp-choice b {
+  font-weight: 600;
+  color: var(--fg-0);
+}
+.shp-choice.off {
+  cursor: default;
+  color: var(--fg-3);
+}
+.shp-choice.off b {
+  color: var(--fg-2);
+}
+.shp-choice code {
+  font: var(--fs-1) var(--font-mono);
+}
+.shp-addresses,
+.shp-sub {
+  margin: 0 0 4px 22px;
+}
+.shp-port {
+  max-width: 360px;
+  margin-top: 6px;
+}
+.shp-preview {
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--dp-r-card);
+  background: var(--dp-well);
+}
+.shp-preview ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+  font-size: var(--fs-2);
+  color: var(--fg-1);
+}
+.shp-preview .sy-dl {
+  margin-bottom: 8px;
+}
+.shp-invite-text {
+  width: 100%;
+  font: var(--fs-1) var(--font-mono);
+  word-break: break-all;
+}
+.shp-checks {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.shp-problem {
+  margin-top: 6px;
+  align-items: flex-start;
+  line-height: 1.45;
+}
+.shp-foot-note {
+  max-width: 60%;
+  color: var(--fg-2);
+}
+
+/* a comparison code: large and in its groups, to be read out */
+.shp-code {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 4px 0 10px;
+}
+.shp-code span {
+  padding: 6px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+  font: 600 24px/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--fg-0);
+}
+.shp-devcode {
+  padding: 6px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+  font: var(--fs-2) var(--font-mono);
+  color: var(--fg-0);
+  user-select: all;
+  word-break: break-all;
+}
+.shp-details pre {
+  max-height: 320px;
+  overflow: auto;
+  padding: 8px;
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+  color: var(--fg-1);
+  font-family: var(--font-mono);
+  white-space: pre-wrap;
+}
+
+@container (max-width: 520px) {
+  .shp-head .seg {
+    order: 3;
+  }
+  .shp-code span {
+    font-size: 20px;
+  }
+}
+
+/* package Z2: the link and the typed code, and how this PC is reached from other networks */
+.shp-link {
+  font: var(--fs-1) var(--font-mono);
+}
+/* package Z3: the short invite code, large enough to read out, selectable whole */
+.shp-invite-code {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--dp-r-ctl);
+  background: var(--dp-well);
+  font: 600 var(--fs-3) var(--font-mono);
+  letter-spacing: 0.1em;
+  color: var(--fg-0);
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.shp-reach {
+  margin: 6px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-1);
+  border-left: 3px solid var(--line-2);
+  border-radius: var(--dp-r-card);
+  background: var(--dp-well);
+}
+.shp-reach.ok { border-left-color: var(--ok); }
+.shp-reach.warn { border-left-color: var(--warn); }
+.shp-reach h4 {
+  margin: 0 0 6px;
+}
+.shp-reach p {
+  margin: 4px 0;
+}
+.shp-reach ul {
+  margin: 2px 0 6px;
+  padding-left: 18px;
+}

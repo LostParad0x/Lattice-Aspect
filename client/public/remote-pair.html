@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0b0d" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Lattice Aspect" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <title>Lattice Aspect · Pair this device</title>
+    <!-- The remote door's pairing page (2026-10-22): no inline script (the page policy is script-src 'self'). -->
+    <style>
+      :root {
+        --bg-0: #0a0b0d;
+        --bg-2: #14161a;
+        --line: rgba(255, 255, 255, 0.08);
+        --fg-0: #f1f2f4;
+        --fg-1: #c9ccd2;
+        --fg-2: #9198a2;
+        --accent: #e89b35;
+        --accent-strong: #ffb655;
+        --danger: #f0506e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: radial-gradient(120% 80% at 50% 0%, #17191d 0%, var(--bg-0) 62%);
+        color: var(--fg-1);
+        font: 16px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      main {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+      }
+      .card {
+        width: min(440px, 100%);
+        padding: 28px 26px 24px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(232, 155, 53, 0.06), rgba(20, 22, 26, 0.94) 38%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 60px rgba(0, 0, 0, 0.45);
+      }
+      .mark {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--fg-2);
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .mark i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 12px rgba(232, 155, 53, 0.6);
+      }
+      h1 {
+        margin: 14px 0 6px;
+        color: var(--fg-0);
+        font-size: 22px;
+        font-weight: 600;
+      }
+      p {
+        margin: 0 0 16px;
+        color: var(--fg-2);
+        font-size: 15px;
+      }
+      label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--fg-1);
+        font-size: 14px;
+      }
+      input {
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.3);
+        color: var(--fg-0);
+        font: inherit;
+      }
+      input:focus {
+        outline: none;
+        border-color: rgba(232, 155, 53, 0.6);
+      }
+      button {
+        width: 100%;
+        min-height: 50px;
+        margin-top: 14px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--accent);
+        color: #1a1206;
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.55;
+      }
+      button.quiet {
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--fg-1);
+      }
+      .code {
+        margin: 6px 0 14px;
+        padding: 18px 0;
+        border: 1px solid rgba(232, 155, 53, 0.35);
+        border-radius: 12px;
+        background: rgba(0, 0, 0, 0.32);
+        color: var(--accent-strong);
+        font: 600 40px/1 ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+        letter-spacing: 0.14em;
+        text-align: center;
+      }
+      .wait {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--fg-2);
+        font-size: 14px;
+      }
+      .wait i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: pulse 1.4s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.25;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .wait i {
+          animation: none;
+        }
+      }
+      .hint {
+        margin: 14px 0 0;
+        font-size: 13px;
+      }
+      .error {
+        margin: 12px 0 0;
+        color: var(--danger);
+        font-size: 14px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+    <script src="/remote-pair.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <div class="card">
+        <div class="mark"><i></i> Lattice Aspect · remote access</div>
+
+        <section id="start">
+          <h1>Pair this device</h1>
+          <p>Remote access to Lattice Aspect on your PC. You approve this device there, once.</p>
+          <form id="form">
+            <label for="name">Device name</label>
+            <input id="name" name="name" maxlength="40" value="iPad" autocomplete="off" autocapitalize="words" required />
+            <button id="pair" type="submit">Pair</button>
+          </form>
+          <p class="hint">On an iPad, you can first add Lattice Aspect to the Home Screen (Share, then Add to Home Screen) and pair from there: the Home Screen app keeps its own sign-in.</p>
+        </section>
+
+        <section id="code" hidden>
+          <h1>Approve this code</h1>
+          <p>On your PC, in Lattice Aspect, click the gear (Settings) in the left rail and approve this code under Remote access. It is also in Needs you, the bell at the top right.</p>
+          <div class="code" id="code-text" aria-live="polite"></div>
+          <div class="wait"><i></i> <span id="wait-text">Waiting for approval on the PC…</span></div>
+        </section>
+
+        <section id="done" hidden>
+          <h1 id="done-title">Not paired</h1>
+          <p id="done-text"></p>
+          <button id="again" class="quiet" type="button">Start again</button>
+        </section>
+
+        <p class="error" id="error" role="alert" hidden></p>
+      </div>
+    </main>
+  </body>
+</html>

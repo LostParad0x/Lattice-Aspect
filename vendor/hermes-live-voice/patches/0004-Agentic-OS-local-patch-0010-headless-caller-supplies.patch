@@ -1,0 +1,90 @@
+From de2995c30d37d530850777afaa0851c7012357cf Mon Sep 17 00:00:00 2001
+From: "Agentic OS (local)" <noreply@localhost>
+Date: Mon, 2 Nov 2026 13:55:26 -0500
+Subject: [PATCH 4/4] Agentic OS local patch 0010: headless caller supplies the
+ voice's instructions
+
+---
+ dashboard/headless_stdio.py      |  6 +++++-
+ dashboard/plugin_api.py          |  6 ++++--
+ tests/test_agentic_os_patches.py | 22 ++++++++++++++++++++++
+ 3 files changed, 31 insertions(+), 3 deletions(-)
+
+diff --git a/dashboard/headless_stdio.py b/dashboard/headless_stdio.py
+index f167619..aec0926 100644
+--- a/dashboard/headless_stdio.py
++++ b/dashboard/headless_stdio.py
+@@ -81,11 +81,15 @@ class HeadlessSessions:
+                 raise ProtocolError("Invalid voice")
+             if language not in ("en", "es", "de"):
+                 raise ProtocolError("Unsupported language")
++            instructions = params.get("instructions")
++            if instructions is not None and (not isinstance(instructions, str) or not (1 <= len(instructions) <= 16000)):
++                raise ProtocolError("Invalid instructions")
+             # Agentic OS patch 0008 (PR #29 review P2): a start that fails after Codex accepted
+             # thread/realtime/start must not leave that session running untracked. Stop the backend's
+             # current thread on every failure path before reporting the error.
+             try:
+-                result = self.backend._codexlive_start(profile, voice, offer, language)
++                result = (self.backend._codexlive_start(profile, voice, offer, language, instructions) if instructions
++                          else self.backend._codexlive_start(profile, voice, offer, language))
+                 if not isinstance(result, dict):
+                     raise RuntimeError("Codex returned an invalid session")
+                 tid = result.get("threadId")
+diff --git a/dashboard/plugin_api.py b/dashboard/plugin_api.py
+index 05c1671..7948e09 100644
+--- a/dashboard/plugin_api.py
++++ b/dashboard/plugin_api.py
+@@ -1204,7 +1204,7 @@ def _rejected_field_name(message: str) -> str | None:
+     return m.group(1) if m else None
+ 
+ 
+-def _codexlive_start(profile: str | None, voice: str, offer: str, language: str = "en") -> dict:
++def _codexlive_start(profile: str | None, voice: str, offer: str, language: str = "en", instructions: str | None = None) -> dict:
+     language = _normalize_language(language)
+     settings = _talk_settings()
+     live_model = str(settings.get("liveModel") or "gpt-live-1-codex").strip()
+@@ -1214,7 +1214,9 @@ def _codexlive_start(profile: str | None, voice: str, offer: str, language: str
+     client_managed = str(settings.get("delegation") or "client").strip().lower() != "server"
+     _cl_ensure()
+     tid = _cl_thread_ensure(language)
+-    persona = _codexlive_persona(profile, language)
++    # Agentic OS patch 0010: a headless caller may supply the whole persona and delegation policy (its own app's voice),
++    # instead of the Hermes host identity; the language directive still follows it.
++    persona = (instructions + _language_directive(language)) if instructions else _codexlive_persona(profile, language)
+     params = {
+         "threadId": tid,
+         "transport": {"type": "webrtc", "sdp": offer},
+diff --git a/tests/test_agentic_os_patches.py b/tests/test_agentic_os_patches.py
+index 52cfb09..1c43282 100644
+--- a/tests/test_agentic_os_patches.py
++++ b/tests/test_agentic_os_patches.py
+@@ -260,3 +260,25 @@ def test_errors_carry_a_fixed_category_and_never_the_backend_text(exc, code):
+     reply = _json.loads(out.getvalue().splitlines()[0])
+     assert reply["error"]["code"] == code
+     assert str(exc) not in out.getvalue()
++
++
++def test_headless_instructions_replace_the_host_persona():
++    headless = load_headless()
++    calls = []
++    backend = SimpleNamespace(_talk_settings=lambda: {"delegation": "client"}, _profile_home=lambda p: None,
++                              _codexlive_start=lambda *a: calls.append(a) or {"answer": "v=0", "threadId": "t1", "version": "v3", "handoff": "client"},
++                              _codexlive_stop=lambda t: None, _CL={})
++    bridge = headless.HeadlessSessions(backend)
++    bridge.dispatch("plugin/realtime/start", {"model": "gpt-live-1-codex", "offer": "v=0", "instructions": "You are the voice of Agentic OS."})
++    assert calls[-1][-1] == "You are the voice of Agentic OS."
++    with pytest.raises(headless.ProtocolError):
++        headless.HeadlessSessions(backend).dispatch("plugin/realtime/start", {"model": "gpt-live-1-codex", "offer": "v=0", "instructions": "x" * 16001})
++
++
++def test_codexlive_start_uses_supplied_instructions_as_the_prompt():
++    from test_plugin_api import _start_ns
++    ns, sent = _start_ns("client", [])
++    ns["_language_directive"] = lambda lang: " [lang]"
++    ns["_codexlive_persona"] = lambda p, lang: "HOST PERSONA"
++    ns["_codexlive_start"](None, "cove", "v=0", "en", "You are the voice of Agentic OS.")
++    assert sent[0]["prompt"] == "You are the voice of Agentic OS. [lang]"
+-- 
+2.56.0.windows.4
+

@@ -1,0 +1,530 @@
+From a518b598b33434737c2f3285a65aa628b26eb602 Mon Sep 17 00:00:00 2001
+From: "Agentic OS (local)" <noreply@localhost>
+Date: Mon, 2 Nov 2026 13:40:43 -0500
+Subject: [PATCH 1/4] Agentic OS local patches: headless MCP isolation,
+ declined server requests, failed-start cleanup, Windows
+ PATH/binary/HERMES_HOME
+
+Local only; not for upstream (the owner, 2026-11-02).
+---
+ dashboard/headless_stdio.py      |  19 ++-
+ dashboard/plugin_api.py          | 121 +++++++++++++++-
+ tests/test_agentic_os_patches.py | 241 +++++++++++++++++++++++++++++++
+ tests/test_headless_stdio.py     |   7 +
+ 4 files changed, 379 insertions(+), 9 deletions(-)
+ create mode 100644 tests/test_agentic_os_patches.py
+
+diff --git a/dashboard/headless_stdio.py b/dashboard/headless_stdio.py
+index 365a2b2..7f8d4c3 100644
+--- a/dashboard/headless_stdio.py
++++ b/dashboard/headless_stdio.py
+@@ -81,12 +81,19 @@ class HeadlessSessions:
+                 raise ProtocolError("Invalid voice")
+             if language not in ("en", "es", "de"):
+                 raise ProtocolError("Unsupported language")
+-            result = self.backend._codexlive_start(profile, voice, offer, language)
+-            if not isinstance(result, dict):
+-                raise RuntimeError("Codex returned an invalid session")
+-            tid = result.get("threadId")
+-            if not isinstance(tid, str) or not tid or not result.get("answer"):
+-                raise RuntimeError("Codex returned an incomplete session")
++            # Agentic OS patch 0008 (PR #29 review P2): a start that fails after Codex accepted
++            # thread/realtime/start must not leave that session running untracked. Stop the backend's
++            # current thread on every failure path before reporting the error.
++            try:
++                result = self.backend._codexlive_start(profile, voice, offer, language)
++                if not isinstance(result, dict):
++                    raise RuntimeError("Codex returned an invalid session")
++                tid = result.get("threadId")
++                if not isinstance(tid, str) or not tid or not result.get("answer"):
++                    raise RuntimeError("Codex returned an incomplete session")
++            except BaseException:
++                self.backend._codexlive_stop(getattr(self.backend, "_CL", {}).get("thread_id"))
++                raise
+             if result.get("handoff") != "client" or result.get("version") != "v3":
+                 self.backend._codexlive_stop(tid)
+                 raise RuntimeError("Client-managed V3 handoff was not negotiated")
+diff --git a/dashboard/plugin_api.py b/dashboard/plugin_api.py
+index a8851ae..05c1671 100644
+--- a/dashboard/plugin_api.py
++++ b/dashboard/plugin_api.py
+@@ -85,7 +85,8 @@ except ImportError:  # pragma: no cover
+ router = APIRouter() if APIRouter else None
+ _log = logging.getLogger("hermes.plugins.talk-desktop")
+ 
+-_PROFILES_ROOT = Path.home() / ".hermes" / "profiles"
++# Agentic OS patch 0001: honour HERMES_HOME (Windows installs live in %LOCALAPPDATA%\hermes, not ~/.hermes).
++_PROFILES_ROOT = Path(os.environ.get("HERMES_HOME") or (Path.home() / ".hermes")) / "profiles"
+ _MINT_LOCK = threading.Lock()
+ 
+ 
+@@ -816,6 +817,32 @@ def _cl_send(obj: dict) -> None:
+     proc.stdin.flush()
+ 
+ 
++def _headless() -> bool:
++    return os.environ.get("TALK_DESKTOP_HEADLESS_CLIENT_ONLY") == "1"
++
++
++# Agentic OS patch 0002: the hidden headless thread may ask for nothing. Every server-to-client request
++# (command/file/permission approvals, dynamic tool calls, user input, forms) is declined or refused at once,
++# instead of being left unanswered in the buffer.
++_DECLINE_REQUESTS = frozenset({
++    "item/commandExecution/requestApproval",
++    "item/fileChange/requestApproval",
++    "item/permissions/requestApproval",
++})
++
++
++def _cl_decline(msg: dict) -> None:
++    if msg.get("method") in _DECLINE_REQUESTS:
++        reply = {"jsonrpc": "2.0", "id": msg["id"], "result": {"decision": "decline"}}
++    else:
++        reply = {"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32601, "message": "refused by the headless voice relay"}}
++    try:
++        _cl_send(reply)
++    except Exception:  # noqa: BLE001
++        pass
++    _CL["declined"] = int(_CL.get("declined") or 0) + 1
++
++
+ def _cl_reader(proc) -> None:
+     try:
+         for line in proc.stdout:
+@@ -823,9 +850,13 @@ def _cl_reader(proc) -> None:
+             if not line:
+                 continue
+             try:
+-                _CL["notifs"].append(json.loads(line))
++                msg = json.loads(line)
+             except Exception:  # noqa: BLE001
+                 continue
++            if _headless() and isinstance(msg, dict) and "method" in msg and "id" in msg:
++                _cl_decline(msg)
++                continue
++            _CL["notifs"].append(msg)
+             if len(_CL["notifs"]) > 6000:
+                 del _CL["notifs"][:2000]
+     except Exception:  # noqa: BLE001
+@@ -851,6 +882,10 @@ def _cl_request(method: str, params: dict, timeout: float = 30.0):
+ 
+ def _codex_binary() -> str | None:
+     """Resuelve el binario de codex aunque el PATH del servicio no traiga ~/.npm-global/bin."""
++    # Agentic OS patch 0003: an explicit binary (on Windows the native codex.exe, not the npm .cmd shim) wins.
++    configured = (os.environ.get("TALK_CODEX_BINARY") or "").strip()
++    if configured:
++        return configured if Path(configured).is_file() else None
+     try:
+         found = shutil.which("codex")
+     except Exception:  # noqa: BLE001
+@@ -863,6 +898,8 @@ def _codex_binary() -> str | None:
+                  Path("/usr/bin/codex")):
+         if cand.exists():
+             return str(cand)
++    if os.name == "nt":
++        return None
+     try:
+         out = subprocess.run(["bash", "-lc", "command -v codex"], capture_output=True, text=True, timeout=10)
+         if out.returncode == 0 and out.stdout.strip():
+@@ -879,8 +916,52 @@ def _cl_ensure() -> None:
+     binary = _codex_binary()
+     if not binary:
+         raise RuntimeError("codex no encontrado (PATH del servicio sin ~/.npm-global/bin)")
++    _cl_spawn(binary, [])
++    if _headless():
++        # Agentic OS patch 0004: -c feature flags do not switch off MCP servers the user configured, and the
++        # hidden thread could call them (PR #29 review). Ask Codex for its effective MCP servers, then restart
++        # the app-server with every one of them disabled before any thread exists.
++        effective = (_cl_request("config/read", {}, timeout=20) or {}).get("config")
++        servers = effective.get("mcp_servers") if isinstance(effective, dict) else None
++        names = sorted(servers) if isinstance(servers, dict) else []
++        for name in names:
++            if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", name):
++                _cl_stop_proc()
++                raise RuntimeError("codex live: an MCP server name cannot be disabled safely; refusing the voice session")
++        _CL["mcp_off"] = names
++        if names:
++            _cl_stop_proc()
++            extra = []
++            for name in names:
++                extra += ["-c", f"mcp_servers.{name}.enabled=false"]
++            _cl_spawn(binary, extra)
++
++
++def _cl_stop_proc() -> None:
++    proc = _CL.get("proc")
++    _CL["proc"] = None
++    if proc is None:
++        return
++    try:
++        proc.stdin.close()
++    except Exception:  # noqa: BLE001
++        pass
++    try:
++        proc.wait(timeout=5)
++    except Exception:  # noqa: BLE001
++        try:
++            proc.kill()
++            proc.wait(timeout=5)
++        except Exception:  # noqa: BLE001
++            pass
++
++
++def _cl_spawn(binary: str, extra: list[str]) -> None:
+     env = os.environ.copy()
+-    env["PATH"] = (str(Path.home() / ".npm-global" / "bin") + ":" + env.get("PATH", "")).strip(":")
++    # Agentic OS patch 0005: join PATH with os.pathsep, and add ~/.npm-global/bin only where it exists.
++    npm_bin = Path.home() / ".npm-global" / "bin"
++    if npm_bin.is_dir():
++        env["PATH"] = os.pathsep.join(p for p in (str(npm_bin), env.get("PATH", "")) if p)
+     # clave: la lane de voz usa la SUSCRIPCIÓN (auth.json), no una API key de entorno
+     env.pop("OPENAI_API_KEY", None)
+     env.pop("CODEX_API_KEY", None)
+@@ -899,6 +980,7 @@ def _cl_ensure() -> None:
+                  "-c", "features.computer_use=false",
+                  "-c", 'web_search="disabled"',
+                  "-c", "tools.view_image=false"]
++    args += extra
+     proc = subprocess.Popen(
+         args,
+         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+@@ -1058,6 +1140,9 @@ def _cl_thread_ensure(language: str = "en") -> str:
+                 "client performs all real work. Never run tools, browse, "
+                 "execute commands or read files. Reply only: skip."
+             ),
++            # Agentic OS patch 0006: the same MCP servers off at thread level too, and minimal reasoning.
++            "config": {"model_reasoning_effort": "low",
++                       **{f"mcp_servers.{name}.enabled": False for name in _CL.get("mcp_off") or []}},
+         })
+     if want:
+         body["model"] = want
+@@ -1065,12 +1150,42 @@ def _cl_thread_ensure(language: str = "en") -> str:
+     tid = ((th or {}).get("thread") or {}).get("id")
+     if not tid:
+         raise RuntimeError("codex: no se pudo crear el thread")
++    if _os.environ.get("TALK_DESKTOP_HEADLESS_CLIENT_ONLY") == "1":
++        _cl_verify_mcp_disabled(tid)
+     _CL["thread_id"] = tid
+     _CL["thread_model"] = want
+     _CL["thread_language"] = language
+     return tid
+ 
+ 
++def _cl_verify_mcp_disabled(thread_id: str) -> int:
++    """Agentic OS patch 0007: prove, from Codex itself, that no MCP server can run on the hidden thread.
++
++    Every server Codex reports for this thread must be ``disabled`` with no tools; anything else (or no answer)
++    refuses the voice session before any audio starts. Returns how many servers were confirmed disabled.
++    """
++    seen: list[dict] = []
++    cursor = None
++    for _ in range(20):
++        params = {"threadId": thread_id, "detail": "toolsAndAuthOnly"}
++        if cursor:
++            params["cursor"] = cursor
++        page = _cl_request("mcpServerStatus/list", params, timeout=20) or {}
++        seen += [s for s in (page.get("data") or []) if isinstance(s, dict)]
++        cursor = page.get("nextCursor")
++        if not cursor:
++            break
++    else:
++        raise RuntimeError("codex live: MCP server status did not finish listing; refusing the voice session")
++    reported = {str(s.get("name")) for s in seen}
++    live = [s.get("name") for s in seen if s.get("runtimeStatus") != "disabled" or s.get("tools")]
++    missing = [n for n in (_CL.get("mcp_off") or []) if n not in reported]
++    if live or missing:
++        raise RuntimeError("codex live: an MCP server is not disabled for the voice thread; refusing the voice session")
++    _CL["mcp_verified"] = len(seen)
++    return len(seen)
++
++
+ # Campos opcionales de thread/realtime/start que se pueden omitir si el app-server (más viejo)
+ # los rechaza. Clave normalizada (sin "_", minúsculas) -> campos a quitar juntos.
+ _RT_DROPPABLE = {
+diff --git a/tests/test_agentic_os_patches.py b/tests/test_agentic_os_patches.py
+new file mode 100644
+index 0000000..8e6e840
+--- /dev/null
++++ b/tests/test_agentic_os_patches.py
+@@ -0,0 +1,241 @@
++"""Regression tests for the Agentic OS patch series on the headless worker (local only, not upstream).
++
++Each test loads the real backend functions from dashboard/plugin_api.py with stub globals, the same way
++test_plugin_api.py does, so no Codex binary, network or credential is involved.
++"""
++from __future__ import annotations
++
++import importlib.util
++import os
++import re
++import sys
++from pathlib import Path
++from types import SimpleNamespace
++
++import pytest
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / "tests"))
++from test_plugin_api import PLUGIN_API, load_unit  # noqa: E402
++
++HEADLESS = "TALK_DESKTOP_HEADLESS_CLIENT_ONLY"
++
++
++def ensure_ns(config_read, monkeypatch):
++    """_cl_ensure plus the real _cl_spawn, with a fake Popen that records every command line."""
++    ns = load_unit(PLUGIN_API, "_cl_ensure")
++    spawn = load_unit(PLUGIN_API, "_cl_spawn")
++    captured, stopped = [], []
++    proc = SimpleNamespace(poll=lambda: None)
++
++    def request(method, params, timeout=30):
++        return config_read if method == "config/read" else None
++
++    shared = dict(
++        _CL={"proc": None, "notifs": [], "thread_id": None},
++        os=os, Path=Path, re=re,
++        subprocess=SimpleNamespace(PIPE=-1, DEVNULL=-2, Popen=lambda argv, **kw: (captured.append((argv, kw)) or proc)),
++        threading=SimpleNamespace(Thread=lambda **kw: SimpleNamespace(start=lambda: None)),
++        _cl_reader=lambda *a: None,
++        _cl_request=request,
++    )
++    ns.update(shared, _codex_binary=lambda: "C:/codex/codex.exe", _cl_spawn=spawn["_cl_spawn"],
++              _headless=lambda: os.environ.get(HEADLESS) == "1",
++              _cl_stop_proc=lambda: stopped.append(True))
++    spawn.update(shared)
++    monkeypatch.setenv(HEADLESS, "1")
++    return ns, captured, stopped
++
++
++def test_headless_relaunches_app_server_with_every_configured_mcp_server_disabled(monkeypatch):
++    names = ["3dsmax", "blender", "fusion_360", "home_assistant", "maya", "node_repl", "openaiDeveloperDocs", "pixellab"]
++    ns, captured, stopped = ensure_ns({"config": {"mcp_servers": {n: {"command": "x"} for n in names}}}, monkeypatch)
++    ns["_cl_ensure"]()
++    assert len(captured) == 2, "probe launch, then the launch with MCP servers disabled"
++    assert stopped, "the probe app-server is stopped before relaunching"
++    argv = captured[1][0]
++    for n in names:
++        assert f"mcp_servers.{n}.enabled=false" in argv
++    assert "features.shell_tool=false" in argv
++    assert ns["_CL"]["mcp_off"] == sorted(names)
++
++
++def test_headless_without_mcp_servers_launches_once(monkeypatch):
++    ns, captured, _ = ensure_ns({"config": {}}, monkeypatch)
++    ns["_cl_ensure"]()
++    assert len(captured) == 1
++    assert ns["_CL"]["mcp_off"] == []
++
++
++def test_unsafe_mcp_server_name_refuses_the_session(monkeypatch):
++    ns, captured, stopped = ensure_ns({"config": {"mcp_servers": {"bad name; rm": {}}}}, monkeypatch)
++    with pytest.raises(RuntimeError, match="cannot be disabled safely"):
++        ns["_cl_ensure"]()
++    assert stopped
++
++
++def test_desktop_mode_is_unchanged(monkeypatch):
++    ns, captured, _ = ensure_ns({"config": {"mcp_servers": {"maya": {}}}}, monkeypatch)
++    monkeypatch.delenv(HEADLESS)
++    ns["_cl_ensure"]()
++    assert len(captured) == 1
++    assert not any(a.startswith("mcp_servers.") for a in captured[0][0])
++
++
++def test_child_env_has_no_api_keys_and_a_windows_safe_path(monkeypatch, tmp_path):
++    ns, captured, _ = ensure_ns({"config": {}}, monkeypatch)
++    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-real")
++    monkeypatch.setenv("CODEX_API_KEY", "sk-test-not-real")
++    monkeypatch.setenv("PATH", "first-entry")
++    monkeypatch.setattr(Path, "home", staticmethod(lambda: tmp_path))
++    ns["_cl_ensure"]()
++    env = captured[0][1]["env"]
++    assert "OPENAI_API_KEY" not in env and "CODEX_API_KEY" not in env
++    assert env["PATH"] == "first-entry", "no ':' prefix and no missing ~/.npm-global/bin entry"
++    (tmp_path / ".npm-global" / "bin").mkdir(parents=True)
++    ns["_CL"]["proc"] = None
++    ns["_cl_ensure"]()
++    assert captured[1][1]["env"]["PATH"] == os.pathsep.join([str(tmp_path / ".npm-global" / "bin"), "first-entry"])
++
++
++def thread_ns(mcp_off, monkeypatch):
++    ns = load_unit(PLUGIN_API, "_cl_thread_ensure")
++    sent, verified = [], []
++    ns.update(_CL={"thread_id": None, "mcp_off": mcp_off}, _agent_model=lambda: None, os=os, Path=Path,
++              _cl_request=lambda method, body, timeout: (sent.append(body) or {"thread": {"id": "tid-1"}}),
++              _cl_verify_mcp_disabled=lambda tid: verified.append(tid) or len(mcp_off))
++    monkeypatch.setenv(HEADLESS, "1")
++    return ns, sent, verified
++
++
++def test_thread_start_disables_mcp_servers_lowers_effort_and_verifies(monkeypatch):
++    ns, sent, verified = thread_ns(["maya", "node_repl"], monkeypatch)
++    assert ns["_cl_thread_ensure"]("en") == "tid-1"
++    cfg = sent[0]["config"]
++    assert cfg["mcp_servers.maya.enabled"] is False and cfg["mcp_servers.node_repl.enabled"] is False
++    assert cfg["model_reasoning_effort"] == "low"
++    assert sent[0]["approvalPolicy"] == "untrusted" and sent[0]["ephemeral"] is True
++    assert verified == ["tid-1"]
++
++
++def verify_ns(pages, mcp_off):
++    ns = load_unit(PLUGIN_API, "_cl_verify_mcp_disabled")
++    asked = []
++
++    def request(method, params, timeout=20):
++        asked.append((method, params))
++        return pages[len(asked) - 1]
++
++    ns.update(_CL={"mcp_off": mcp_off}, _cl_request=request)
++    return ns, asked
++
++
++def test_verify_accepts_only_disabled_servers_with_no_tools():
++    ns, asked = verify_ns([{"data": [{"name": "maya", "runtimeStatus": "disabled", "tools": []}], "nextCursor": "c2"},
++                           {"data": [{"name": "node_repl", "runtimeStatus": "disabled"}], "nextCursor": None}],
++                          ["maya", "node_repl"])
++    assert ns["_cl_verify_mcp_disabled"]("tid-1") == 2
++    assert asked[0] == ("mcpServerStatus/list", {"threadId": "tid-1", "detail": "toolsAndAuthOnly"})
++    assert asked[1][1]["cursor"] == "c2"
++
++
++@pytest.mark.parametrize("server", [
++    {"name": "maya", "runtimeStatus": "connected"},
++    {"name": "maya", "runtimeStatus": "starting"},
++    {"name": "maya", "runtimeStatus": "notStarted"},
++    {"name": "maya", "runtimeStatus": "disabled", "tools": [{"name": "exec"}]},
++])
++def test_verify_refuses_any_server_that_could_run(server):
++    ns, _ = verify_ns([{"data": [server], "nextCursor": None}], ["maya"])
++    with pytest.raises(RuntimeError, match="not disabled"):
++        ns["_cl_verify_mcp_disabled"]("tid-1")
++
++
++def test_verify_refuses_when_a_configured_server_is_not_reported():
++    ns, _ = verify_ns([{"data": [], "nextCursor": None}], ["maya"])
++    with pytest.raises(RuntimeError, match="not disabled"):
++        ns["_cl_verify_mcp_disabled"]("tid-1")
++
++
++def decline_ns():
++    ns = load_unit(PLUGIN_API, "_cl_decline")
++    sent = []
++    ns.update(_CL={}, _cl_send=sent.append,
++              _DECLINE_REQUESTS=frozenset({"item/commandExecution/requestApproval", "item/fileChange/requestApproval",
++                                           "item/permissions/requestApproval"}))
++    return ns, sent
++
++
++@pytest.mark.parametrize("method", ["item/commandExecution/requestApproval", "item/fileChange/requestApproval",
++                                    "item/permissions/requestApproval"])
++def test_approval_requests_are_declined(method):
++    ns, sent = decline_ns()
++    ns["_cl_decline"]({"id": 7, "method": method, "params": {}})
++    assert sent == [{"jsonrpc": "2.0", "id": 7, "result": {"decision": "decline"}}]
++
++
++@pytest.mark.parametrize("method", ["item/tool/call", "item/tool/requestUserInput", "openai/form"])
++def test_other_server_requests_are_refused(method):
++    ns, sent = decline_ns()
++    ns["_cl_decline"]({"id": 8, "method": method, "params": {}})
++    assert sent[0]["id"] == 8 and sent[0]["error"]["code"] == -32601
++
++
++def test_reader_answers_requests_in_headless_mode_and_buffers_the_rest(monkeypatch):
++    ns = load_unit(PLUGIN_API, "_cl_reader")
++    declined = []
++    ns.update(_CL={"notifs": []}, json=__import__("json"), _headless=lambda: True, _cl_decline=declined.append)
++    lines = ['{"id": 3, "method": "item/tool/call", "params": {}}\n', '{"method": "thread/realtime/sdp", "params": {}}\n']
++    ns["_cl_reader"](SimpleNamespace(stdout=lines))
++    assert [m["id"] for m in declined] == [3]
++    assert ns["_CL"]["notifs"] == [{"method": "thread/realtime/sdp", "params": {}}]
++
++
++def test_codex_binary_override(monkeypatch, tmp_path):
++    ns = load_unit_named("_codex_binary", index=-1)
++    exe = tmp_path / "codex.exe"
++    exe.write_bytes(b"")
++    ns.update(os=os, Path=Path, shutil=SimpleNamespace(which=lambda n: "C:/elsewhere/codex.cmd"), subprocess=None)
++    monkeypatch.setenv("TALK_CODEX_BINARY", str(exe))
++    assert ns["_codex_binary"]() == str(exe)
++    monkeypatch.setenv("TALK_CODEX_BINARY", str(tmp_path / "missing.exe"))
++    assert ns["_codex_binary"]() is None, "a configured but missing binary never falls back to PATH"
++
++
++def load_unit_named(name: str, index: int) -> dict:
++    """plugin_api.py defines _codex_binary twice (the later one wins at import); load the chosen definition."""
++    import ast
++    tree = ast.parse(PLUGIN_API.read_text(encoding="utf-8"))
++    nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name]
++    unit = ast.Module(body=[nodes[index]], type_ignores=[])
++    ast.fix_missing_locations(unit)
++    ns: dict = {}
++    exec(compile(unit, str(PLUGIN_API), "exec"), ns)
++    return ns
++
++
++def load_headless():
++    spec = importlib.util.spec_from_file_location("headless_under_test", ROOT / "dashboard" / "headless_stdio.py")
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def test_failed_start_after_realtime_start_stops_the_tracked_thread():
++    headless = load_headless()
++    stops = []
++    cl = {"thread_id": None}
++
++    def start(profile, voice, offer, language):
++        cl["thread_id"] = "voice-thread-9"  # Codex accepted thread/realtime/start, then the SDP wait timed out
++        raise TimeoutError("codex live: sin SDP de respuesta")
++
++    backend = SimpleNamespace(
++        _talk_settings=lambda: {"delegation": "client"}, _profile_home=lambda p: None,
++        _codexlive_start=start, _codexlive_stop=stops.append, _CL=cl,
++    )
++    bridge = headless.HeadlessSessions(backend)
++    with pytest.raises(TimeoutError):
++        bridge.dispatch("plugin/realtime/start", {"model": "gpt-live-1-codex", "offer": "v=0"})
++    assert stops == ["voice-thread-9"]
++    assert bridge.status()["active"] is False
+diff --git a/tests/test_headless_stdio.py b/tests/test_headless_stdio.py
+index da67b4a..52a9c0c 100644
+--- a/tests/test_headless_stdio.py
++++ b/tests/test_headless_stdio.py
+@@ -149,11 +149,15 @@ def test_app_server_headless_tool_fences_are_opt_in(monkeypatch):
+     sys.path.insert(0, str(ROOT / 'tests'))
+     from test_plugin_api import load_unit, PLUGIN_API
+     ns = load_unit(PLUGIN_API, "_cl_ensure")
++    spawn = load_unit(PLUGIN_API, "_cl_spawn")
+     captured = []
+     proc = SimpleNamespace(poll=lambda: None)
+     ns.update(
+         _CL={"proc": None, "notifs": [], "thread_id": None},
+         _codex_binary=lambda: "/fake/codex",
++        _headless=lambda: os.environ.get("TALK_DESKTOP_HEADLESS_CLIENT_ONLY") == "1",
++        _cl_spawn=spawn["_cl_spawn"],
++        _cl_stop_proc=lambda: None,
+         os=os,
+         Path=Path,
+         subprocess=SimpleNamespace(PIPE=-1, DEVNULL=-2, Popen=lambda argv, **kw: (captured.append(argv) or proc)),
+@@ -161,6 +165,8 @@ def test_app_server_headless_tool_fences_are_opt_in(monkeypatch):
+         _cl_reader=lambda *a: None,
+         _cl_request=lambda *a, **k: None,
+     )
++    # _cl_spawn now builds the app-server command line; it shares the stubs above.
++    spawn.update({k: ns[k] for k in ("_CL", "os", "Path", "subprocess", "threading", "_cl_reader", "_cl_request")})
+     monkeypatch.delenv("TALK_DESKTOP_HEADLESS_CLIENT_ONLY", raising=False)
+     ns["_cl_ensure"]()
+     assert not any("features.shell_tool=false" == x for x in captured[0])
+@@ -179,6 +185,7 @@ def test_thread_start_headless_is_ephemeral_and_readonly(monkeypatch):
+     ns.update(
+         _CL={"thread_id": None}, _agent_model=lambda: None, os=os, Path=Path,
+         _cl_request=lambda method, body, timeout: (sent.append(body) or {"thread": {"id": "tid-1"}}),
++        _cl_verify_mcp_disabled=lambda tid: 0,
+     )
+     monkeypatch.setenv("TALK_DESKTOP_HEADLESS_CLIENT_ONLY", "1")
+     assert ns["_cl_thread_ensure"]("en") == "tid-1"
+-- 
+2.56.0.windows.4
+

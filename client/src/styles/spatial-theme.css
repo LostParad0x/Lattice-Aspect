@@ -1,0 +1,439 @@
+/*
+  One theme for the spatial workspace (the owner, 2026-10-08). The rehosted views
+  (the conversation, Agents, Canvas, Live Activity, Change preview, Projects) and the shared controls and dialogs still
+  carried the previous interface's navy glass, azure edges and violet and blue provider spheres. Here, scoped to the
+  spatial shell and loaded last, they take the workspace's own language, measured from the reference it was built
+  against: graphite surfaces and hairlines, one amber accent, green and red only as signals, Claude a warm clay mark
+  and Codex a pearl one (the reference's orange and white marks). (The previous interface, which kept its own look,
+  was removed on 2026-11-10.)
+  qa/theme-audit.mjs lists anything visible that falls outside this palette.
+*/
+html[data-shell='spatial'] {
+  /* providers */
+  --claude: #e3946b;
+  --codex: #c9ccd2;
+  --claude-sphere: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.42), transparent 42%), radial-gradient(circle at 50% 55%, #e3946b 0%, #a9532f 58%, #3d1708 100%);
+  --codex-sphere: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.45), transparent 42%), radial-gradient(circle at 50% 55%, #7d838c 0%, #3e424a 58%, #16181c 100%);
+  --claude-edge: rgba(255, 200, 170, 0.5);
+  --codex-edge: rgba(236, 239, 243, 0.42);
+  --claude-glow: 0 0 12px rgba(227, 148, 107, 0.3);
+  --codex-glow: 0 0 12px rgba(220, 224, 230, 0.15);
+  /* the activity trail's avatars (activity/ProviderAvatar.tsx reads these) */
+  --pa-claude-0: #e08a5f;
+  --pa-claude-1: #a9532f;
+  --pa-claude-2: #3d1708;
+  --pa-claude-shine: #ffe6d6;
+  --pa-claude-ring: rgba(255, 210, 185, 0.55);
+  --pa-codex-0: #7d838c;
+  --pa-codex-1: #3e424a;
+  --pa-codex-2: #16181c;
+  --pa-codex-shine: #ffffff;
+  --pa-codex-ring: rgba(236, 239, 243, 0.5);
+  /* observed activity: one colour each, always with a shape or a word */
+  --act-read: #e3e5e8;
+  --act-search: #d8c08c;
+  --act-command: #f2d04a;
+  --act-change: #a2a8b0;
+  /* evidence classes */
+  --cls-decision: #e89b35;
+  --cls-report: #d4d6da;
+  --cls-inferred: #cfa882;
+  --cls-reference: #a2a8b0;
+  --cls-superseded: #6b7078;
+  /* depth, grain and fields */
+  --inset-hi: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --grain: radial-gradient(circle at center, rgba(255, 255, 255, 0.06) 0.8px, transparent 1.3px);
+  --sw-field: rgba(0, 0, 0, 0.26);
+  --sw-raised: #17191d;
+}
+
+/* ------------------------------------------------------------------ controls */
+html[data-shell='spatial'] .btn {
+  background: rgb(var(--th-veil-rgb) / 0.045);
+  border-color: rgb(var(--th-veil-rgb) / 0.1);
+  color: var(--fg-1);
+  box-shadow: none;
+}
+html[data-shell='spatial'] .btn:hover {
+  background: rgb(var(--th-veil-rgb) / 0.075);
+  border-color: rgb(var(--th-veil-rgb) / 0.18);
+  color: var(--fg-0);
+  box-shadow: none;
+}
+html[data-shell='spatial'] .btn.primary {
+  background: rgb(var(--id-rgb) / 0.16);
+  border-color: rgb(var(--id-rgb) / 0.58);
+  color: rgb(var(--id-hi-rgb));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.08);
+}
+html[data-shell='spatial'] .btn.primary:hover {
+  background: rgb(var(--id-rgb) / 0.26);
+  border-color: var(--accent-strong);
+  color: color-mix(in srgb, rgb(var(--id-hi-rgb)), var(--fg-0) 70%);
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.12);
+}
+html[data-shell='spatial'] .btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--fg-2);
+}
+html[data-shell='spatial'] .btn.ghost:hover {
+  background: rgb(var(--th-veil-rgb) / 0.06);
+  border-color: rgb(var(--th-veil-rgb) / 0.08);
+  color: var(--fg-0);
+}
+html[data-shell='spatial'] .btn.danger {
+  border-color: rgb(var(--th-status-danger-rgb) / 0.42);
+  color: var(--danger);
+}
+html[data-shell='spatial'] .btn.danger:hover {
+  background: var(--danger-wash);
+  border-color: var(--danger);
+  box-shadow: none;
+}
+html[data-shell='spatial'] .btn.pill.accent {
+  border-color: rgb(var(--id-rgb) / 0.5);
+  color: var(--accent-strong);
+}
+html[data-shell='spatial'] .input,
+html[data-shell='spatial'] .textarea,
+html[data-shell='spatial'] .select {
+  background-color: var(--sw-field);
+  border-color: rgb(var(--th-veil-rgb) / 0.1);
+  color: var(--fg-0);
+}
+html[data-shell='spatial'] .input:hover,
+html[data-shell='spatial'] .textarea:hover,
+html[data-shell='spatial'] .select:hover {
+  border-color: rgb(var(--th-veil-rgb) / 0.16);
+}
+html[data-shell='spatial'] .input:focus,
+html[data-shell='spatial'] .textarea:focus,
+html[data-shell='spatial'] .select:focus {
+  border-color: rgb(var(--id-rgb) / 0.6);
+  box-shadow: 0 0 0 3px rgb(var(--id-rgb) / 0.14);
+}
+html[data-shell='spatial'] .seg {
+  background: var(--sw-field);
+  border-color: rgb(var(--th-veil-rgb) / 0.08);
+}
+html[data-shell='spatial'] .seg button[aria-pressed='true'],
+html[data-shell='spatial'] .seg button[aria-selected='true'] {
+  color: color-mix(in srgb, rgb(var(--id-hi-rgb)), var(--fg-0) 30%);
+  background: rgb(var(--id-rgb) / 0.15);
+  box-shadow: inset 0 0 0 1px rgb(var(--id-rgb) / 0.5);
+}
+html[data-shell='spatial'] .tab::after {
+  background: var(--accent);
+  box-shadow: none;
+}
+html[data-shell='spatial'] .badge.info {
+  border-color: rgb(var(--th-status-info-rgb) / 0.3);
+}
+html[data-shell='spatial'] .toast {
+  border-color: rgb(var(--th-veil-rgb) / 0.1);
+  background: rgb(var(--th-solid-overlay-rgb) / 0.97);
+}
+
+/* ------------------------------------------------------------------ dialogs */
+html[data-shell='spatial'] .modal {
+  border-color: rgb(var(--th-veil-rgb) / 0.1);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--ide-raised), var(--ide-panel));
+  box-shadow: 0 40px 110px rgb(var(--th-shade-rgb) / calc(0.7 * var(--th-shade-k))), inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.04);
+}
+html[data-shell='spatial'] .modal-backdrop {
+  background: rgb(var(--th-shade-rgb) / 0.58);
+}
+
+/* ------------------------------------------------------------------ provider marks */
+html[data-shell='spatial'] .ag-mark.p-claude {
+  border-color: var(--claude-edge);
+  background: var(--claude-sphere);
+  box-shadow: var(--claude-glow), inset 0 -3px 8px rgba(40, 10, 0, 0.45); /* identity: the Claude mark's own shading */
+}
+html[data-shell='spatial'] .ag-mark.p-codex {
+  border-color: var(--codex-edge);
+  background: var(--codex-sphere);
+  box-shadow: var(--codex-glow), inset 0 -3px 8px rgba(0, 0, 0, 0.45); /* identity: the Codex mark's own shading */
+}
+html[data-shell='spatial'] .cv-prov::before {
+  background: var(--claude-sphere);
+  box-shadow: var(--claude-glow);
+}
+html[data-shell='spatial'] .cv-prov.p-codex::before {
+  background: var(--codex-sphere);
+  box-shadow: var(--codex-glow);
+}
+html[data-shell='spatial'] .pj-agent-av {
+  background: var(--dp-well);
+}
+html[data-shell='spatial'] .pj-agent-av.p-claude {
+  box-shadow: 0 0 14px rgba(227, 148, 107, 0.22); /* identity: Claude */
+}
+html[data-shell='spatial'] .pj-agent-av.p-codex {
+  box-shadow: 0 0 14px rgba(220, 224, 230, 0.14); /* identity: Codex */
+}
+html[data-shell='spatial'] .ag-dot.s-idle {
+  box-shadow: 0 0 6px rgb(var(--th-status-info-rgb) / 0.45);
+}
+
+/* ------------------------------------------------------------------ the conversation and Agents */
+html[data-shell='spatial'] .ag-convo-head {
+  background: var(--sw-header);
+  box-shadow: 0 1px 0 rgb(var(--th-shade-rgb) / calc(0.45 * var(--th-shade-k)));
+}
+html[data-shell='spatial'] .ag-msg.r-user .ag-body {
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.1);
+  background: var(--dp-raised);
+  box-shadow: none;
+}
+html[data-shell='spatial'] .ag-tool {
+  border-top-color: rgb(var(--th-veil-rgb) / 0.1);
+}
+html[data-shell='spatial'] .ag-tool:hover,
+html[data-shell='spatial'] .ag-tool[open] {
+  box-shadow: var(--card-inset), 0 0 0 1px rgb(var(--id-rgb) / 0.28);
+}
+html[data-shell='spatial'] .ag-tool-icon {
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.12);
+  background: linear-gradient(180deg, var(--ide-raised-2), var(--ide-raised));
+  box-shadow: inset 0 1px 0 rgb(var(--th-sheen-rgb) / 0.08);
+  color: var(--accent-text);
+}
+html[data-shell='spatial'] .ag-composer {
+  background: var(--sw-raised);
+}
+html[data-shell='spatial'] .ag-composer:focus-within {
+  box-shadow: 0 18px 50px rgb(var(--th-shade-rgb) / calc(0.5 * var(--th-shade-k))), 0 0 0 3px rgb(var(--id-rgb) / 0.12);
+}
+html[data-shell='spatial'] .ag-apphome {
+  border-color: rgb(var(--id-rgb) / 0.28);
+  background: radial-gradient(120% 140% at 0% 0%, rgb(var(--id-rgb) / 0.07), transparent 55%), var(--sw-raised);
+}
+html[data-shell='spatial'] .ag-apphome-icon {
+  background: radial-gradient(circle at 30% 25%, rgb(var(--id-hi-rgb) / 0.24), rgb(var(--id-rgb) / 0.08) 60%, transparent);
+  box-shadow: 0 0 22px rgb(var(--id-rgb) / 0.14);
+}
+html[data-shell='spatial'] .ag-home::before {
+  box-shadow: 0 0 8px rgb(var(--id-rgb) / 0.55);
+}
+html[data-shell='spatial'] .ag-spinner {
+  border-color: rgb(var(--id-2-rgb) / 0.25);
+}
+html[data-shell='spatial'] .ag-turn-state.st-running {
+  border-color: rgb(var(--id-2-rgb) / 0.4);
+}
+html[data-shell='spatial'] .ag-details {
+  background: linear-gradient(180deg, rgb(var(--th-sheen-rgb) / 0.03), rgb(var(--th-shade-rgb) / calc(0.12 * var(--th-shade-k))));
+}
+html[data-shell='spatial'] .ag-at {
+  background: rgb(var(--th-solid-overlay-rgb) / 0.96);
+}
+/* the message box (the owner: "I just want a message box"): Enter sends into the conversation; forking and the app are up top */
+html[data-shell='spatial'] .ag-composer.ag-simple {
+  padding: 8px 8px 8px 12px;
+}
+html[data-shell='spatial'] .ag-simple-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+html[data-shell='spatial'] .ag-simple-box .textarea {
+  flex: 1;
+  min-height: 40px;
+}
+html[data-shell='spatial'] .ag-simple-opts {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 4px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+html[data-shell='spatial'] .ag-simple-opts:hover,
+html[data-shell='spatial'] .ag-simple-opts[aria-pressed='true'] {
+  color: var(--fg-0);
+  background: rgb(var(--th-veil-rgb) / 0.06);
+}
+html[data-shell='spatial'] .ag-simple .ag-composer-bar {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-1);
+}
+html[data-shell='spatial'] .ag-simple .ag-apphome-copied {
+  margin-top: 6px;
+}
+
+/* ------------------------------------------------------------------ Live Activity and Change preview */
+html[data-shell='spatial'] .act-card:hover {
+  border-color: rgb(var(--th-veil-rgb) / 0.18);
+  background: linear-gradient(180deg, var(--ide-raised), var(--ide-panel));
+}
+html[data-shell='spatial'] .act-menu-list {
+  background: rgb(var(--th-solid-overlay-rgb) / 0.98);
+}
+html[data-shell='spatial'] .tone-quiet {
+  --tone: rgb(var(--th-status-info-rgb) / 0.4);
+}
+html[data-shell='spatial'] .act-who,
+html[data-shell='spatial'] .act-op.t-read {
+  color: var(--fg-0);
+}
+html[data-shell='spatial'] .fp-icon {
+  background: linear-gradient(180deg, rgb(var(--id-2-rgb)), rgb(var(--id-rgb)));
+  box-shadow: 0 0 12px rgb(var(--id-rgb) / 0.28);
+}
+html[data-shell='spatial'] .fp-tool {
+  background: rgb(var(--th-veil-rgb) / 0.03);
+}
+html[data-shell='spatial'] .fp-tabs {
+  background: var(--sw-field);
+}
+html[data-shell='spatial'] .fp-tabs button.on {
+  box-shadow: inset 0 0 0 1px var(--sel-border);
+}
+html[data-shell='spatial'] .fp-code {
+  background: var(--ide-editor);
+}
+
+/* ------------------------------------------------------------------ Projects */
+html[data-shell='spatial'] .pj-rail-ico {
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.12);
+  background: var(--dp-raised);
+}
+html[data-shell='spatial'] .pj-rail-item.on .pj-rail-ico {
+  border-color: rgb(var(--id-rgb) / 0.6);
+  background: linear-gradient(180deg, rgb(var(--id-2-rgb)), rgb(var(--id-rgb)));
+  box-shadow: 0 0 14px rgb(var(--id-rgb) / 0.32);
+}
+html[data-shell='spatial'] .pj-hero {
+  background:
+    radial-gradient(ellipse 60% 120% at 88% -10%, rgb(var(--id-rgb) / 0.16), transparent 62%),
+    radial-gradient(ellipse 50% 90% at 34% 130%, rgb(var(--th-sheen-rgb) / 0.05), transparent 64%),
+    var(--stars-bright) 0 0 / 640px 640px,
+    var(--panel-bg);
+}
+html[data-shell='spatial'] .pj-tabs button[aria-selected='true']::after {
+  box-shadow: 0 0 10px rgb(var(--id-rgb) / 0.6);
+}
+html[data-shell='spatial'] .pj-standing {
+  background: radial-gradient(120% 140% at 0% 0%, rgb(var(--id-rgb) / 0.08), transparent 55%), var(--panel-bg);
+}
+html[data-shell='spatial'] .pj-tile {
+  background: radial-gradient(ellipse 80% 120% at 0% 0%, rgb(var(--th-sheen-rgb) / 0.04), transparent 60%), var(--panel-bg);
+}
+html[data-shell='spatial'] .pj-tile-ico {
+  background: var(--dp-well);
+}
+html[data-shell='spatial'] .pj-tile.t-a .pj-tile-ico {
+  color: rgb(var(--id-hi-rgb));
+  border-color: rgb(var(--id-rgb) / 0.5);
+  box-shadow: 0 0 16px rgb(var(--id-rgb) / 0.24);
+}
+html[data-shell='spatial'] .pj-tile.t-b .pj-tile-ico {
+  color: #f0c2a6; /* identity: Claude */
+  border-color: rgba(227, 148, 107, 0.5); /* identity: Claude */
+  box-shadow: 0 0 16px rgba(227, 148, 107, 0.2); /* identity: Claude */
+}
+html[data-shell='spatial'] .pj-tile.t-d .pj-tile-ico {
+  color: #e3e5e8; /* identity: Codex */
+  border-color: rgba(201, 204, 210, 0.4); /* identity: Codex */
+  box-shadow: 0 0 16px rgba(201, 204, 210, 0.14); /* identity: Codex */
+}
+html[data-shell='spatial'] .pj-t-op.t-read {
+  color: var(--fg-1);
+}
+html[data-shell='spatial'] .pj-t-ico {
+  background: var(--dp-raised);
+}
+
+/* ------------------------------------------------------------------ the Canvas */
+/* its popovers (card menu, line details, legend) sit in the shell's layer: above the panels and the top bar (2000) and
+   the palette (2500), below dialogs (2800), notices (2900) and menus (3000) */
+html[data-shell='spatial'] .cv-float {
+  z-index: 2700;
+  /* the shell's own menu surface: opaque, so nothing behind it reads through */
+  background: rgb(var(--th-solid-overlay-rgb) / 0.98);
+  border: 1px solid rgb(var(--th-veil-rgb) / 0.1);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k)));
+  backdrop-filter: none;
+}
+html[data-shell='spatial'] .cv-toolbar,
+html[data-shell='spatial'] .cv-desk-bar {
+  background: var(--sw-header);
+  border-bottom: 1px solid var(--line-1);
+}
+html[data-shell='spatial'] .cv-flow {
+  /* the panel's own surface with a quiet dot grid: the scene stays behind the workspace, not inside a panel */
+  background: radial-gradient(1100px 680px at 30% 18%, rgb(var(--id-rgb) / 0.035), transparent 60%), var(--panel-bg);
+}
+html[data-shell='spatial'] .cv-flow .react-flow__background-pattern {
+  fill: rgb(var(--th-veil-rgb) / 0.075);
+}
+html[data-shell='spatial'] .cv-card {
+  background: linear-gradient(180deg, var(--ide-raised), var(--ide-panel));
+}
+html[data-shell='spatial'] .cv-card.in-desk {
+  border-color: rgb(var(--id-rgb) / 0.55);
+}
+html[data-shell='spatial'] .cv-project {
+  border-color: rgb(var(--id-rgb) / 0.3);
+  background: linear-gradient(180deg, rgb(var(--id-rgb) / 0.09), rgb(var(--th-solid-panel-rgb) / 0.96)), var(--bg-2);
+}
+html[data-shell='spatial'] .cv-ghost {
+  background: rgb(var(--th-solid-overlay-rgb) / 0.82);
+}
+html[data-shell='spatial'] .cv-agent.s-working.p-claude {
+  border-color: rgba(227, 148, 107, 0.75); /* identity: Claude */
+  background: radial-gradient(ellipse 90% 70% at 0% 0%, rgba(227, 148, 107, 0.12), transparent 62%), var(--panel-bg); /* identity: Claude */
+  box-shadow: 0 0 0 1px rgba(110, 45, 15, 0.45), 0 0 18px rgba(227, 148, 107, 0.24), 0 16px 36px rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k))); /* identity: Claude */
+}
+html[data-shell='spatial'] .cv-agent.s-working.p-codex {
+  border-color: rgba(201, 204, 210, 0.6); /* identity: Codex */
+  background: radial-gradient(ellipse 90% 70% at 0% 0%, rgba(220, 224, 230, 0.08), transparent 62%), var(--panel-bg); /* identity: Codex */
+  box-shadow: 0 0 0 1px rgb(var(--th-shade-rgb) / calc(0.6 * var(--th-shade-k))), 0 0 18px rgba(220, 224, 230, 0.12), 0 16px 36px rgb(var(--th-shade-rgb) / calc(0.55 * var(--th-shade-k))); /* identity: Codex */
+}
+html[data-shell='spatial'] .cv-card-act {
+  background: rgb(var(--th-veil-rgb) / 0.035);
+}
+html[data-shell='spatial'] .cv-edge {
+  stroke: rgb(var(--th-text-secondary-rgb) / 0.5);
+  filter: none;
+}
+html[data-shell='spatial'] .cv-edge.t-membership.b-observed {
+  stroke: rgb(var(--th-text-secondary-rgb) / 0.3);
+}
+html[data-shell='spatial'] .cv-edge.t-membership.b-manual {
+  stroke: rgb(var(--th-text-secondary-rgb) / 0.5);
+}
+html[data-shell='spatial'] .cv-edge.t-dispatch.tone-muted {
+  stroke: rgb(var(--th-text-secondary-rgb) / 0.35);
+}
+html[data-shell='spatial'] .cv-edge.t-collaboration {
+  stroke: var(--th-series-3);
+}
+html[data-shell='spatial'] .cv-cand.on {
+  border-color: rgb(var(--id-rgb) / 0.3);
+}
+html[data-shell='spatial'] .cv-link {
+  text-decoration-color: rgb(var(--id-hi-rgb) / 0.35);
+}
+
+/* ------------------------------------------------------------------ the Explorer's file kinds */
+html[data-shell='spatial'] .ex-ico.k-code {
+  color: var(--accent-text);
+}
+html[data-shell='spatial'] .ex-ico.k-image,
+html[data-shell='spatial'] .ex-ico.k-video,
+html[data-shell='spatial'] .ex-ico.k-audio,
+html[data-shell='spatial'] .ex-ico.k-model,
+html[data-shell='spatial'] .ex-ico.k-pdf {
+  color: color-mix(in srgb, var(--th-series-3), var(--th-series-5) 40%);
+}
