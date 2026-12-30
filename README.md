@@ -9,6 +9,10 @@
 
 <p align="center">A Windows workspace for your projects and the AI coding agents working on them.</p>
 
+<p align="center">
+  <a href="../../releases"><img src="brand/download-windows.svg" height="52" alt="Download the beta for Windows 11"></a>
+</p>
+
 https://github.com/user-attachments/assets/f23f95e6-93ff-4ba6-bd1e-52c995114309
 
 <p align="center">
@@ -16,7 +20,7 @@ https://github.com/user-attachments/assets/f23f95e6-93ff-4ba6-bd1e-52c995114309
 </p>
 
 <p align="center">
-  <a href="#features">All features</a> · <a href="#install">Install</a> · <a href="#privacy">Privacy</a> · <a href="#run-it-from-the-source">Run it from the source</a>
+  <a href="#our-vision">Our vision</a> · <a href="#install">Install</a> · <a href="#try-it-and-tell-us">What to try</a> · <a href="#a-look-around">Pictures</a> · <a href="#features">All features</a> · <a href="#privacy">Privacy</a>
 </p>
 
 ## What it does
@@ -35,7 +39,78 @@ https://github.com/user-attachments/assets/f23f95e6-93ff-4ba6-bd1e-52c995114309
 It uses the AI tools you already have, signed in with your own accounts. It never signs in for you. Those tools belong to
 their makers, who are not affiliated with this project.
 
-**Status:** beta, Windows only. Expect rough edges, and please [report them](../../issues).
+**Status:** beta, for Windows 11, free and open source. Expect rough edges, and please [report them](#try-it-and-tell-us).
+
+## Our vision
+
+**People and AI agents should be able to work together as members of the same team: in the same projects, with the same
+context, contributing ideas and making things together.**
+
+Most AI apps treat AI as a tool. You ask, it does a task, and that is the end of it. In Lattice Aspect, agents are
+teammates. They join conversations, take on work, check each other's results and keep up with the project. You stay in
+charge of permissions, resources and the decisions that matter.
+
+- **Agents are collaborators.** They take part in a team's ongoing work, within the limits you set.
+- **Context belongs to the project.** It shouldn't be trapped in one chat or one tool.
+- **You choose the intelligence.** Cloud or local, an agent's maker or model doesn't decide whether it belongs on the team.
+- **Complexity is optional. Capability isn't.** Start with one button, and open up the detail when you want it.
+- **Collaboration reaches across computers.** People can work together without the same hardware, software or
+  subscriptions. It is always by invitation, and you decide how much you share.
+- **Everything adds to the whole.** Code, voice, pictures, video, local models and planning live in one place.
+
+The aim isn't to replace human creativity or judgement. It is for people and AI to make things together that would be hard
+for either to make alone. This is where we are heading; [Features](#features) lists what is in the app today.
+
+## Install
+
+You need **Windows 11** and at least one AI coding tool, installed and signed in: Claude Code, Codex, Antigravity's `agy`
+(Gemini), the Grok CLI, OpenCode, or a model server on this PC. Agents that edit in work folders of their own also need
+[Git for Windows](https://git-scm.com/downloads/win).
+
+1. **Download** `Lattice-Aspect-Setup-<version>.exe` from [Releases](../../releases) and open it. It installs for your
+   Windows account only and needs no administrator rights.
+2. **Expect a warning.** The beta is unsigned, so Windows may say it protected your PC. Choose **More info**, then **Run
+   anyway**. Where Smart App Control is on, Windows blocks it with no way past.
+3. **Open Lattice Aspect.** **Set up** shows which AI tools it found and helps you with any that need a sign-in. Then choose
+   **Set up a project** and pick a folder.
+
+[Getting started](docs/GETTING-STARTED.md) has every step. [The tester guide](docs/TESTER-GUIDE.md) says where your data is
+and how to remove the app.
+
+## Try it and tell us
+
+Agents run as you, on your files, so start with a project you have in git or a copy of one. Some good first things to try:
+
+- **Pick up earlier work.** Open **Conversations**, find a Claude Code or Codex session you had before, and read it there.
+- **Make a small team.** Put two agents on one small task, on different AI tools if you have them. Then review their changes
+  before they go in.
+- **Run a swarm.** In **Swarm**, describe a goal, look over the team and plan it suggests, and press Start.
+- **See what your PC can run.** **Local models** shows which models fit your graphics card and sets one up.
+- **Make a picture.** **Image and video** opens Creative Studio, which can install ComfyUI for you.
+
+Then tell us what broke, what confused you and what you liked, in [Issues](../../issues/new/choose). One finding per issue is
+best, with what you did, what you expected and what happened. The app has no telemetry and sends us nothing, so we only know
+what you write. Issues are public: check screenshots for names, paths and keys first. What we already know about is in the
+[release notes](../../releases).
+
+## A look around
+
+The real app, with sample data. Click a picture to see it full size.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="brand/readme-swarm.webp"><img src="brand/readme-swarm.webp" alt="Swarm: ten agents, their tasks on a board, and one question waiting for an answer"></a><br><strong>Swarm.</strong> Ten agents on one goal, with a question for you.</td>
+    <td width="50%" valign="top"><a href="brand/readme-studio.webp"><img src="brand/readme-studio.webp" alt="Creative Studio with a finished picture of a harbour at dusk"></a><br><strong>Creative Studio.</strong> Pictures and video on your own hardware.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="brand/readme-computers.webp"><img src="brand/readme-computers.webp" alt="Local models: two connected computers with their graphics cards, memory and running models"></a><br><strong>Local models.</strong> Your other computers and what runs on them.</td>
+    <td width="50%" valign="top"><a href="brand/readme-voice.webp"><img src="brand/readme-voice.webp" alt="A voice call asking for a yes before it files an issue"></a><br><strong>Voice.</strong> Ask out loud, and confirm each change.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="brand/readme-shared.webp"><img src="brand/readme-shared.webp" alt="The room of a shared project, with two people talking"></a><br><strong>Shared projects.</strong> Two people, each in their own app.</td>
+    <td width="50%" valign="top"><a href="brand/readme-home.webp"><img src="brand/readme-home.webp" alt="Home: who is working, what finished, and usage at a glance"></a><br><strong>Home.</strong> What happened while you were away.</td>
+  </tr>
+</table>
 
 ## Features
 
@@ -168,25 +243,18 @@ Everything in this version. *Off at first* means you turn it on yourself in **Se
 ## Privacy
 
 Lattice Aspect is a local program. Its service listens on `127.0.0.1` only, and there is no telemetry and no crash
-reporter. Two checks run by themselves. While Home, an agent's chat or AI tools is open, at most every six hours, it asks the
-makers of the AI programs you have installed whether a newer version is out. **Check for updates of your AI tools** in
-Settings turns it off. Once a day the installed app also reads a small signed file at latticeaspect.com that names the newest version of Lattice
-Aspect; its switch is in **System**. Everything else waits until you turn it on
-or ask for it. [docs/NETWORK.md](docs/NETWORK.md) says what each feature sends, to where and when.
+reporter. Two checks run by themselves:
+
+- **Updates for your AI tools.** While Home, an agent's chat or AI tools is open, at most every six hours, it asks the makers
+  of the AI programs you have installed whether a newer version is out. **Check for updates of your AI tools** in Settings
+  turns it off.
+- **A newer Lattice Aspect.** Once a day the installed app reads a small signed file at latticeaspect.com that names the
+  newest version. Its switch is in **System**.
+
+Everything else waits until you turn it on or ask for it. [docs/NETWORK.md](docs/NETWORK.md) says what each feature sends, to
+where and when.
 
 It runs AI agents as you, on your files. Read [docs/SECURITY.md](docs/SECURITY.md) before you trust one with your work.
-
-## Install
-
-You need Windows 11 and at least one AI coding tool, installed and signed in: Claude Code, Codex, Antigravity's `agy`
-(Gemini), the Grok CLI, OpenCode, or a model server on this PC. Agents that edit in work folders of their own also need Git
-for Windows; if it is missing, **Set up** in the app links to it.
-
-Download `Lattice-Aspect-Setup-<version>.exe` from [Releases](../../releases) and run it. It installs for your Windows
-account only and needs no administrator rights.
-
-The beta is unsigned, so Windows may warn you first: choose **More info**, then **Run anyway**. Where Smart App Control is
-on, Windows blocks it with no way past.
 
 ## Run it from the source
 

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="52" viewBox="0 0 352 52" role="img" aria-label="Download the beta for Windows 11">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#6d3fe0"/></linearGradient></defs>
+  <rect x="1" y="1" width="350" height="50" rx="12" fill="url(#g)"/>
+  <path d="M34 15v15m-6.5-6 6.5 6.5 6.5-6.5M25 36.5h18" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="60" y="32.5" fill="#fff" font-family="'Segoe UI', -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="600">Download the beta for Windows 11</text>
+</svg>
