@@ -216,8 +216,9 @@ export function LiveScreen(p: LiveScreenProps) {
   const done = run.tasks.filter((t) => t.status === 'completed').length;
   const active = team.filter((m) => !m.removed);
   const working = active.filter((m) => m.running && !m.asking).length;
-  const time = timeUse(run.grant, p.nowMs);
   const live = run.status === 'running' || run.status === 'paused';
+  // a run that ended keeps the time it ended at
+  const time = timeUse(run.grant, live ? p.nowMs : Date.parse(run.updatedAt) || p.nowMs);
   const custody = custodyConfirmed(run, state);
   const canStop = live || !custody.confirmed;
   const busy = Boolean(p.busy);

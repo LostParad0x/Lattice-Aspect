@@ -57,7 +57,7 @@ export interface CheckoutDeps {
   /** The worktrees every existing team lists (TeamService.worktrees). */
   teams?(): Array<{ path: string; teamId: string; team: string; handle: string; archived: boolean }>;
   /** The folder the app keeps a repository's team worktrees in (WorktreeService.repoFolder). */
-  teamFolder?(top: string, common: string): string;
+  teamFolders?(top: string, common: string): string[];
   /** The app's own data folder: its summary runs work inside it and are not sessions of a checkout. */
   dataDir?: string;
   /** Told of every removal, for the app's history. */
@@ -235,7 +235,7 @@ export class CheckoutService {
   private leftovers(root: string, listing: WorktreeListing): CheckoutLeftover[] {
     const known = new Set(listing.worktrees.map((w) => key(w.path)));
     const folders = [path.join(listing.main, '.claude', 'worktrees')];
-    try { if (this.deps.teamFolder && listing.common) folders.push(this.deps.teamFolder(real(root), real(listing.common))); } catch { /* no team folder for it */ }
+    try { if (this.deps.teamFolders && listing.common) folders.push(...this.deps.teamFolders(real(root), real(listing.common))); } catch { /* no team folder for it */ }
     const out: CheckoutLeftover[] = [];
     for (const folder of folders) {
       let names: fs.Dirent[];

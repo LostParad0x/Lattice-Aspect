@@ -11,7 +11,7 @@ The 1.0 release keeps the internal channel `v2`. Its Windows identity and folder
 | Install folder & executable | `%LOCALAPPDATA%\Programs\Agentic OS\Agentic OS.exe` | Fixed: `%LOCALAPPDATA%\Programs\Lattice Aspect\Lattice Aspect.exe` (`allowToChangeInstallationDirectory: false` + `desktop/installer-v2.nsh` rejects `/D=`) |
 | Electron `userData` profile | `%APPDATA%\Agentic OS` | `%APPDATA%\Lattice Aspect` |
 | Operational data | `<main-checkout>\data` | `%LOCALAPPDATA%\Lattice Aspect\data` |
-| Worktrees / attachments / backups | `%LOCALAPPDATA%\Agentic OS\*`, `<repo>-Backups` | `%LOCALAPPDATA%\Lattice Aspect\{worktrees,attachments,backups,indexes}` |
+| Worktrees / attachments / backups | `%LOCALAPPDATA%\Agentic OS\*`, `<repo>-Backups` | `%LOCALAPPDATA%\Lattice Aspect\{attachments,backups,indexes}`; worktrees in `%USERPROFILE%\Lattice Aspect\worktrees` since 2026-12-30 |
 | Per-user markers & MCP registry | `<home>\.agentic-os\*` | `<home>\.agentic-os\release\*` |
 | External tool MCP entry name | `agentic-os` | `lattice-aspect` across external tool configs (`server/platform/agent-detect.ts`), pasted assistant snippets (`server/connections/assistants.ts`), and `AgentSetupPanel` confirmation copy (never claims or overwrites v1's `agentic-os` entry) |
 | Heavy-job leases | `<home>\.agentic-os\leases` | `<home>\.agentic-os\leases` (shared by design) |

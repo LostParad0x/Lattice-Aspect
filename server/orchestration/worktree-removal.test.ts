@@ -98,3 +98,22 @@ describe('a removal that the end of the app cut short', () => {
     } finally { db.close(); }
   }, 30_000);
 });
+
+// The app's work folders moved out of AppData (docs/DECISIONS.md, 2026-12-30); agents made before that keep the folder they have.
+describe('after the default folder moved', () => {
+  const moved = () => new WorktreeService({ root: path.join(dir, 'new-trees'), earlierRoots: [path.join(dir, 'trees')] });
+  it('an earlier teammate keeps its copy, a new one gets the new folder, and both can be removed', async () => {
+    const before = await make('one'); trees = moved();
+    expect((await make('one')).path).toBe(before.path);
+    expect(await trees.locate({ projectRoot: repo, teamKey: 'team', handle: 'one' })).toEqual({ path: before.path, branch: before.branch });
+    const after = await make('two'); expect(after.path.startsWith(path.join(dir, 'new-trees'))).toBe(true);
+    const common = await trees.repoCommonDir(repo); expect(trees.repoFolders(repo, common!)).toEqual([path.dirname(after.path), path.dirname(before.path)]);
+    expect(await trees.discard(after)).toEqual({ outcome: 'removed' });
+    expect(await trees.discard(before)).toEqual({ outcome: 'removed' }); gone(before);
+    // gone from the earlier folder, so the same teammate starts again in the new one
+    expect((await make('one')).path.startsWith(path.join(dir, 'new-trees'))).toBe(true);
+  });
+  it('a folder under neither is still not its own', async () => {
+    trees = moved(); expect(await trees.discard({ path: path.join(dir, 'elsewhere', 'x'), branch: 'agentic-os/x/y' })).toMatchObject({ outcome: 'kept' });
+  });
+});

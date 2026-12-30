@@ -100,6 +100,10 @@ export interface ChannelProfile {
 
 export interface V2ChannelPaths {
   readonly localBase: string;
+  /** Where agents get folders of their own to work in: <home>/Lattice Aspect. Not in localBase since 2026-12-30:
+   * Codex 0.180 refuses to write-sandbox any folder under AppData ("no writable root capability SIDs"),
+   * so every Codex agent there had to ask before each command. localBase only when that is not under the home's AppData. */
+  readonly agentBase: string;
   readonly userBase: string;
   readonly installDir: string;
   readonly exePath: string;
@@ -776,13 +780,16 @@ export function v2ChannelPaths(env: NodeJS.ProcessEnv = process.env, home?: stri
   const localBase = path.join(localRoot, V2_DATA_FOLDER_NAME);
   const userBase = path.join(resolvedHome, '.agentic-os', V2_USER_SUBDIR);
   const installDir = path.join(localRoot, 'Programs', V2_INSTALL_DIR_NAME);
+  const underAppData = path.relative(path.join(resolvedHome, 'AppData'), localBase);
+  const agentBase = underAppData.startsWith('..') || path.isAbsolute(underAppData) ? localBase : path.join(resolvedHome, V2_DATA_FOLDER_NAME);
   return {
     localBase,
+    agentBase,
     userBase,
     installDir,
     exePath: path.join(installDir, `${V2_EXECUTABLE_NAME}.exe`),
     data: path.join(localBase, 'data'),
-    worktrees: path.join(localBase, 'worktrees'),
+    worktrees: path.join(agentBase, 'worktrees'),
     attachments: path.join(localBase, 'attachments'),
     backups: path.join(localBase, 'backups'),
     updateMarker: path.join(userBase, 'updating.json'),

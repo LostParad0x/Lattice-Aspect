@@ -258,6 +258,12 @@ describe('4 · Watch it work', () => {
     expect(counted).toContain('<b>182.4k tokens</b><span class="swm-faint">Claude 182.4k · Gemini 0 · 2 turns of 8 reported no figure</span>');
   });
 
+  it('a run that ended keeps the time it ended at (2026-12-30: a stopped one went on counting)', () => {
+    const show = (over: Parameters<typeof busyRun>[0]) => { const run = busyRun(over); return renderToStaticMarkup(createElement(LiveScreen, liveProps(run, swarmState([run])))); };
+    expect(show({})).toContain('<b>38 min of 2 h</b>');
+    expect(show({ status: 'cancelled', updatedAt: new Date(NOW - 20 * 60_000).toISOString() })).toContain('<b>18 min of 2 h</b>');
+  });
+
   it('keeps a removed agent with unconfirmed custody visible with participant-specific controls', () => {
     const run = busyRun({ runningAgentIds: [], bindings: [], removedAgentIds: ['ag_rev'],
       uncertainParticipants: [{ agentId: 'ag_rev', managedSessionId: 'ms_rev' }] });

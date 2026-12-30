@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { dataFolder, defaultAttachmentsRoot, defaultBackupsRoot, defaultWorktreesRoot, localAppData, localDir, userDir, userPaths } from '../lib/user-paths.js';
+import { dataFolder, defaultAttachmentsRoot, defaultBackupsRoot, defaultWorktreesRoot, earlierWorktreesRoots, localAppData, localDir, userDir, userPaths } from '../lib/user-paths.js';
 import { loadConfig } from '../config.js';
 import { defaultAttachmentsRoot as storeDefault } from '../attachments/store.js';
 import { WorktreeService } from '../orchestration/worktrees.js';
@@ -53,6 +53,20 @@ describe('with nothing configured', () => {
   it('the backups default sits beside the app\'s own folder and is named after it', () => {
     expect(defaultBackupsRoot(path.resolve('/apps/Agentic-OS'))).toBe(path.resolve('/apps/Agentic-OS-Backups'));
     expect(defaultBackupsRoot(path.resolve('/srv/tools/aos') + path.sep)).toBe(path.resolve('/srv/tools/aos-Backups'));
+  });
+
+  it('the released app keeps agents\' work folders out of AppData, where Codex\'s write sandbox does not start (2026-12-30)', () => {
+    const env = { LATTICE_INSTALL_CHANNEL: 'v2' }, p = userPaths({ appRoot: APP, env, home: HOME });
+    expect(p).toMatchObject({ localDir: path.join(LOCAL, 'Lattice Aspect'), worktrees: path.join(HOME, 'Lattice Aspect', 'worktrees'), work: path.join(HOME, 'Lattice Aspect', 'work'), attachments: path.join(LOCAL, 'Lattice Aspect', 'attachments') });
+    expect(earlierWorktreesRoots(env, HOME)).toEqual([path.join(LOCAL, 'Lattice Aspect', 'worktrees')]);
+    // the installed app names its own local folder in the environment: the same answer
+    expect(userPaths({ appRoot: APP, env: { ...env, AGENTIC_OS_LOCAL_DIR: path.join(LOCAL, 'Lattice Aspect') }, home: HOME }).worktrees).toBe(p.worktrees);
+    // a local folder someone moved (a trial copy) keeps everything together, and so does a LOCALAPPDATA outside the home folder
+    const moved = { ...env, AGENTIC_OS_LOCAL_DIR: path.resolve('/trial/local') };
+    expect(userPaths({ appRoot: APP, env: moved, home: HOME })).toMatchObject({ worktrees: path.resolve('/trial/local/worktrees'), work: path.resolve('/trial/local/work') });
+    expect(earlierWorktreesRoots(moved, HOME)).toEqual([]);
+    const elsewhere = path.resolve('/profiles/sam/local');
+    expect(userPaths({ appRoot: APP, env: { ...env, LOCALAPPDATA: elsewhere }, home: HOME }).worktrees).toBe(path.join(elsewhere, 'Lattice Aspect', 'worktrees'));
   });
 
   it('the services that had their own copy of a default now ask this module, and get what they always got', () => {

@@ -182,13 +182,17 @@ export function v2ChannelPaths(env = process.env, home) {
   const localBase = path.join(localRoot, V2_DATA_FOLDER_NAME);
   const userBase = path.join(h, '.agentic-os', V2_USER_SUBDIR);
   const installDir = path.join(localRoot, 'Programs', V2_INSTALL_DIR_NAME);
+  // agents' own work folders are kept out of AppData (2026-12-30, shared/install-channel.ts agentBase)
+  const underAppData = path.relative(path.join(h, 'AppData'), localBase);
+  const agentBase = underAppData.startsWith('..') || path.isAbsolute(underAppData) ? localBase : path.join(h, V2_DATA_FOLDER_NAME);
   return {
     localBase,
+    agentBase,
     userBase,
     installDir,
     exePath: path.join(installDir, `${V2_EXECUTABLE_NAME}.exe`),
     data: path.join(localBase, 'data'),
-    worktrees: path.join(localBase, 'worktrees'),
+    worktrees: path.join(agentBase, 'worktrees'),
     attachments: path.join(localBase, 'attachments'),
     backups: path.join(localBase, 'backups'),
     updateMarker: path.join(userBase, 'updating.json'),

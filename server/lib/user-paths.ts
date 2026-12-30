@@ -11,7 +11,7 @@ import { resolveInstallChannel, v2ChannelPaths } from '../../shared/install-chan
  * Two per-user folders exist, for a reason each. `<home>/.agentic-os` holds what plain scripts and the MCP gateway
  * share with the app (the heavy-job leases, the "updating" marker, the gateway's own files): it is never under
  * %LOCALAPPDATA%, which the Claude desktop app redirects for the sessions it starts. `%LOCALAPPDATA%\Agentic OS` holds
- * bulk the app alone uses (teammates' worktrees, attachments). The first is not a setting: scripts/job-lease.mjs and
+ * bulk the app alone uses (attachments; teammates' worktrees too, except in the released app, see agentDir). The first is not a setting: scripts/job-lease.mjs and
  * scripts/release-restart.mjs work it out the same way without reading the configuration, and the two must agree;
  * AOS_LEASES_DIR and AOS_UPDATE_MARKER, which those scripts also read, move its two files. The issues drop folder
  * (2026-11-20, issues/drop-folder.ts) is there too, for the sessions outside the app that write into it, and
@@ -63,9 +63,9 @@ export interface UserPaths {
   issuesInbox: string;
   /** %LOCALAPPDATA%\Agentic OS: bulk the app alone uses. */
   localDir: string;
-  /** Teammates' git worktrees: teams.worktreeRoot, AGENTIC_OS_WORKTREES, else <localDir>/worktrees. */
+  /** Teammates' git worktrees: teams.worktreeRoot, AGENTIC_OS_WORKTREES, else <agentDir>/worktrees. */
   worktrees: string;
-  /** The folders of agents made without a project (2026-12-23): AGENTIC_OS_WORK, else <localDir>/work. Not the system's temp
+  /** The folders of agents made without a project (2026-12-23): AGENTIC_OS_WORK, else <agentDir>/work. Not the system's temp
    * folder, which Windows may empty. */
   work: string;
   /** Files attached to conversations: attachments.root, AGENTIC_OS_ATTACHMENTS, else <localDir>/attachments. */
@@ -99,7 +99,23 @@ export function localDir(env: NodeJS.ProcessEnv = process.env, home: string = os
   if (resolveInstallChannel({ env }) === 'v2') return v2ChannelPaths(env, home).localBase;
   return path.join(localAppData(env, home), 'Agentic OS');
 }
-export const defaultWorktreesRoot = (env: NodeJS.ProcessEnv = process.env, home: string = os.homedir()): string => path.join(localDir(env, home), 'worktrees');
+/**
+ * Where agents get folders of their own to work in. The released app keeps them in <home>/Lattice Aspect, beside the models
+ * (2026-12-30): Codex 0.180 refuses to write-sandbox any folder under AppData ("no writable root capability SIDs"),
+ * so a Codex agent there could run nothing without asking. A localDir someone moved is used as it is.
+ */
+export function agentDir(env: NodeJS.ProcessEnv = process.env, home: string = os.homedir()): string {
+  const local = localDir(env, home);
+  if (resolveInstallChannel({ env }) !== 'v2') return local;
+  const v2 = v2ChannelPaths(env, home);
+  return path.resolve(local).toLowerCase() === path.resolve(v2.localBase).toLowerCase() ? v2.agentBase : local;
+}
+export const defaultWorktreesRoot = (env: NodeJS.ProcessEnv = process.env, home: string = os.homedir()): string => path.join(agentDir(env, home), 'worktrees');
+/** Where the worktrees were by default before: those made there stay there and stay the app's (WorktreeService). */
+export function earlierWorktreesRoots(env: NodeJS.ProcessEnv = process.env, home: string = os.homedir()): string[] {
+  const before = path.join(localDir(env, home), 'worktrees');
+  return before === defaultWorktreesRoot(env, home) ? [] : [before];
+}
 export const defaultAttachmentsRoot = (env: NodeJS.ProcessEnv = process.env, home: string = os.homedir()): string => path.join(localDir(env, home), 'attachments');
 /** Beside the app's own folder and named after it: C:\Apps\Agentic-OS keeps its backups in C:\Apps\Agentic-OS-Backups. */
 export const defaultBackupsRoot = (appRoot: string): string => path.join(path.dirname(path.resolve(appRoot)), `${path.basename(path.resolve(appRoot))}-Backups`);
@@ -140,8 +156,8 @@ export function userPaths(input: UserPathsInput): UserPaths {
   // the same for the drop folder: scripts/file-issues.mjs, which agents run, works it out without the configuration
   const issuesInbox = pick([[full(env.AOS_ISSUES_INBOX), 'environment']], path.join(root, 'issues-inbox'));
   const gatewayDir = full(env.AOS_GATEWAY_DIR) ? path.resolve(env.AOS_GATEWAY_DIR!) : path.join(root, 'mcp');
-  const worktrees = pick([[set.worktrees, 'caller'], [env.AGENTIC_OS_WORKTREES, 'environment'], [s.teams?.worktreeRoot, 'config']], path.join(local, 'worktrees'));
-  const work = pick([[env.AGENTIC_OS_WORK, 'environment']], path.join(local, 'work'));
+  const worktrees = pick([[set.worktrees, 'caller'], [env.AGENTIC_OS_WORKTREES, 'environment'], [s.teams?.worktreeRoot, 'config']], defaultWorktreesRoot(env, home));
+  const work = pick([[env.AGENTIC_OS_WORK, 'environment']], path.join(agentDir(env, home), 'work'));
   const attachments = pick([[set.attachments, 'caller'], [env.AGENTIC_OS_ATTACHMENTS, 'environment'], [s.attachments?.root, 'config']], path.join(local, 'attachments'));
   const backups = pick([[set.backups, 'caller'], [env.AGENTIC_OS_BACKUPS, 'environment'], [s.paths?.backups, 'config']], v2 ? v2.backups : defaultBackupsRoot(input.appRoot));
   const temp = pick([[set.temp, 'caller'], [env.AGENTIC_OS_TEMP, 'environment'], [s.paths?.temp, 'config']], input.tmp ?? os.tmpdir());

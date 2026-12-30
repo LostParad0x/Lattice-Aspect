@@ -43,8 +43,9 @@ app runs as.
 - **The data folder** (`%LOCALAPPDATA%\Lattice Aspect\data`; `data` in the checkout for a copy run from source): `page.key`, the key to
   everything the app does; `mcp\delivery.key`, the gateway's key; `config.json`, which names the programs the app starts;
   your workspace, its history, the conversations and records of the agents it ran, and the vault's history.
-- **Beside it in `%LOCALAPPDATA%\Lattice Aspect`**: `attachments`, `worktrees` (a team's git worktrees) and `work` (agents
-  that have no project).
+- **Beside it in `%LOCALAPPDATA%\Lattice Aspect`**: `attachments`.
+- **`worktrees` and `work` in `Lattice Aspect` in your home folder**: the git worktrees agents work in, and the folders of
+  agents that have no project. They are not under AppData because Codex's write sandbox does not start there.
 - **`%APPDATA%\Lattice Aspect`**: the window's own settings and the start log (`logs\start.log`), which leaves out your home
   folder and anything that looks like a key.
 - **`Lattice Aspect` in your home folder**, unless you chose another folder: models you downloaded and the engines that run

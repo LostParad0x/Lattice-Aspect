@@ -536,6 +536,10 @@ interface PendingCodexControl {
   readonly resolve: (response: ProviderControlResponse) => Promise<void>;
 }
 
+/** The counts of a Codex TokenUsageBreakdown the app keeps. */
+const CODEX_TOKEN_KEYS = ['inputTokens', 'cachedInputTokens', 'cacheWriteInputTokens', 'outputTokens', 'totalTokens'] as const;
+const tokenCount = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0);
+
 interface ActiveCodexTurn {
   readonly input: ProviderTurnInput;
   readonly sink: ProviderTurnSink;
@@ -554,6 +558,8 @@ interface ActiveCodexTurn {
   /** The files each file-change item named, for its approval card (codex-escalation.ts). */
   readonly fileItems: Map<string, readonly CodexFileEdit[]>;
   subagentRecords: number;
+  /** What the thread's running token total held before this turn's first call. */
+  usageBefore?: Record<string, number>;
   lastError?: { readonly message?: string; readonly codexErrorInfo?: unknown };
   settled: boolean;
   settledPromise: Promise<void>;
@@ -1495,11 +1501,19 @@ class CodexProviderSession implements ProviderSession {
     }
 
     if (method === 'thread/tokenUsage/updated' && params) {
+      // Codex sends { tokenUsage: { total, last } }: total runs for the thread, last is the newest call. The turn's own
+      // figure is the total less what it held before the turn's first call; the newest report of a turn stands for it all.
+      const total = params.tokenUsage?.total, last = params.tokenUsage?.last;
+      if (!total || typeof total !== 'object') return;
+      turn.usageBefore ??= Object.fromEntries(CODEX_TOKEN_KEYS.map((k) => [k, Math.max(0, tokenCount(total[k]) - tokenCount(last?.[k]))]));
+      const used = (k: (typeof CODEX_TOKEN_KEYS)[number]) => (typeof total[k] === 'number' ? Math.max(0, tokenCount(total[k]) - turn.usageBefore![k]!) : undefined);
       turn.sink.emit({
         kind: 'usage',
-        inputTokens: typeof params.inputTokens === 'number' ? params.inputTokens : undefined,
-        outputTokens: typeof params.outputTokens === 'number' ? params.outputTokens : undefined,
-        cachedTokens: typeof params.cachedTokens === 'number' ? params.cachedTokens : undefined,
+        inputTokens: used('inputTokens'),
+        outputTokens: used('outputTokens'),
+        totalTokens: used('totalTokens'),
+        cachedTokens: used('cachedInputTokens'),
+        cacheWriteTokens: used('cacheWriteInputTokens'),
       });
       return;
     }

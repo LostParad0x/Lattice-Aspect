@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { turnTokens, V3_USAGE_TEXT } from '../../../../shared/usage-tokens.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -1331,6 +1332,29 @@ describe('CodexV3Driver & CodexServerPool (Wave 2)', () => {
     expect(seen[1]!.detail).toContain('other.txt');
     expect(replies).toEqual([{ result: { decision: 'accept' } }, { result: { decision: 'accept' } }]);
     await driver.dispose();
+  });
+
+  it('reports a turn\'s own tokens from Codex\'s running thread total (2026-12-30: every Codex turn had read as no figure)', async () => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lattice-codex-v3-usage-')); tempDirs.push(cwd);
+    const use = (inputTokens: number, cachedInputTokens: number, outputTokens: number) => ({ totalTokens: inputTokens + outputTokens, inputTokens, cachedInputTokens, cacheWriteInputTokens: 0, outputTokens, reasoningOutputTokens: 0 });
+    const { transportFactory } = createStandInCodexHarness({
+      onTurnStart: async ({ server, threadId, turnId, complete }) => {
+        // the thread held 1000 in and 100 out before this turn, whose two calls are 300/20 and 500/30
+        server.emitNotification('thread/tokenUsage/updated', { threadId, turnId, tokenUsage: { total: use(1300, 700, 120), last: use(300, 200, 20), modelContextWindow: null } });
+        server.emitNotification('thread/tokenUsage/updated', { threadId, turnId, tokenUsage: { total: use(1800, 1100, 150), last: use(500, 400, 30), modelContextWindow: null } });
+        complete('completed', 'Done');
+      },
+    });
+    const driver = new CodexV3Driver({ transportFactory, cards: new CardAndApprovalManager(), schemaValidator: async () => ({ version: '0.180.0' }) });
+    const session = await driver.openSession({ sessionId: 'codex-usage', provider: 'codex', cwd, visibility: 'durable', confinement: 'standard-local', config: { model: 'gpt-5-codex', policy: 'workspace', access: 'standard', approvals: 'scoped' } });
+    const usage: any[] = [];
+    await session.dispatchTurn({ operationId: 'op-usage', orderingScope: 'su', fencingEpoch: 1, text: 'Count' }, { emit: (e: any) => { if (e.kind === 'usage') usage.push(e); }, control: () => undefined } as any);
+    expect(usage).toEqual([
+      { kind: 'usage', inputTokens: 300, outputTokens: 20, totalTokens: 320, cachedTokens: 200, cacheWriteTokens: 0 },
+      { kind: 'usage', inputTokens: 800, outputTokens: 50, totalTokens: 850, cachedTokens: 600, cacheWriteTokens: 0 },
+    ]);
+    // read as the turn's figure: the cached part is taken out of the fresh input
+    expect(turnTokens('codex', undefined, usage.map((detail) => ({ text: V3_USAGE_TEXT, detail })))?.counts).toMatchObject({ input: 200, cacheRead: 600, output: 50, total: 850 });
   });
 
   it('B1: refuses allow-once where the card did not offer it (a command or file change it could not show)', async () => {

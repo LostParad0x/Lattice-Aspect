@@ -432,11 +432,11 @@ describe('two processes and more', () => {
     const dir = tmpDir('aos-lease-'), flags = tmpDir('aos-lease-flags-');
     const runs = [1, 2, 3, 4].map((n) => standIn(dir, 'exclusive', `racer ${n}`, 'hold:120', 20_000, { FLAG_DIR: flags }));
     expect(await Promise.all(runs.map((r) => r.done))).toEqual([0, 0, 0, 0]);
-    const turns = runs.map((r) => ({ granted: r.events.find((e) => e.event === 'granted'), releasing: r.events.find((e) => e.event === 'releasing') })).sort((a, b) => a.granted.at - b.granted.at);
+    const turns = (await Promise.all(runs.map(async (r) => ({ granted: await r.next('granted'), releasing: await r.next('releasing') })))).sort((a, b) => a.granted.at - b.granted.at);
     // each found itself alone inside, and each was let in only once the one before had begun to leave
     expect(turns.map((t) => t.granted.inside)).toEqual([1, 1, 1, 1]);
     for (let i = 1; i < turns.length; i++) expect(turns[i]!.granted.at).toBeGreaterThanOrEqual(turns[i - 1]!.releasing.at);
-    expect(runs.every((r) => r.events.find((e) => e.event === 'released')?.mine === true)).toBe(true);
+    for (const r of runs) expect((await r.next('released')).mine).toBe(true);
     expect(status({ dir })).toMatchObject({ leases: [], waiters: [] });
   }, 40_000);
 
@@ -463,7 +463,8 @@ describe('two processes and more', () => {
     const flags = tmpDir('aos-lease-flags-');
     const many = [1, 2, 3, 4, 5].map((n) => standIn(dir, 'light', `light ${n}`, 'hold:200', 20_000, { FLAG_DIR: flags }));
     expect(await Promise.all(many.map((r) => r.done))).toEqual([0, 0, 0, 0, 0]);
-    for (const r of many) expect(r.events.find((e) => e.event === 'granted').inside).toBeLessThanOrEqual(JOB_CLASSES.light.limit);
+    // next() waits for the event: a process can end before its last output has been read here
+    for (const r of many) expect((await r.next('granted')).inside).toBeLessThanOrEqual(JOB_CLASSES.light.limit);
     expect(status({ dir })).toMatchObject({ leases: [], waiters: [] });
   }, 60_000);
 

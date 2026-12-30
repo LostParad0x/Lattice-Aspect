@@ -255,7 +255,7 @@ with where each came from.
 | "Updating" marker | | `AOS_UPDATE_MARKER` | `<home>/.agentic-os/updating.json` |
 | Gateway's files | | `AOS_MCP_*` | `<home>/.agentic-os/mcp` |
 | Issues drop folder (2026-11-20) | | `AOS_ISSUES_INBOX` (a full path) | `<home>/.agentic-os/issues-inbox`, read only by the service on `<app>/data` unless the variable names one |
-| Teammates' worktrees | `teams.worktreeRoot` | `AGENTIC_OS_WORKTREES` | `%LOCALAPPDATA%\Agentic OS\worktrees` |
+| Teammates' worktrees | `teams.worktreeRoot` | `AGENTIC_OS_WORKTREES` | `%USERPROFILE%\Lattice Aspect\worktrees` in the released app (2026-12-30: Codex's write sandbox does not start under AppData; copies made before stay where they are), `%LOCALAPPDATA%\Agentic OS\worktrees` in the earlier one |
 | Work of agents without a project | none | `AGENTIC_OS_WORK` | `%LOCALAPPDATA%\Agentic OS\work` |
 | Attachments | `attachments.root` | `AGENTIC_OS_ATTACHMENTS` | `%LOCALAPPDATA%\Agentic OS\attachments` |
 | Backups | `paths.backups` | `AGENTIC_OS_BACKUPS` | beside the app's folder, named `<folder>-Backups` |

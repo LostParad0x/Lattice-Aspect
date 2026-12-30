@@ -5,7 +5,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { coded } from '../lib/http.js';
 import { writeFileDurable } from '../lib/durable-write.js';
 import { gitExecutable } from '../lib/git-safety.js';
-import { defaultWorktreesRoot } from '../lib/user-paths.js';
+import { defaultWorktreesRoot, earlierWorktreesRoots } from '../lib/user-paths.js';
 import { climbsOut, isInside, looksLikeSecretPath, realpathLenient } from '../lib/paths.js';
 import { withoutServiceSecrets } from '../lib/service-secrets.js';
 import { applyHunks, hunkContext, parseHunks, verifiedHunks, type Hunk } from './hunks.js';
@@ -184,13 +184,16 @@ export interface WorktreeRevisionShiftEvent {
 
 export class WorktreeService {
   readonly root: string;
+  /** Default roots of earlier builds (2026-12-30): a worktree made there stays there and stays ours; new ones go under root. */
+  private readonly earlier: readonly string[];
   private readonly hooks: string;
   private readonly tmp: string;
   private pool?: WorktreePoolBackend;
   private readonly revisionListeners = new Set<(event: WorktreeRevisionShiftEvent) => Promise<void> | void>();
   private readonly memoryUnresolvedMarkers = new Map<string, { at: string; path: string; reason: string; markerWriteErrors: string[] }>();
-  constructor(private readonly opts: { root?: string; sourceCheckout?: () => string | undefined; privatePaths?: () => string[]; writeMarker?: (file: string, content: string) => void } = {}) {
+  constructor(private readonly opts: { root?: string; earlierRoots?: readonly string[]; sourceCheckout?: () => string | undefined; privatePaths?: () => string[]; writeMarker?: (file: string, content: string) => void } = {}) {
     this.root = path.resolve(this.opts.root ?? defaultWorktreesRoot());
+    this.earlier = (this.opts.earlierRoots ?? (this.opts.root ? [] : earlierWorktreesRoots())).map(dir => path.resolve(dir));
     this.hooks = path.join(this.root, '.no-hooks');
     this.tmp = path.join(this.root, '.tmp');
   }
@@ -264,7 +267,7 @@ export class WorktreeService {
       const common = real(path.resolve(projectRoot, await this.text(projectRoot, ['rev-parse', '--git-common-dir'])));
       const rel = path.relative(top, real(projectRoot));
       if (climbsOut(rel) || path.isAbsolute(rel)) return { ok: false, reason: 'The project folder is outside its repository.' };
-      if (isInside(this.root, top) || isInside(top, this.root)) return { ok: false, reason: 'The project overlaps the agent worktree folder.' };
+      if ([this.root, ...this.earlier].some(root => isInside(root, top) || isInside(top, root))) return { ok: false, reason: 'The project overlaps the agent worktree folder.' };
       return { ok: true, top, rel, common };
     } catch { return { ok: false, reason: 'This project folder is not a git repository, so editing teammates cannot get their own worktrees. They share the folder and take turns writing.' }; }
   }
@@ -325,11 +328,18 @@ export class WorktreeService {
   /** The folder this service keeps one repository's agent worktrees in, whether or not it exists yet (the checkout
    * inventory looks there for folders git no longer lists, upgrade plan 1.6). Creates nothing. */
   repoFolder(top: string, common: string): string { return path.join(real(this.root), this.repoName(top, common)); }
+  /** The same, with the folders earlier builds kept that repository's worktrees in. */
+  repoFolders(top: string, common: string): string[] { return [this.root, ...this.earlier].map(root => path.join(real(root), this.repoName(top, common))); }
+  /** Whether this folder is under one of this service's roots (and is not a root itself). */
+  private under(dir: string): boolean { return [this.root, ...this.earlier].some(root => isInside(real(root), real(dir)) && !samePath(real(root), real(dir))); }
   private place(top: string, common: string, teamKey: string, handle: string) {
     const repo = this.repoName(top, common), team = sha(teamKey).slice(0, 8);
     // The resolved root: a packaged parent process may redirect the spelled folder elsewhere (MSIX file virtualization).
     fs.mkdirSync(this.root, { recursive: true });
-    return { dir: path.join(real(this.root), repo, `${team}-${handle}`), branch: `agentic-os/${team}/${handle}` };
+    const at = (root: string) => path.join(real(root), repo, `${team}-${handle}`), live = (dir: string | undefined) => !!dir && fs.existsSync(path.join(dir, '.git'));
+    // a teammate whose worktree an earlier build made keeps it: its branch is checked out there
+    const kept = this.earlier.map(at).find(dir => live(dir) || live(this.read(`${dir}.json`)?.path));
+    return { dir: kept ?? at(this.root), branch: `agentic-os/${team}/${handle}` };
   }
 
   /** The teammate's worktree, created once per (project, team, handle). Retries return the same worktree. Two calls for
@@ -583,7 +593,7 @@ export class WorktreeService {
     const recorded = this.read(`${dir}.json`);
     if (!recorded?.path || !recorded.branch) return undefined;
     const recPath = path.resolve(recorded.path);
-    if (!isInside(real(this.root), real(recPath)) || samePath(real(this.root), real(recPath))) return undefined;
+    if (!this.under(recPath)) return undefined;
     if (!fs.existsSync(path.join(recPath, '.git'))) return undefined;
     const described = this.describe(recPath);
     if (!described || described.branch !== recorded.branch) return undefined;
@@ -779,7 +789,7 @@ export class WorktreeService {
   /** Best-effort durable pointer record at canonical `${targetDir}.json` for a pre-existing un-moved pooled worktree. */
   writeCanonicalPointer(targetDir: string, rec: AgentWorktree): void {
     const resolvedTarget = path.resolve(targetDir);
-    if (!isInside(real(this.root), resolvedTarget) || samePath(real(this.root), resolvedTarget)) return;
+    if (!this.under(resolvedTarget)) return;
     if (fs.existsSync(path.join(resolvedTarget, '.git'))) return;
     const existing = this.read(`${resolvedTarget}.json`);
     if (existing && existing.path && !samePath(existing.path, rec.path) && fs.existsSync(path.join(existing.path, '.git'))) return;
@@ -803,7 +813,7 @@ export class WorktreeService {
       const owned = this.pool?.locateOwned?.({ projectRoot: input.projectRoot, teamKey: input.teamKey, handle: input.handle, avail });
       if (owned?.path && owned.branch) {
         const ownedPath = path.resolve(owned.path);
-        if (isInside(real(this.root), real(ownedPath)) && !samePath(real(this.root), real(ownedPath)) && fs.existsSync(path.join(ownedPath, '.git'))) {
+        if (this.under(ownedPath) && fs.existsSync(path.join(ownedPath, '.git'))) {
           const described = this.describe(ownedPath);
           if (described && described.branch === owned.branch) {
             try {
@@ -908,14 +918,11 @@ export class WorktreeService {
     if (!trimmedId) return undefined;
     const avail = await this.available(repoTop);
     if (!avail.ok) return undefined;
-    const folder = this.repoFolder(avail.top, avail.common);
-    if (!fs.existsSync(folder)) return undefined;
-    let names: string[];
-    try { names = fs.readdirSync(folder); } catch { return undefined; }
+    const files = this.repoFolders(avail.top, avail.common).flatMap(folder => { try { return fs.readdirSync(folder).map(name => path.join(folder, name)); } catch { return []; } });
     const expectedRepoKey = canonicalRepositoryKey(avail.top);
-    for (const name of names) {
-      if (!name.endsWith('.json') || name.endsWith('.unresolved.json')) continue;
-      const rec = this.read(path.join(folder, name));
+    for (const file of files) {
+      if (!file.endsWith('.json') || file.endsWith('.unresolved.json')) continue;
+      const rec = this.read(file);
       if (!rec || worktreeIdentity(rec) !== trimmedId) continue;
       if (canonicalRepositoryKey(rec.repoTop) !== expectedRepoKey) continue;
       if (!fs.existsSync(path.join(rec.path, '.git'))) continue;
@@ -1030,7 +1037,7 @@ export class WorktreeService {
       const wt = this.read(file);
       if (!wt || !samePath(wt.path, rec.path) || wt.branch !== rec.branch || !wt.branch.startsWith('agentic-os/')) return false;
       const repo = await this.available(wt.repoTop);
-      if (!repo.ok || !samePath(this.repoFolder(repo.top, repo.common), path.dirname(rec.path))) return false;
+      if (!repo.ok || !this.repoFolders(repo.top, repo.common).some(folder => samePath(folder, path.dirname(rec.path)))) return false;
       const tip = await this.text(repo.top, ['for-each-ref', '--format=%(objectname)', `refs/heads/${rec.branch}`]);
       return !tip || tip === (wt.initialHead ?? wt.base);
     } catch { return false; }
@@ -1043,7 +1050,7 @@ export class WorktreeService {
    */
   async discard(rec: { path: string; branch: string }): Promise<{ outcome: 'removed' | 'kept' | 'missing'; detail?: string }> {
     const dir = path.resolve(rec.path);
-    if (!isInside(real(this.root), real(dir)) || samePath(real(this.root), real(dir))) return { outcome: 'kept', detail: 'Not an agent worktree folder of this service.' };
+    if (!this.under(dir)) return { outcome: 'kept', detail: 'Not an agent worktree folder of this service.' };
     const unresolvedMarker = this.readUnresolvedMarker(dir);
     if (unresolvedMarker) {
       return {

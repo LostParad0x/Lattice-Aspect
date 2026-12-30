@@ -78,7 +78,7 @@ function service(stage: Stage, agents: () => AgentSummary[], records: unknown[] 
     projects: () => [stage.project],
     agents: async () => agents(), poolEntries, retireClaim,
     teams: () => [{ path: stage.teamKept, teamId: 't'.repeat(32), team: 'Alive team', handle: 'reviewer', archived: false }],
-    teamFolder: (top, common) => stage.worktrees.repoFolder(top, common),
+    teamFolders: (top, common) => stage.worktrees.repoFolders(top, common),
     dataDir: stage.dataDir,
     record: (event) => { records.push(event); },
   });

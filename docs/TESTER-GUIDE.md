@@ -36,7 +36,7 @@ project you have a copy of.
 |---|---|
 | The app | `%LOCALAPPDATA%\Programs\Lattice Aspect` |
 | Your data: projects, conversations, issues, settings | `%LOCALAPPDATA%\Lattice Aspect\data` |
-| Work of agents that have no project | `%LOCALAPPDATA%\Lattice Aspect\work` |
+| The copies of your project agents work in, and the work of agents that have no project | `worktrees` and `work` in `%USERPROFILE%\Lattice Aspect` |
 | The window's own settings, and the start log | `%APPDATA%\Lattice Aspect` |
 | Models you downloaded, and the engines that run them | `Lattice Aspect` in your home folder (`%USERPROFILE%\Lattice Aspect`), unless you chose another folder |
 | Issues an AI assistant leaves for your board and, if you turned on the MCP gateway, its settings and keys | `%USERPROFILE%\.agentic-os\release` |
@@ -45,7 +45,8 @@ project you have a copy of.
 a later install finds it again. To remove that too, delete these after uninstalling:
 
 - the `Lattice Aspect` folders in `%LOCALAPPDATA%` and `%APPDATA%`;
-- the `Lattice Aspect` folder in your home folder. Downloaded models can be many gigabytes;
+- the `Lattice Aspect` folder in your home folder. Downloaded models can be many gigabytes. An agent's work you never brought
+  into your project is in there too;
 - the `release` folder inside `.agentic-os` in your home folder. If nothing else is in `.agentic-os`, delete that too.
 
 Uninstalling never touches your projects' own folders.

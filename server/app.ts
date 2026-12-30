@@ -902,7 +902,7 @@ export function createContext(config: AppConfig, opts: { seedReal?: boolean; dis
         WHERE id = ? AND worktree_path = ? AND branch = ? AND owner_session_id = ? AND pool_state IN ('claimed', 'dirty')`)
         .run(new Date().toISOString(), claim.id, claim.path, claim.branch, claim.ownerSessionId);
     },
-    teamFolder: (top, common) => worktrees.repoFolder(top, common),
+    teamFolders: (top, common) => worktrees.repoFolders(top, common),
     dataDir: config.dataDir,
     record: ({ projectId, by, removal }) => store.appendEvent({ type: 'checkout.removed', entityType: 'project', entityId: projectId, projectId, actor: { kind: 'user', name: by }, summary: `${removal.leftover ? 'Leftover folder' : 'Worktree'} removed: ${removal.removed}${removal.branch ? ` (its branch ${removal.branch} is kept)` : ''}${removal.links.length ? `; ${removal.links.join(', ')} removed as a link, its target untouched` : ''}`.slice(0, 1500), payload: { ...removal } }),
   });
