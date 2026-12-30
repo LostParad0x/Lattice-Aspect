@@ -68,6 +68,7 @@ import { GIT_TOOLS, gitBrokerEnvironment, hostGit, isGitTool, runGitTool } from 
 import { runtimeJobs } from './runtime-job.js';
 import fs from 'node:fs';
 import { CODEX_JS_SERVER, CODEX_JS_TOOLS, CODEX_PROVEN_LIVE, TOOL_GRANTS, codexGrantBackend, codexGrantFeatures, type ToolBackendStatus } from '../../../shared/tools.js';
+import { codexCommandEscalation, codexEscalationAnswer, codexFileEdits, codexFileEscalation, type CodexFileEdit } from './codex-escalation.js';
 import { ELICITATION_METHOD, elicitationAnswer, elicitationRefusal, planElicitation } from './codex-elicitation.js';
 import { codexSignal } from './limit-signals.js';
 import { shownPath } from './mcp-servers.js';
@@ -596,6 +597,8 @@ export class CodexManagedAdapter implements RuntimeAdapter {
     };
     const listing = { from: 0, to: 0 }, threadListing = { from: 0, to: 0 };
     const textItems = new Set<string>();
+    // the files each file-change item named, for its approval card (codex-escalation.ts)
+    const fileItems = new Map<string, CodexFileEdit[]>();
     const early: any[] = []; let earlyBytes = 0;
     let settle!: (result: Awaited<RuntimeHandle['done']>) => void;
     const done = new Promise<Awaited<RuntimeHandle['done']>>((resolve) => { settle = resolve; });
@@ -717,14 +720,17 @@ export class CodexManagedAdapter implements RuntimeAdapter {
           return;
         }
         const scoped = isPermissions && confinedGrant(spec, p.permissions);
-        // An arbitrary shell approval can escape the sandbox. This client cannot establish its filesystem scope.
-        // File grants also widen write scope in this protocol: fail closed instead of labelling them workspace-only.
+        // An approved command or file change leaves the sandbox, so its card says so and only the person allows it, one request
+        // at a time and never in Project Restricted (codex-escalation.ts, 2026-12-30).
+        const outside = { restricted: spec.config.access === 'restricted', cwd: spec.cwd };
+        const escalation = isCommand ? codexCommandEscalation(p, outside) : isFile ? codexFileEscalation(p, { ...outside, edits: fileItems.get(p.itemId) }) : undefined;
         sink.request({ id, nativeTurnId: p.turnId, itemId: p.itemId, kind: isQuestion ? 'input' : 'approval',
-          title: isQuestion ? 'Codex needs your input' : isPermissions ? 'Codex requests a scoped permission grant' : isCommand ? 'Command requests additional access' : 'File change requests additional access',
-          args: p, detail: isQuestion ? 'Answer the waiting runtime question.' : scoped ? `${p.reason ?? 'Selected project access'}\n${JSON.stringify(p.permissions)}\nThe grant lasts for this native turn.` : `${p.command ?? p.reason ?? 'Additional access requested'}\nSandbox escalation is disabled: this request does not establish a confined write scope.`,
-          scope: p.cwd ?? spec.cwd, questions, decisions: isQuestion ? ['answer', 'cancel'] : scoped ? ['allow-turn', 'deny'] : ['deny', 'cancel'],
+          title: escalation ? escalation.title : isQuestion ? 'Codex needs your input' : 'Codex requests a scoped permission grant',
+          ...(escalation?.parts ? { parts: escalation.parts } : {}),
+          args: p, detail: escalation ? escalation.detail : isQuestion ? 'Answer the waiting runtime question.' : scoped ? `${p.reason ?? 'Selected project access'}\n${JSON.stringify(p.permissions)}\nThe grant lasts for this native turn.` : `${p.reason ?? 'Additional access requested'}\nIt asks for more than this agent’s own folders, so you can only say no.`,
+          scope: p.cwd ?? spec.cwd, questions, decisions: escalation ? escalation.decisions : isQuestion ? ['answer', 'cancel'] : scoped ? ['allow-turn', 'deny'] : ['deny', 'cancel'],
           respond: async (answer) => {
-            if (answer.decision === 'allow-once') throw coded('This approval would widen runtime policy beyond the enforced scope.', 'FORBIDDEN');
+            if (answer.decision === 'allow-once' && !escalation?.decisions.includes('allow-once')) throw coded('This approval would widen runtime policy beyond the enforced scope.', 'FORBIDDEN');
             if (isPermissions) {
               const grant = answer.decision === 'allow-turn' ? canonicalGrant(spec, p.permissions) : undefined;
               if (answer.decision === 'allow-turn' && !grant) throw coded('The selected grant is no longer confined to the work location.', 'FORBIDDEN');
@@ -732,7 +738,7 @@ export class CodexManagedAdapter implements RuntimeAdapter {
             } else if (isQuestion) {
               const answers = Object.fromEntries(questions.map((q) => [q.id, { answers: answer.decision === 'cancel' ? [] : answer.answers?.[q.id] ?? [] }]));
               await rpc.write({ id: message.id, result: { answers } });
-            } else await rpc.write({ id: message.id, result: { decision: answer.decision === 'cancel' ? 'cancel' : 'decline' } });
+            } else await rpc.write({ id: message.id, result: { decision: codexEscalationAnswer(answer.decision) } });
             return 'sent';
           },
         });
@@ -743,6 +749,8 @@ export class CodexManagedAdapter implements RuntimeAdapter {
       if (message.method === 'item/agentMessage/delta') { if (typeof p.itemId === 'string' && textItems.size < 1000) textItems.add(p.itemId); sink.event({ kind: 'text', text: String(p.delta ?? ''), nativeTurnId: p.turnId, itemId: p.itemId }); }
       else if (message.method === 'item/started' || message.method === 'item/completed') {
         const item = p.item ?? {};
+        const edits = typeof item.id === 'string' && message.method === 'item/started' && fileItems.size < 1000 ? codexFileEdits(item) : undefined;
+        if (edits) fileItems.set(item.id, edits); else if (message.method === 'item/completed') fileItems.delete(item.id);
         if (item.type === 'collabAgentToolCall' && Array.isArray(item.receiverThreadIds)) for (const id of item.receiverThreadIds.slice(0, 16)) if (typeof id === 'string' && id && id !== threadId && !subagents.has(id) && subagents.size < 64) subagents.set(id, subagentName(id, item.agentsStates?.[id]?.nickname));
         if (item.type === 'agentMessage' && message.method === 'item/completed' && typeof item.id === 'string') {
           if (!textItems.has(item.id) && typeof item.text === 'string' && item.text) sink.event({ kind: 'text', text: item.text, itemId: item.id, nativeTurnId: p.turnId });

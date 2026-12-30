@@ -32,6 +32,7 @@ import {
 import { GIT_TOOLS, gitBrokerEnvironment, hostGit, isGitTool, runGitTool } from '../../../agents/managed/git-broker.js';
 import { detectNodeToolchain, NODE_SANDBOX_OPTIONS, type NodeToolchain } from '../../../agents/managed/codex-toolchain.js';
 import { codexBinaryIdentity, requireCodexAttachments } from '../../../agents/managed/codex-contract.js';
+import { codexCommandEscalation, codexEscalationAnswer, codexFileEdits, codexFileEscalation, type CodexFileEdit } from '../../../agents/managed/codex-escalation.js';
 import { startAttachedCodexThread } from '../../../agents/managed/codex-thread.js';
 import {
   ELICITATION_METHOD,
@@ -550,6 +551,8 @@ interface ActiveCodexTurn {
   turnId?: string;
   accumulatedText: string;
   readonly messageText: Map<string, string>;
+  /** The files each file-change item named, for its approval card (codex-escalation.ts). */
+  readonly fileItems: Map<string, readonly CodexFileEdit[]>;
   subagentRecords: number;
   lastError?: { readonly message?: string; readonly codexErrorInfo?: unknown };
   settled: boolean;
@@ -848,6 +851,7 @@ class CodexProviderSession implements ProviderSession {
       submitted: false,
       accumulatedText: '',
       messageText: new Map(),
+      fileItems: new Map(),
       subagentRecords: 0,
       settled: false,
       settledPromise,
@@ -1377,6 +1381,8 @@ class CodexProviderSession implements ProviderSession {
 
     if (method === 'item/started' && params?.item) {
       const item = params.item;
+      const edits = typeof item.id === 'string' && turn.fileItems.size < 1000 ? codexFileEdits(item) : undefined;
+      if (edits) turn.fileItems.set(item.id, edits);
       if (item.type === 'collabAgentToolCall') {
         if (turn.subagentRecords >= CODEX_SUBAGENT_RECORDS_CAP) return;
         turn.subagentRecords += 1;
@@ -1395,6 +1401,7 @@ class CodexProviderSession implements ProviderSession {
 
     if (method === 'item/completed' && params?.item) {
       const item = params.item;
+      if (typeof item.id === 'string') turn.fileItems.delete(item.id);
       if (item.type === 'contextCompaction') {
         turn.sink.emit({
           kind: 'compacted',
@@ -1751,26 +1758,27 @@ class CodexProviderSession implements ProviderSession {
 
       const runtimeSpec = this.buildV1RuntimeSpec();
       const scoped = isPerm && confinedGrant(runtimeSpec, params?.permissions);
-      const title = isPerm
-        ? 'Codex requests a scoped permission grant'
-        : isCommand
-          ? 'Command requests additional access'
-          : 'File change requests additional access';
-      const detail = scoped
+      // An approved command or file change leaves the sandbox, so its card says so and only the person allows it, one request
+      // at a time and never in Project Restricted (codex-escalation.ts, 2026-12-30).
+      const outside = { restricted: this.config.access === 'restricted', cwd: this.spec.cwd };
+      const escalation = isPerm ? undefined : isCommand ? codexCommandEscalation(params, outside) : codexFileEscalation(params, { ...outside, edits: turn.fileItems.get(String(params?.itemId ?? '')) });
+      const title = escalation ? escalation.title : 'Codex requests a scoped permission grant';
+      const detail = escalation ? escalation.detail : scoped
         ? `${String(params?.reason ?? 'Selected project access')}\n${JSON.stringify(params?.permissions)}\nThe grant lasts for this native turn.`
-        : `${String(params?.command ?? params?.reason ?? 'Additional access requested')}\nSandbox escalation is disabled: this request does not establish a confined write scope.`;
+        : `${String(params?.reason ?? 'Additional access requested')}\nIt asks for more than this agent’s own folders, so you can only say no.`;
 
-      // v1 `codex.ts:692`: commands & file changes offer ONLY ['deny', 'cancel'] (NEVER 'allow-once');
+      // commands & file changes offer what codex-escalation.ts decides ('allow-once' only when the card can show them);
       // confined permission grants offer ['allow-turn', 'deny'] (and unconfined permission grants offer ['deny', 'cancel']).
       await this.openInteractiveControl(server, id, turn, {
         kind: 'approval',
         title,
         detail,
-        decisions: scoped ? ['allow-turn', 'deny'] : ['deny', 'cancel'],
+        ...(escalation?.parts ? { parts: escalation.parts } : {}),
+        decisions: escalation ? escalation.decisions : scoped ? ['allow-turn', 'deny'] : ['deny', 'cancel'],
         args: params,
         onResponse: async (response) => {
-          // v1 `codex.ts:694`: refuse `allow-once` outright — it would widen runtime policy beyond the enforced scope.
-          if (response.decision === 'allow-once') {
+          // refuse `allow-once` wherever the card did not offer it — it would widen runtime policy beyond the enforced scope.
+          if (response.decision === 'allow-once' && !escalation?.decisions.includes('allow-once')) {
             throw coded('This approval would widen runtime policy beyond the enforced scope.', 'FORBIDDEN');
           }
           if (isPerm) {
@@ -1786,13 +1794,11 @@ class CodexProviderSession implements ProviderSession {
               scope: 'turn',
             });
           } else {
-            if (response.decision !== 'deny' && response.decision !== 'cancel') {
+            if (response.decision !== 'deny' && response.decision !== 'cancel' && response.decision !== 'allow-once') {
               throw coded('This approval would widen runtime policy beyond the enforced scope.', 'FORBIDDEN');
             }
-            // LIVE-ASSUMPTION (LIVE-CHECK-1-CODEX): Codex app-server declines command/file-change escalations via `{ decision: 'decline' | 'cancel' }`; `'accept'` is never sent.
-            await server.rpc.respond(id, {
-              decision: response.decision === 'cancel' ? 'cancel' : 'decline',
-            });
+            // Codex's own one-time answers: `accept`, `decline`, `cancel`; `acceptForSession` and its rule amendments are never sent.
+            await server.rpc.respond(id, { decision: codexEscalationAnswer(response.decision) });
           }
         },
       });
@@ -1814,6 +1820,7 @@ class CodexProviderSession implements ProviderSession {
       readonly decisions: readonly RuntimeDecision[];
       readonly questions?: readonly RuntimeQuestion[];
       readonly args?: unknown;
+      readonly parts?: ProviderControlRequest['parts'];
       readonly elicitationPlan?: Extract<ElicitationPlan, { kind: 'ask' }>;
       readonly onResponse: (response: ProviderControlResponse) => Promise<void>;
     },
@@ -1826,6 +1833,7 @@ class CodexProviderSession implements ProviderSession {
       kind: opts.kind,
       title: opts.title,
       detail: opts.detail,
+      ...(opts.parts ? { parts: opts.parts } : {}),
       scope: this.spec.cwd,
       decisions: opts.decisions,
       ...(opts.questions?.length ? { questions: opts.questions } : {}),

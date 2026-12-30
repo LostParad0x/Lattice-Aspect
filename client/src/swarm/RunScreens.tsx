@@ -31,6 +31,8 @@ import {
 } from './model';
 import type { NetworkRequest } from '@shared/network';
 import type { SwarmLanding } from '../api';
+import { sessionQuery, useManaged } from '../agents/managed-api';
+import { RequestCard } from '../agents/components/RequestCard';
 import { tokenText } from '../platform/usage-activity-view';
 import { Bar, Mark, Notice, StatusChip, StepHeader } from './parts';
 
@@ -49,6 +51,21 @@ export interface NeedsActions {
   readonly network: (item: Extract<NeedsItem, { kind: 'network' }>, allow: boolean) => void;
   readonly more: (item: Extract<NeedsItem, { kind: 'limit' }>) => void;
   readonly stopAgain: (agentId?: string) => void;
+  /** Opens the conversation of an agent whose reply is paused on the person. */
+  readonly open: (item: Extract<NeedsItem, { kind: 'request' }>) => void;
+}
+
+/** A paused agent's own card (the one its conversation shows), so the person decides here without opening it. */
+function PausedAgent({ item, onOpen }: { item: Extract<NeedsItem, { kind: 'request' }>; onOpen: () => void }) {
+  const { data } = useManaged(item.sessionId);
+  const waiting = (data?.requests ?? []).filter((r) => r.state === 'pending');
+  return (
+    <div className="swm-need">
+      <p><b>{item.from}</b> {item.text}</p>
+      {waiting.map((r) => <RequestCard key={r.id} request={r} refresh={() => sessionQuery(item.sessionId).refresh()} />)}
+      <div className="swm-row-acts"><button type="button" className="btn sm ghost" onClick={onOpen}>Open its conversation</button></div>
+    </div>
+  );
 }
 
 export interface LiveScreenProps {
@@ -118,6 +135,7 @@ function NeedsCard({ item, busy, issuesEnabled, actions }: { item: NeedsItem; bu
       </div>
     );
   }
+  if (item.kind === 'request') return <PausedAgent item={item} onOpen={() => actions.open(item)} />;
   if (item.kind === 'limit') {
     return (
       <div className="swm-need">
@@ -197,7 +215,7 @@ export function LiveScreen(p: LiveScreenProps) {
   const where = projectName(state, run.projectId);
   const done = run.tasks.filter((t) => t.status === 'completed').length;
   const active = team.filter((m) => !m.removed);
-  const working = active.filter((m) => m.running).length;
+  const working = active.filter((m) => m.running && !m.asking).length;
   const time = timeUse(run.grant, p.nowMs);
   const live = run.status === 'running' || run.status === 'paused';
   const custody = custodyConfirmed(run, state);

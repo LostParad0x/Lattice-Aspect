@@ -789,7 +789,7 @@
   border-top: 0;
   padding-top: 0;
 }
-.swm-need p {
+.swm-need > p {
   margin: 0;
   line-height: 1.45;
   font-size: var(--fs-1);
@@ -797,7 +797,7 @@
 .swm-need b {
   color: var(--fg-0);
 }
-.swm-need.t-bad p {
+.swm-need.t-bad > p {
   color: var(--danger);
 }
 .swm-need-reply {

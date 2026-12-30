@@ -345,7 +345,7 @@ describe('the owner\'s starting point and existing agents', () => {
 
 describe('Codex Trusted against the stand-in: the values sent, what the runtime must confirm, and what it answers', () => {
   type Run = { result: Awaited<RuntimeHandle['done']>; effective?: { version?: string; runtime?: Record<string, any>; enforcement?: string[]; limitations?: string[] }; calls: any[]; requests: RuntimeControl[]; events: Array<{ kind: string; text: string; detail?: any; itemId?: string; sourceId?: string }>; vault: string };
-  const run = async (opts: { config: Partial<ManagedConfig>; mode?: string; nativeId?: string; vaultWrite?: boolean }): Promise<Run> => {
+  const run = async (opts: { config: Partial<ManagedConfig>; mode?: string; allowOnce?: boolean; nativeId?: string; vaultWrite?: boolean }): Promise<Run> => {
     const root = fs.realpathSync.native(tmpDir('aos-trusted-codex-')), home = path.join(root, 'home'), vault = path.join(root, 'vault'), data = path.join(root, 'data'), work = path.join(root, 'work');
     for (const d of [home, vault, data, work]) fs.mkdirSync(d, { recursive: true });
     const binary = { path: process.execPath, prefixArgs: [runtimeFixture(root, 'codex', opts.mode ?? 'normal')], needsShell: false };
@@ -353,7 +353,7 @@ describe('Codex Trusted against the stand-in: the values sent, what the runtime 
     const adapter = new CodexManagedAdapter(binary, env, { account: 'chatgpt', modelProvider: 'openai' });
     let effective: Run['effective'];
     const requests: RuntimeControl[] = [], events: Run['events'] = [];
-    const sink: RuntimeSink = { binding: (_id, policy) => { effective = policy as never; }, acknowledged: () => undefined, event: (e) => { events.push(e as never); }, resolved: () => undefined, request: (r) => { requests.push(r); void r.respond(r.kind === 'input' && r.questions.some((q) => q.id === 'q') ? { decision: 'answer', answers: { q: ['one'] } } : { decision: r.decisions.includes('allow-turn') ? 'allow-turn' : 'deny' }); } };
+    const sink: RuntimeSink = { binding: (_id, policy) => { effective = policy as never; }, acknowledged: () => undefined, event: (e) => { events.push(e as never); }, resolved: () => undefined, request: (r) => { requests.push(r); void r.respond(r.kind === 'input' && r.questions.some((q) => q.id === 'q') ? { decision: 'answer', answers: { q: ['one'] } } : { decision: r.decisions.includes('allow-turn') ? 'allow-turn' : opts.allowOnce && r.decisions.includes('allow-once') ? 'allow-once' : 'deny' }); } };
     const handle = adapter.start({ osId: randomUUID(), actionId: randomUUID(), cwd: work, text: 'fixture', ...(opts.nativeId ? { nativeId: opts.nativeId } : {}), config: { model: 'fixture-model', policy: 'workspace', network: 'on', trustRuntime: true, ...opts.config } as ManagedConfig, protectedRoots: [data, vault], ...(opts.vaultWrite ? { vaultRead: { path: vault }, vaultWrite: { path: vault } } : {}) }, sink);
     const result = await handle.done; await handle.close();
     const calls = fs.readFileSync(path.join(root, 'calls.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
@@ -410,11 +410,14 @@ describe('Codex Trusted against the stand-in: the values sent, what the runtime 
     }
   }, 60_000);
 
-  it('Within scope is as before: workspace-write, on-request, its writable roots checked, and escalations shown to you, never granted', async () => {
+  it('Within scope is as before: workspace-write, on-request, its writable roots checked, and a command that must leave the sandbox shown to you, allowed once or not at all (2026-12-30)', async () => {
     const r = await run({ config: { access: 'standard' } });
     expect(r.result).toMatchObject({ state: 'finished' });
     expect(params(r, 'thread/start')).toMatchObject({ sandbox: 'workspace-write', approvalPolicy: 'on-request', approvalsReviewer: 'user', config: { sandbox_workspace_write: { network_access: true, writable_roots: [] } } });
-    expect(r.requests.map((q) => [q.kind, q.decisions])).toEqual([['approval', ['deny', 'cancel']], ['approval', ['allow-turn', 'deny']], ['input', ['answer', 'cancel']]]);
+    expect(r.requests.map((q) => [q.kind, q.decisions])).toEqual([['approval', ['allow-once', 'deny', 'cancel']], ['approval', ['allow-turn', 'deny']], ['input', ['answer', 'cancel']]]);
+    expect(r.calls.find((m) => m.id === 'p1' && m.result)).toMatchObject({ result: { decision: 'decline' } });
+    const allowed = await run({ config: { access: 'standard' }, allowOnce: true });
+    expect(allowed.calls.find((m) => m.id === 'p1' && m.result)).toMatchObject({ result: { decision: 'accept' } });
     // a Within scope reviewer keeps its read-only profile with network, as before
     const reader = await run({ config: { access: 'standard', policy: 'review' } });
     expect(params(reader, 'thread/start')).toMatchObject({ approvalPolicy: 'on-request', permissions: 'agentic-os-standard-read', config: { default_permissions: 'agentic-os-standard-read', permissions: { 'agentic-os-standard-read': { filesystem: { ':root': 'read' }, network: { enabled: true } } } } });

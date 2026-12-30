@@ -11,6 +11,8 @@ prompt and the "What's new" screen after the update. Newest first; one "## <vers
 - Lattice Aspect tells you when a newer version is out. Once a day it reads a small signed file at latticeaspect.com. It sends nothing about you and never downloads a version by itself. System has the switch.
 - Settings › About links to the source code of the version you have, and to the page where you can report a problem.
 - Antigravity's usage goes quiet about an hour after you last used Antigravity. Run agy once to bring it back. Before, the app renewed that sign-in itself; now it renews none, for any AI tool.
+- When a Codex agent needs to run a command or change a file outside its sandbox, you can now allow it once. Before, you could only say no. Project Restricted agents still can't leave their folder.
+- Swarm lists an agent that is waiting for your OK under Needs you, and you can decide there.
 - The guides are written for people who download the app from GitHub.
 - This beta is unsigned. Windows may warn you before installation.
 

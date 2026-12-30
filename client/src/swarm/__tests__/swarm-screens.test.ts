@@ -18,7 +18,7 @@ import { availability, busyRun, NOW, swarmState } from './fixtures';
 
 const SWARM_DIR = path.resolve(__dirname, '..');
 const noop = () => undefined;
-const needs: NeedsActions = { reply: noop, dismiss: noop, sendBack: noop, makeIssue: noop, accept: noop, network: noop, more: noop, stopAgain: noop };
+const needs: NeedsActions = { reply: noop, dismiss: noop, sendBack: noop, makeIssue: noop, accept: noop, network: noop, more: noop, stopAgain: noop, open: noop };
 
 function draft(): SwarmDraft {
   const team = suggestTeam('feature', availability());

@@ -1307,7 +1307,33 @@ describe('CodexV3Driver & CodexServerPool (Wave 2)', () => {
     await driver.dispose();
   });
 
-  it('B1: refuses allow-once on command and file-change approvals (never sends accept)', async () => {
+  it('sends accept for one allowed command and one shown file change (2026-12-30)', async () => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lattice-codex-v3-once-'));
+    tempDirs.push(cwd);
+    const replies: any[] = [], seen: ProviderControlRequest[] = [];
+    const { transportFactory } = createStandInCodexHarness({
+      onTurnStart: async ({ server, threadId, turnId, complete }) => {
+        replies.push(await server.sendServerRequest(1201, 'item/commandExecution/requestApproval', { threadId, turnId, itemId: 'cmd-1', command: 'npm.cmd test', reason: 'Run the tests' }));
+        server.emitNotification('item/started', { threadId, turnId, item: { id: 'file-1', type: 'fileChange', status: 'inProgress', changes: [{ path: path.join(cwd, '..', 'other.txt'), kind: { type: 'add' }, diff: 'hello' }] } });
+        replies.push(await server.sendServerRequest(1202, 'item/fileChange/requestApproval', { threadId, turnId, itemId: 'file-1', reason: 'Write outside' }));
+        complete('completed', 'Done');
+      },
+    });
+    const driver = new CodexV3Driver({ transportFactory, cards: new CardAndApprovalManager(), schemaValidator: async () => ({ version: '0.167.0' }) });
+    const session = await driver.openSession({ sessionId: 'codex-once', provider: 'codex', cwd, visibility: 'durable', confinement: 'standard-local', config: { model: 'gpt-5-codex', policy: 'workspace', access: 'standard', approvals: 'scoped' } });
+    const res = await session.dispatchTurn({ operationId: 'op-once', orderingScope: 'sonce', fencingEpoch: 1, text: 'Test it' }, {
+      emit: () => undefined,
+      requestControl: (req) => { seen.push(req); void driver.respondControl('codex-once', { sessionId: req.sessionId, operationId: req.operationId, requestId: req.requestId, decision: 'allow-once' }); },
+    });
+    expect(res.state).toBe('finished');
+    expect(seen.map((r) => r.decisions)).toEqual([['allow-once', 'deny', 'cancel'], ['allow-once', 'deny', 'cancel']]);
+    expect(seen[0]!.parts).toMatchObject({ command: 'npm.cmd test', about: 'Run the tests' });
+    expect(seen[1]!.detail).toContain('other.txt');
+    expect(replies).toEqual([{ result: { decision: 'accept' } }, { result: { decision: 'accept' } }]);
+    await driver.dispose();
+  });
+
+  it('B1: refuses allow-once where the card did not offer it (a command or file change it could not show)', async () => {
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lattice-codex-v3-b1-cmd-'));
     tempDirs.push(cwd);
 
@@ -1320,7 +1346,6 @@ describe('CodexV3Driver & CodexServerPool (Wave 2)', () => {
           threadId,
           turnId,
           itemId: 'cmd-1',
-          command: 'rm -rf /tmp/escape',
           reason: 'Run outside sandbox',
         });
         fileRpcReply = await server.sendServerRequest(1002, 'item/fileChange/requestApproval', {

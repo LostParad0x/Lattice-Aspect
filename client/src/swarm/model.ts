@@ -536,6 +536,8 @@ export interface TeamMember {
   readonly unconfirmed?: boolean;
   readonly currentPermissions?: string;
   readonly running: boolean;
+  /** Its reply is paused on the person: an approval to give or a question to answer, on its own conversation. */
+  readonly asking?: 'approval' | 'input';
   readonly slot: number;
   readonly worktreePath?: string;
   readonly branch?: string;
@@ -586,6 +588,7 @@ export function teamOf(run: SwarmRunView, state: SwarmState | undefined): TeamMe
       ...(agent?.currentPermissions ? { currentPermissions: agent.currentPermissions }
         : state && !agent && binding ? { currentPermissions: 'Archived or unavailable' } : {}),
       running: ids.some((id) => running.has(id)) || agent?.execution === 'running',
+      ...(agent?.execution === 'awaiting-approval' ? { asking: 'approval' as const } : agent?.execution === 'awaiting-input' ? { asking: 'input' as const } : {}),
       slot: out.length,
       ...(binding?.worktreePath ? { worktreePath: binding.worktreePath } : {}),
       ...(binding?.branch ? { branch: binding.branch } : {}),
@@ -634,6 +637,7 @@ export type NeedsItem =
   | { readonly kind: 'mail'; readonly id: string; readonly from: string; readonly senderId: string; readonly recipientId: string; readonly text: string; readonly taskId?: string; readonly ask: string; readonly toOwner: boolean }
   | { readonly kind: 'finding'; readonly id: string; readonly from: string; readonly text: string; readonly taskTitle: string; readonly taskId?: string; readonly fixer?: string; readonly fixerLabel?: string; readonly projectId: string; readonly revisionRef: string }
   | { readonly kind: 'network'; readonly id: string; readonly from: string; readonly text: string }
+  | { readonly kind: 'request'; readonly id: string; readonly from: string; readonly sessionId: string; readonly agentId: string; readonly text: string }
   | { readonly kind: 'limit'; readonly id: string; readonly text: string; readonly reason: 'time' | 'tasks' }
   | { readonly kind: 'custody'; readonly id: string; readonly text: string; readonly agentId?: string };
 
@@ -704,6 +708,12 @@ export function needsYou(run: SwarmRunView, state: SwarmState | undefined, netwo
     if (r.state !== 'pending' || !sessions.has(r.sessionId)) continue;
     items.push({ kind: 'network', id: r.id, from: labelFor(team, r.sessionId), text: `${r.host ? `wants to reach ${r.host}` : 'wants to use the internet'}${r.reason ? `: ${r.reason}` : ''}. The internet is off for this swarm.` });
   }
+  // an agent whose reply is paused on its own card (2026-12-30: a Coordinator waited on a command's approval while this
+  // screen said nothing waits); an agent of the person's own shows only while this run has it working
+  for (const m of team) {
+    if (!m.asking || !m.sessionId || m.removed || (m.kind === 'existing' && !m.running)) continue;
+    items.push({ kind: 'request', id: `request:${m.sessionId}`, from: m.label, sessionId: m.sessionId, agentId: m.agentId, text: m.asking === 'approval' ? 'is paused until you allow something or say no.' : 'is paused until you answer.' });
+  }
   if ((run.status === 'running' || run.status === 'paused') && !readyForReview(run, team)) {
     if (run.grant && grantExpired(run.grant, nowMs)) items.push({ kind: 'limit', id: `limit-time:${run.id}`, reason: 'time', text: 'The swarm reached its time limit and is waiting. Give it more time to go on.' });
     else if (dispatchCapReached(run.grant)) items.push({ kind: 'limit', id: `limit-tasks:${run.id}`, reason: 'tasks', text: `The swarm has handed out ${plural(run.grant!.maxDispatches!, 'task')}, its limit before checking in. Let it hand out more to go on.` });
@@ -725,7 +735,7 @@ export function waitingSessions(items: readonly NeedsItem[], run: SwarmRunView, 
   const out = new Set<string>();
   for (const i of items) {
     const label = i.kind === 'mail' || i.kind === 'network' ? i.from : undefined;
-    const m = i.kind === 'custody' ? team.find(t => t.agentId === i.agentId) : label ? team.find((t) => t.label === label) : undefined;
+    const m = i.kind === 'custody' || i.kind === 'request' ? team.find(t => t.agentId === i.agentId) : label ? team.find((t) => t.label === label) : undefined;
     if (m?.sessionId) out.add(m.sessionId);
     if (m) out.add(m.agentId);
   }
@@ -737,7 +747,7 @@ export function swarmStatus(run: SwarmRunView, state: SwarmState | undefined, ne
   const done = tasks.filter((t) => t.status === 'completed').length;
   const progress = tasks.length ? done / tasks.length : undefined;
   const team = teamOf(run, state);
-  const working = team.filter((m) => m.running && !m.removed).length;
+  const working = team.filter((m) => m.running && !m.removed && !m.asking).length;
   const where = projectName(state, run.projectId);
   if (run.status === 'running' || run.status === 'paused') {
     const needs = needsYou(run, state, network, nowMs);

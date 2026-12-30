@@ -28,6 +28,7 @@ import {
   swarmUsage,
   minutesWords,
   usageReadKey,
+  waitingSessions,
   type DraftTeammate,
   type SwarmDraft, planOf, composeObjective as composeObjective2 } from '../model';
 import { planStart, startSwarm, type StartApi } from '../start';
@@ -247,6 +248,14 @@ describe('a running swarm', () => {
     expect(usageReadKey({ id: 'run_1', status: 'running' }, team, [{ id: 'ms_a', execution: 'running' }, { id: 'ms_b', execution: 'idle' }, { id: 'other', execution: 'idle' }])).toBe(running);
     // the time card rounds once: a limit a moment short of two hours reads 2 h, not 1 h 60 min
     expect([minutesWords(119.99), minutesWords(59.6), minutesWords(90.2), minutesWords(12.4)]).toEqual(['2 h', '1 h', '1 h 30 min', '12 min']);
+    // an agent paused on its own card is listed, and is not counted as working (2026-12-30)
+    const paused = swarmState([run], { mailbox: [], reviews: [] });
+    const asking = { ...paused, agents: paused.agents.map((a) => (a.managedSessionId === 'ms_lead' ? { ...a, execution: 'awaiting-approval' } : a)) };
+    const waits = needsYou(run, asking, [], NOW);
+    expect(waits).toContainEqual(expect.objectContaining({ kind: 'request', sessionId: 'ms_lead', from: 'Coordinator' }));
+    expect(waitingSessions(waits, run, asking).has('ms_lead')).toBe(true);
+    expect(swarmStatus(run, asking, [], NOW)).toMatchObject({ kind: 'needs' });
+    expect(needsYou(run, paused, [], NOW).some((i) => i.kind === 'request')).toBe(false);
     const capped = busyRun({ grant: { ...busyRun().grant!, dispatchesUsed: 20 } });
     expect(needsYou(capped, swarmState([capped], { mailbox: [], reviews: [] }), [], NOW).map((i) => i.kind)).toEqual(['limit']);
     const expired = busyRun({ grant: { ...busyRun().grant!, expiresAt: iso(1) } });

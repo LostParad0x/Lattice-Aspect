@@ -512,6 +512,7 @@ export default function SwarmView({ panelId, params, setParams, visible, setTitl
       await api.swarmAuthorizeGrant(run.id, renewedGrant(run.grant!, Date.now(), item.reason === 'time' ? { hours: 1 } : { tasks: 10 }));
       return { tone: 'ok', text: item.reason === 'time' ? 'It has one more hour.' : 'It may hand out 10 more tasks.' };
     }),
+    open: (item) => { const m = team.find((x) => x.agentId === item.agentId); if (m) talk(m); },
     stopAgain: agentId => agentId && run
       ? act('Retrying stop…', async () => stopWords(await api.swarmStopAgent(run.id, agentId, 'Retry participant stop')))
       : stopAll(),

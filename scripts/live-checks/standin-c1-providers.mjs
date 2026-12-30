@@ -49,8 +49,8 @@ const STANDIN_CODEX_CONTRACT = {
     configWarning: ['summary', 'details'],
   },
   serverRequests: {
-    'item/commandExecution/requestApproval': { params: ['threadId', 'turnId', 'itemId', 'command', 'reason', 'cwd'], response: ['decision=decline|cancel'] },
-    'item/fileChange/requestApproval': { params: ['threadId', 'turnId', 'itemId', 'reason'], response: ['decision=decline|cancel'] },
+    'item/commandExecution/requestApproval': { params: ['threadId', 'turnId', 'itemId', 'command', 'reason', 'cwd'], response: ['decision=accept|decline|cancel'] },
+    'item/fileChange/requestApproval': { params: ['threadId', 'turnId', 'itemId', 'reason'], response: ['decision=accept|decline|cancel'] },
     'item/permissions/requestApproval': { params: ['threadId', 'turnId', 'itemId', 'permissions', 'reason', 'cwd'], response: ['permissions', 'scope=turn'] },
     'item/tool/requestUserInput': { params: ['threadId', 'turnId', 'itemId', 'questions.id', 'questions.question', 'questions.isSecret', 'questions.options.label'], response: ['answers'] },
     'item/tool/call': { params: ['threadId', 'turnId', 'callId', 'tool', 'namespace', 'arguments'], response: ['contentItems', 'success'] },
